@@ -1,0 +1,6 @@
+{
+  "name": "CARBON",
+  "description": "Build it. Show it. Grow it. Social media education, collaboration, and business growth platform connecting skilled builders with content creators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
