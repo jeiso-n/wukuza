@@ -131,6 +131,14 @@ describe('CARBON Education-First & Growth Engine', () => {
     assert.equal(rico.imageUrl, '/assets/aistudio/rico_animations_f3538ca9.jpg');
     assert.equal(rico.verificationStatus, 'Verified Public Example');
     assert.ok(rico.category.toLowerCase().includes('animation'));
+
+    const omulimi = matched.stories.find((s) => s.id === 'story-omulimi');
+    assert.ok(omulimi, 'Omulimi Nomulunzi must appear for Uganda + YouTube');
+    assert.equal(omulimi.imageUrl, '/assets/aistudio/omulimi_74ae9243.jpg');
+
+    const fireship = SUCCESS_STORIES.find((s) => s.id === 'story-fireship');
+    assert.ok(fireship, 'Fireship must be present in verified global benchmarks');
+    assert.equal(fireship.imageUrl, '/assets/aistudio/fireship_8f1a90b8.jpg');
   });
 
   it('matches Kenya + YouTube to verified Kenyan channels and handles other countries/platforms honestly', () => {

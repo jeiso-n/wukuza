@@ -12,6 +12,7 @@ import { ProfileSettingsView } from './components/ProfileSettingsView';
 import { Sidebar } from './components/Sidebar';
 import { SuccessStoriesView } from './components/SuccessStoriesView';
 import { WelcomeIntroView } from './components/WelcomeIntroView';
+import { CarbonLogo } from './components/CarbonLogo';
 import { getCountryByCode } from './data/monetizationData';
 import type { NavSection } from './types/carbon';
 
@@ -160,6 +161,7 @@ function CarbonShell() {
             </button>
 
             <div className="flex items-center gap-2 text-sm min-w-0">
+              <CarbonLogo size={22} className="lg:hidden" />
               <span className="font-display font-semibold text-[#94A3B8] hidden sm:inline whitespace-nowrap">
                 CARBON
               </span>

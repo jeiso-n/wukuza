@@ -32,10 +32,14 @@ CARBON now opens with a clear, human **Introduction / Start Screen** before aski
      7. Personalized Learning Path Ready
    - Tightened copy across onboarding while preserving monetization uncertainty, direct vs. indirect income, platform policies, and safety/copyright guidance.
 
-3. **Supplied Real Media Integration (`src/components/StoryMediaHeader.tsx`):**
-   - Integrated the user-supplied photograph for **Kasuku (Kasuku Live)** at `/assets/aistudio/kasuku_b1211a12.jpg` (`public/assets/aistudio/kasuku_b1211a12.jpg`, portrait-safe `object-cover object-top` framing).
-   - Integrated the user-supplied artwork for **Rico Animations** at `/assets/aistudio/rico_animations_f3538ca9.jpg` (`public/assets/aistudio/rico_animations_f3538ca9.jpg`, centered `object-cover object-center` framing).
-   - Stories without supplied real imagery render clean typographic/platform-icon media headers with zero fabricated AI portraits or fake thumbnails.
+3. **Universal Brand Identity & Supplied Creator Media (`src/components/CarbonLogo.tsx`, `src/components/StoryMediaHeader.tsx`, `index.html`):**
+   - Generated a high-resolution studio-grade CARBON hexagonal brand mark matching the user's reference screenshot (`public/carbon-logo.jpg`), wired globally as the favicon (`<link rel="icon">`, `<link rel="apple-touch-icon">`, `og:image`), universal app logo across Introduction, Onboarding, Sidebar, and mobile Top Bar, plus a one-click **Download CARBON logo** button in `Profile & Settings`.
+   - Integrated all four supplied verified creator images:
+     - **Kasuku (Kasuku Live):** `/assets/aistudio/kasuku_b1211a12.jpg` (`object-cover object-top`)
+     - **Rico Animations:** `/assets/aistudio/rico_animations_f3538ca9.jpg` (`object-cover object-center`)
+     - **Omulimi Nomulunzi:** `/assets/aistudio/omulimi_74ae9243.jpg` (`object-cover object-center`)
+     - **Fireship:** `/assets/aistudio/fireship_8f1a90b8.jpg` (`object-cover object-center`)
+   - Stories without supplied real imagery render clean typographic/platform-icon media headers with zero fabricated AI portraits.
    - *Third-party media clearance note:* Before public commercial launch outside this competition prototype, confirm third-party image usage rights / permission for supplied creator imagery.
 
 4. **Data-Driven Country-Platform Matching & Verified vs. Illustrative Stories (`src/data/successStoriesData.ts`, `src/lib/carbonEngine.ts`, `src/components/SuccessStoriesView.tsx`):**

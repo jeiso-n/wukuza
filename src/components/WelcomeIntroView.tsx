@@ -1,6 +1,7 @@
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { SUCCESS_STORIES } from '../data/successStoriesData';
 import { StoryMediaHeader } from './StoryMediaHeader';
+import { CarbonLogo } from './CarbonLogo';
 
 interface WelcomeIntroViewProps {
   isReturningUser: boolean;
@@ -117,18 +118,7 @@ export function WelcomeIntroView({
             href="#top"
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus:outline-none"
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <polygon
-                points="12,2 21,7 21,17 12,22 3,17 3,7"
-                stroke="#22D399"
-                strokeWidth="1.75"
-                fill="#10241E"
-              />
-              <circle cx="12" cy="12" r="3" fill="#22D399" />
-              <line x1="12" y1="5" x2="12" y2="9" stroke="#38BDF8" strokeWidth="1.4" />
-              <line x1="14.5" y1="13.5" x2="18.2" y2="15.5" stroke="#38BDF8" strokeWidth="1.4" />
-              <line x1="9.5" y1="13.5" x2="5.8" y2="15.5" stroke="#22D399" strokeWidth="1.4" />
-            </svg>
+            <CarbonLogo size={30} />
             <span className="font-display text-lg font-bold tracking-[0.08em] text-[#F1F5F9]">
               CARBON
             </span>

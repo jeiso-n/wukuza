@@ -32,6 +32,7 @@ import type {
 } from '../types/carbon';
 import { PlatformIcon } from './PlatformIcon';
 import { StoryMediaHeader } from './StoryMediaHeader';
+import { CarbonLogo } from './CarbonLogo';
 
 interface OnboardingFlowProps {
   onBackToIntro?: () => void;
@@ -201,15 +202,7 @@ export function OnboardingFlow({ onBackToIntro }: OnboardingFlowProps) {
             onClick={onBackToIntro}
             className="flex items-center gap-2.5 text-left focus:outline-none cursor-pointer"
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <polygon
-                points="12,2 21,7 21,17 12,22 3,17 3,7"
-                stroke="#22D399"
-                strokeWidth="1.75"
-                fill="#10241E"
-              />
-              <circle cx="12" cy="12" r="3" fill="#22D399" />
-            </svg>
+            <CarbonLogo size={28} />
             <span className="font-display text-lg font-bold tracking-[0.08em] text-[#F1F5F9]">
               CARBON
             </span>

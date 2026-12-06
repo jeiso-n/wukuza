@@ -30,7 +30,7 @@ export function StoryMediaHeader({ story, compact = false }: StoryMediaHeaderPro
           }`}
         />
         <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0E11] via-[#0B0E11]/25 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0B0E11] via-[#0B0E11]/75 to-transparent"
           aria-hidden="true"
         />
         <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-3">

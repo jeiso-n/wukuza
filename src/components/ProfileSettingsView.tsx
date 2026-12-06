@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   CheckCircle2,
+  Download,
   RotateCcw,
   Save,
   Settings,
@@ -16,6 +17,7 @@ import type {
   UserMainObjective,
 } from '../types/carbon';
 import { PlatformIcon } from './PlatformIcon';
+import { CarbonLogo } from './CarbonLogo';
 
 const OBJECTIVES: UserMainObjective[] = [
   'Earn directly from content',
@@ -301,7 +303,7 @@ export function ProfileSettingsView({
             </div>
             <p className="text-xs leading-relaxed text-[#9CA3AF]">
               All prototype edits persist locally in your browser (`localStorage`). Use these
-              controls to replay the 6-step onboarding experience or restore the default Uganda
+              controls to replay the 7-step onboarding experience or restore the default Uganda
               YouTube learner demo state.
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">
@@ -327,6 +329,15 @@ export function ProfileSettingsView({
               >
                 Reset demo data
               </button>
+              <a
+                href="/carbon-logo.jpg"
+                download="carbon-logo.jpg"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#232B36] bg-[#171C23] px-3.5 py-2 text-xs font-semibold text-[#D1D5DB] hover:border-[#22D399]/60 hover:text-[#22D399]"
+              >
+                <CarbonLogo size={16} />
+                <Download className="h-3.5 w-3.5" />
+                <span>Download CARBON logo</span>
+              </a>
             </div>
           </section>
         </div>

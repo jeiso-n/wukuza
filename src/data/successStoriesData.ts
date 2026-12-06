@@ -76,6 +76,8 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     platform: 'YouTube',
     category: 'Agriculture & Education',
     niche: 'Practical Farming & Agribusiness Education',
+    imageUrl: '/assets/aistudio/omulimi_74ae9243.jpg',
+    imagePosition: 'center',
     headlinePrompt:
       'Practical real-world skills like agriculture can educate thousands and connect expertise to real opportunities.',
     knownFor:
@@ -249,6 +251,8 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     platform: 'YouTube',
     category: 'Software & Faceless',
     niche: 'Faceless Software Engineering Education',
+    imageUrl: '/assets/aistudio/fireship_8f1a90b8.jpg',
+    imagePosition: 'center',
     headlinePrompt:
       'Clear screen recordings and structured narration can teach technical skills worldwide without showing your face.',
     knownFor:
