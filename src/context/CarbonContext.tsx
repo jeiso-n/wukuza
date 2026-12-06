@@ -4,18 +4,21 @@ import type {
   CampaignResultEntry,
   CarbonState,
   GrowthIndexWeights,
+  ManualOutcomeLog,
+  OnboardingProfile,
   Opportunity,
   OpportunityApplication,
+  SocialPlatform,
 } from '../types/carbon';
-import { createInitialCarbonState, SEED_LESSONS } from '../data/seedData';
+import { createInitialCarbonState } from '../data/seedData';
 import {
   calculateGrowthIndex,
-  computeProgression,
+  computeLearningPathProgress,
   DEFAULT_GROWTH_WEIGHTS,
   normalizeWeights,
 } from '../lib/carbonEngine';
 
-const STORAGE_KEY = 'carbon_prototype_state_v1';
+const STORAGE_KEY = 'carbon_prototype_state_v2';
 
 interface ToastMessage {
   id: string;
@@ -24,15 +27,26 @@ interface ToastMessage {
 
 interface CarbonContextValue {
   state: CarbonState;
-  lessons: typeof SEED_LESSONS;
   growthIndex: ReturnType<typeof calculateGrowthIndex>;
-  progression: ReturnType<typeof computeProgression>;
+  learningProgress: ReturnType<typeof computeLearningPathProgress>;
   toast: ToastMessage | null;
   dismissToast: () => void;
+  completeOnboarding: (profile: OnboardingProfile) => void;
+  skipToDemoProfile: () => void;
+  restartOnboarding: () => void;
+  updateOnboardingProfile: (patch: Partial<OnboardingProfile>) => void;
+  setActivePlatform: (platform: SocialPlatform) => void;
+  addSecondaryPlatform: (platform: SocialPlatform) => void;
+  saveAssignmentResponse: (assignmentId: string, response: string) => void;
+  saveSelectedNiche: (niche: { title: string; angle: string; audience: string }) => void;
+  addManualOutcomeLog: (entry: Omit<ManualOutcomeLog, 'id' | 'date'>) => void;
   setActivePerspective: (perspective: ActiveRolePerspective) => void;
   toggleConnectProfile: (profileId: string) => void;
   publishOpportunity: (
-    opp: Omit<Opportunity, 'id' | 'ownerId' | 'ownerName' | 'ownerLocation' | 'status' | 'createdAt' | 'applications'>
+    opp: Omit<
+      Opportunity,
+      'id' | 'ownerId' | 'ownerName' | 'ownerLocation' | 'status' | 'createdAt' | 'applications'
+    >
   ) => void;
   expressInterest: (
     opportunityId: string,
@@ -56,14 +70,23 @@ interface CarbonContextValue {
 const CarbonContext = createContext<CarbonContextValue | null>(null);
 
 function loadInitialState(): CarbonState {
-  if (typeof window === 'undefined') return createInitialCarbonState();
+  if (typeof window === 'undefined') return createInitialCarbonState({ onboardingCompleted: false });
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createInitialCarbonState();
+    if (!raw) return createInitialCarbonState({ onboardingCompleted: false });
     const parsed = JSON.parse(raw) as Partial<CarbonState>;
-    const fallback = createInitialCarbonState();
+    const fallback = createInitialCarbonState({ onboardingCompleted: false });
     return {
-      activePerspective: parsed.activePerspective ?? fallback.activePerspective,
+      ...fallback,
+      ...parsed,
+      onboarding: {
+        ...fallback.onboarding,
+        ...(parsed.onboarding ?? {}),
+        equipment: {
+          ...fallback.onboarding.equipment,
+          ...(parsed.onboarding?.equipment ?? {}),
+        },
+      },
       profiles: Array.isArray(parsed.profiles) ? parsed.profiles : fallback.profiles,
       opportunities: Array.isArray(parsed.opportunities) ? parsed.opportunities : fallback.opportunities,
       collaborations: Array.isArray(parsed.collaborations) ? parsed.collaborations : fallback.collaborations,
@@ -73,12 +96,15 @@ function loadInitialState(): CarbonState {
       completedChecklistIds: Array.isArray(parsed.completedChecklistIds)
         ? parsed.completedChecklistIds
         : fallback.completedChecklistIds,
+      assignmentResponses: parsed.assignmentResponses ?? fallback.assignmentResponses,
+      manualOutcomeLogs: Array.isArray(parsed.manualOutcomeLogs)
+        ? parsed.manualOutcomeLogs
+        : fallback.manualOutcomeLogs,
       channels: Array.isArray(parsed.channels) ? parsed.channels : fallback.channels,
       growthWeights: parsed.growthWeights ?? fallback.growthWeights,
-      simulateInsufficientData: Boolean(parsed.simulateInsufficientData),
     };
   } catch {
-    return createInitialCarbonState();
+    return createInitialCarbonState({ onboardingCompleted: false });
   }
 }
 
@@ -113,25 +139,130 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
     [state.channels, state.collaborations, state.growthWeights, state.simulateInsufficientData]
   );
 
-  const progression = useMemo(
-    () => computeProgression(state, SEED_LESSONS.length),
-    [state]
+  const learningProgress = useMemo(
+    () =>
+      computeLearningPathProgress(
+        state.activePlatform,
+        state.completedLessonIds,
+        state.assignmentResponses
+      ),
+    [state.activePlatform, state.completedLessonIds, state.assignmentResponses]
   );
 
   const value: CarbonContextValue = {
     state,
-    lessons: SEED_LESSONS,
     growthIndex,
-    progression,
+    learningProgress,
     toast,
     dismissToast: () => setToast(null),
+    completeOnboarding: (profile) => {
+      const added = profile.addedPlatforms.includes(profile.primaryPlatform)
+        ? profile.addedPlatforms
+        : [profile.primaryPlatform, ...profile.addedPlatforms];
+      setState((prev) => ({
+        ...prev,
+        onboarding: {
+          ...profile,
+          addedPlatforms: added,
+          completed: true,
+        },
+        activePlatform: profile.primaryPlatform,
+      }));
+      showToast(`Personalized ${profile.primaryPlatform} learning path ready!`);
+    },
+    skipToDemoProfile: () => {
+      const demo = createInitialCarbonState({ onboardingCompleted: true });
+      setState(demo);
+      showToast('Loaded Uganda YouTube learner demo profile');
+    },
+    restartOnboarding: () => {
+      setState((prev) => ({
+        ...prev,
+        onboarding: { ...prev.onboarding, completed: false },
+      }));
+    },
+    updateOnboardingProfile: (patch) => {
+      setState((prev) => {
+        const nextPrimary = patch.primaryPlatform ?? prev.onboarding.primaryPlatform;
+        const baseAdded = patch.addedPlatforms ?? prev.onboarding.addedPlatforms;
+        const addedPlatforms = baseAdded.includes(nextPrimary)
+          ? baseAdded
+          : [nextPrimary, ...baseAdded];
+        return {
+          ...prev,
+          activePlatform: patch.primaryPlatform ? nextPrimary : prev.activePlatform,
+          onboarding: {
+            ...prev.onboarding,
+            ...patch,
+            addedPlatforms,
+          },
+        };
+      });
+      showToast('Saved profile & learning preferences');
+    },
+    setActivePlatform: (platform) => {
+      setState((prev) => ({
+        ...prev,
+        activePlatform: platform,
+        onboarding: {
+          ...prev.onboarding,
+          addedPlatforms: prev.onboarding.addedPlatforms.includes(platform)
+            ? prev.onboarding.addedPlatforms
+            : [...prev.onboarding.addedPlatforms, platform],
+        },
+      }));
+      showToast(`Switched active learning path to ${platform}`);
+    },
+    addSecondaryPlatform: (platform) => {
+      setState((prev) => {
+        const already = prev.onboarding.addedPlatforms.includes(platform);
+        return {
+          ...prev,
+          activePlatform: platform,
+          onboarding: {
+            ...prev.onboarding,
+            addedPlatforms: already
+              ? prev.onboarding.addedPlatforms
+              : [...prev.onboarding.addedPlatforms, platform],
+          },
+        };
+      });
+      showToast(`Added ${platform} to your learning platforms — prior progress preserved`);
+    },
+    saveAssignmentResponse: (assignmentId, response) => {
+      setState((prev) => ({
+        ...prev,
+        assignmentResponses: {
+          ...prev.assignmentResponses,
+          [assignmentId]: response,
+        },
+      }));
+      showToast('Saved practical assignment response');
+    },
+    saveSelectedNiche: (niche) => {
+      setState((prev) => ({
+        ...prev,
+        onboarding: {
+          ...prev.onboarding,
+          selectedNiche: niche,
+        },
+      }));
+      showToast(`Active niche updated: ${niche.title}`);
+    },
+    addManualOutcomeLog: (entry) => {
+      const created: ManualOutcomeLog = {
+        ...entry,
+        id: `mo-${Date.now()}`,
+        date: new Date().toISOString().slice(0, 10),
+      };
+      setState((prev) => ({
+        ...prev,
+        manualOutcomeLogs: [created, ...prev.manualOutcomeLogs],
+      }));
+      showToast('Logged real-world business outcome');
+    },
     setActivePerspective: (activePerspective) => {
       setState((prev) => ({ ...prev, activePerspective }));
-      showToast(
-        activePerspective === 'owner'
-          ? 'Switched to Product Owner perspective'
-          : 'Switched to Content Creator perspective'
-      );
     },
     toggleConnectProfile: (profileId) => {
       let targetName = '';
@@ -148,8 +279,8 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
       if (targetName) {
         showToast(
           nowConnected
-            ? `Connected with ${targetName} (Demo)`
-            : `Removed connection with ${targetName}`
+            ? `Saved ${targetName} to your expert contacts (Demo)`
+            : `Removed ${targetName} from contacts`
         );
       }
     },
@@ -158,8 +289,8 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
         ...opp,
         id: `opp-${Date.now()}`,
         ownerId: 'prof-kato',
-        ownerName: 'Kato Ssemwogerere',
-        ownerLocation: 'Kampala, Uganda',
+        ownerName: state.onboarding.displayName || 'CARBON Learner',
+        ownerLocation: state.onboarding.countryCode,
         status: 'Open',
         createdAt: new Date().toISOString().slice(0, 10),
         applications: [],
@@ -168,7 +299,7 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         opportunities: [created, ...prev.opportunities],
       }));
-      showToast(`Published opportunity: "${created.title}"`);
+      showToast(`Published brief: "${created.title}"`);
     },
     expressInterest: (opportunityId, application) => {
       const entry: OpportunityApplication = {
@@ -188,48 +319,50 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
             : opp
         ),
       }));
-      showToast('Collaboration interest submitted (Demo)');
+      showToast('Proposal submitted (Demo)');
     },
     toggleDeliverable: (collaborationId, deliverableId) => {
       setState((prev) => ({
         ...prev,
-        collaborations: prev.collaborations.map((collab) => {
-          if (collab.id !== collaborationId) return collab;
-          return {
-            ...collab,
-            deliverables: collab.deliverables.map((d) =>
-              d.id === deliverableId ? { ...d, completed: !d.completed } : d
-            ),
-          };
-        }),
+        collaborations: prev.collaborations.map((collab) =>
+          collab.id !== collaborationId
+            ? collab
+            : {
+                ...collab,
+                deliverables: collab.deliverables.map((d) =>
+                  d.id === deliverableId ? { ...d, completed: !d.completed } : d
+                ),
+              }
+        ),
       }));
     },
     advanceWorkflowStep: (collaborationId, stepNumber) => {
       setState((prev) => ({
         ...prev,
-        collaborations: prev.collaborations.map((collab) => {
-          if (collab.id !== collaborationId) return collab;
-          return {
-            ...collab,
-            workflow: collab.workflow.map((step) => {
-              if (step.stepNumber < stepNumber) {
-                return { ...step, status: 'completed', completedDate: step.completedDate ?? 'Dec 05' };
+        collaborations: prev.collaborations.map((collab) =>
+          collab.id !== collaborationId
+            ? collab
+            : {
+                ...collab,
+                workflow: collab.workflow.map((step) => {
+                  if (step.stepNumber < stepNumber) {
+                    return { ...step, status: 'completed', completedDate: step.completedDate ?? 'Dec 06' };
+                  }
+                  if (step.stepNumber === stepNumber) {
+                    return { ...step, status: 'active' };
+                  }
+                  return { ...step, status: 'upcoming' };
+                }),
               }
-              if (step.stepNumber === stepNumber) {
-                return { ...step, status: 'active' };
-              }
-              return { ...step, status: 'upcoming' };
-            }),
-          };
-        }),
+        ),
       }));
-      showToast(`Updated collaboration workflow to Step ${stepNumber}`);
+      showToast(`Updated workspace stage to Step ${stepNumber}`);
     },
     addCampaignResult: (collaborationId, result) => {
       const entry: CampaignResultEntry = {
         ...result,
         id: `res-${Date.now()}`,
-        date: 'Dec 05',
+        date: 'Dec 06',
       };
       setState((prev) => ({
         ...prev,
@@ -239,7 +372,7 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
             : collab
         ),
       }));
-      showToast('Campaign result recorded in workspace (Demo)');
+      showToast('Campaign result logged (Demo)');
     },
     toggleLessonComplete: (lessonId) => {
       setState((prev) => {
@@ -270,12 +403,14 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
         channels: prev.channels.map((ch) => {
           if (ch.id !== channelId) return ch;
           if (ch.connectionState === 'Connection planned') {
-            msg = `${ch.platform} official integration is planned for Milestone 2`;
+            msg = `${ch.platform} official OAuth integration is planned (Milestone 3).`;
             return ch;
           }
-          const nextState =
-            ch.connectionState === 'Demo connected' ? 'Not connected' : 'Demo connected';
-          msg = `${ch.platform} set to "${nextState}" (sample data only)`;
+          const nextState = ch.connectionState === 'Demo data' ? 'Not connected' : 'Demo data';
+          msg =
+            nextState === 'Demo data'
+              ? `${ch.platform} previewing Demo data (no external OAuth connected)`
+              : `${ch.platform} disconnected from demo preview`;
           return { ...ch, connectionState: nextState };
         }),
       }));
@@ -298,14 +433,14 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
       setState((prev) => ({ ...prev, simulateInsufficientData }));
     },
     resetDemoData: () => {
-      const fresh = createInitialCarbonState();
+      const fresh = createInitialCarbonState({ onboardingCompleted: true });
       setState(fresh);
       try {
         window.localStorage.removeItem(STORAGE_KEY);
       } catch {
         // Ignore
       }
-      showToast('Reset prototype to initial seeded demo dataset');
+      showToast('Reset to seeded Uganda demo profile');
     },
   };
 

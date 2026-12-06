@@ -1,0 +1,790 @@
+# CARBON — PRODUCT REORIENTATION AND IMPLEMENTATION PROMPT
+
+## 1. Project and repository
+
+You are working on the existing CARBON project for the Huawei ICT Competition.
+
+**Existing GitHub repository:** https://github.com/jeiso-n/carbon  
+**Repository:** `jeiso-n/carbon`  
+**Product name:** CARBON  
+**Tagline:** Build it. Show it. Grow it.
+
+Work inside the existing imported project. Do not create a new repository, duplicate project, or overwrite the repository history.
+
+Before making changes:
+1. Inspect the existing application, source files, documentation and GitHub synchronization state.
+2. Understand the existing features before modifying them.
+3. Preserve useful existing functionality and design components.
+4. Identify where the current product has become too focused on collaboration and opportunities.
+5. Reorient the product around the mission below.
+
+Do not restart from scratch unless a particular component genuinely needs replacement.
+
+## 2. The real mission of CARBON
+
+CARBON is an education-first social media and digital business growth platform.
+
+Its primary mission is to educate ordinary people on how social media platforms work, how they can use them professionally, and how they can turn existing skills, knowledge, talents, interests, passions and businesses into legitimate income opportunities.
+
+Many people use YouTube, TikTok, Instagram, Facebook, LinkedIn and other platforms purely for entertainment. They do not understand the business opportunities, monetization systems, audience development strategies, platform policies or professional opportunities available to them.
+
+CARBON bridges this knowledge gap.
+
+A person does NOT have to:
+- Be an existing content creator.
+- Be an influencer.
+- Have thousands of followers.
+- Own expensive equipment.
+- Be comfortable showing their face.
+- Already know how to edit videos.
+- Have an existing business.
+
+CARBON must help people discover how to use social media based on who they are, what they know, what they can do and what they want to achieve.
+
+Examples:
+- A teacher can use YouTube to teach.
+- A software developer can demonstrate software and attract customers.
+- A farmer can educate people about agriculture and develop a business audience.
+- A photographer can showcase their work and attract clients.
+- A mechanic can demonstrate practical skills.
+- A student can build a professional presence on LinkedIn.
+- A small business owner can use Instagram, Facebook and TikTok to attract customers.
+- Someone passionate about cooking can build an educational or entertainment channel.
+- Someone who does not want to appear on camera can learn faceless content production.
+
+The central idea is to help people turn what they already have into something valuable.
+
+**CARBON is NOT primarily a social network, a content creator marketplace, or a collaboration marketplace.**
+
+Education, guidance, practical learning and monetization awareness must be the heart of the product.
+
+Hiring people, finding collaborators and paying experienced professionals are supporting features.
+
+## 3. Rebuild the onboarding experience
+
+The registration and first-login experience must be redesigned around the user's intended social media journey.
+
+Do not immediately throw the user into a generic dashboard.
+
+CARBON should progressively learn about the user and create a personalized learning path.
+
+### Step 1 — Country
+
+Ask the user:
+
+"Which country are you creating from?"
+
+Allow country selection from a searchable country list.
+
+Use the selected country to determine platform availability and monetization eligibility.
+
+For the prototype, use Uganda as the default demonstration country, but make the system country-independent.
+
+### Step 2 — Choose your primary platform
+
+Display selectable platform cards with logos/icons and short descriptions.
+
+Include:
+- YouTube
+- TikTok
+- Instagram
+- Facebook
+- LinkedIn
+- X
+- Pinterest
+
+Ask:
+
+"Which platform would you like to focus on first?"
+
+The user must be able to select one primary platform. Allow additional platforms to be added later.
+
+The selected platform determines the initial learning journey.
+
+### Step 3 — Explain monetization in their country
+
+Immediately after platform selection, CARBON must explain how that platform can generate income in the user's selected country.
+
+This is a critical feature.
+
+For example, when someone selects YouTube and Uganda, CARBON should show:
+
+- Whether the YouTube Partner Program is officially available in Uganda.
+- Which monetization features are available in that country.
+- Eligibility requirements for each relevant monetization feature.
+- How advertising revenue works.
+- Other legitimate earning methods, including sponsorships, affiliate marketing, services, products and customer acquisition.
+- What requirements the user must satisfy before earning.
+- Official references to platform policies and monetization documentation.
+- The date the information was last verified.
+
+Distinguish carefully between:
+
+1. **Direct platform monetization:** The platform pays eligible creators through its own monetization programmes.
+2. **Indirect monetization:** The user earns by selling services, products, courses, memberships, sponsorships, affiliate products or attracting customers through the platform.
+
+A platform can be useful for business even when direct creator payouts are unavailable in a country.
+
+Never tell users a platform is monetizable through direct payouts when it is not officially supported in their country.
+
+Never invent eligibility requirements, payout availability, payment methods or country support.
+
+Create a structured country-and-platform monetization information model so the information can be updated without rewriting the application.
+
+Every monetization record must have:
+- Country
+- Platform
+- Direct monetization availability
+- Supported monetization features
+- Eligibility requirements
+- Indirect earning methods
+- Official source URLs
+- Last verified date
+- Verification status
+
+Where information is unknown, clearly display "Needs verification" rather than guessing.
+
+### Step 4 — Understand the user
+
+Ask questions progressively:
+
+- Have you used this platform before?
+- Do you already have an account?
+- Do you have an existing audience?
+- What are you interested in doing on this platform?
+- What skills do you already have?
+- What are you passionate about?
+- What do people normally ask you for help with?
+- What knowledge or experience could you teach someone?
+- What is your main objective?
+
+Possible objectives:
+- Earn directly from content.
+- Attract customers to an existing business.
+- Find clients for my skills or services.
+- Build a professional reputation.
+- Teach people what I know.
+- Showcase my products.
+- Build an audience around an interest or passion.
+- Explore opportunities before deciding.
+
+Do not overwhelm users with every question on one registration screen. Use a friendly step-by-step onboarding experience and allow them to complete additional questions later.
+
+### Step 5 — Content and production preferences
+
+Ask:
+
+"How would you prefer to create content?"
+
+Options:
+- Face content: I am comfortable appearing on camera.
+- Faceless content: I prefer not to appear on camera.
+- Both: I am comfortable with either.
+- Not sure yet: Help me decide.
+
+Ask about equipment and production skills:
+
+- Do you own a smartphone?
+- Do you have a camera?
+- Do you have a microphone?
+- Do you have lighting equipment?
+- Can you edit videos?
+- Can you design graphics?
+- Do you have access to a computer?
+- Do you have an internet connection suitable for uploading content?
+
+Allow users to select what they already own and what they need help with.
+
+IMPORTANT: CARBON must never make beginners feel that expensive equipment is a requirement.
+
+Include encouraging guidance such as:
+
+"Don't get overwhelmed. Start with your phone. Your first goal is to learn how to create useful content consistently. You can improve your equipment as you grow."
+
+### Step 6 — Build the learning path
+
+After onboarding, generate a personalized learning path based on:
+- Country.
+- Primary platform.
+- User's experience.
+- Skills and interests.
+- Main objective.
+- Face/faceless preference.
+- Available equipment.
+- Existing account status.
+
+The user should see their first learning level and the next practical action to complete.
+
+## 4. CARBON learning levels and curriculum
+
+Levels must represent actual learning and practical progress, not follower counts.
+
+Build a structured level-based learning system.
+
+For a YouTube beginner, the journey should include the following:
+
+### Level 1 — Understanding the opportunity
+
+Teach:
+- How YouTube works.
+- How creators, viewers, advertisers and businesses interact.
+- How YouTube generates revenue.
+- Direct versus indirect monetization.
+- Whether YouTube monetization is supported in the user's country.
+- Examples of people in their country using YouTube professionally.
+- What realistic growth looks like.
+- Common misconceptions about making money on YouTube.
+
+Practical task: Identify three possible ways the user could use YouTube based on their skills or interests.
+
+### Level 2 — Discovering your niche
+
+Explain what a niche is in simple language.
+
+Teach that a niche can come from:
+- Existing professional skills.
+- Natural talents.
+- Personal interests.
+- Hobbies.
+- Knowledge.
+- Education.
+- Work experience.
+- Things the user is passionate about.
+- Problems they know how to solve.
+
+Help users discover possible niches using guided questions.
+
+Examples:
+- Technology education.
+- Agriculture.
+- Cooking.
+- Personal finance education.
+- Software tutorials.
+- Photography.
+- Fitness education.
+- Local tourism.
+- Business education.
+- Entertainment.
+
+Teach users how to evaluate a niche:
+- Is there an audience interested in it?
+- Can you consistently produce useful content?
+- Do people search for this information?
+- Are there existing channels in the niche?
+- Can you bring a different perspective?
+- Can the niche support legitimate earning opportunities?
+
+Do not promise that every niche will be profitable.
+
+Include a practical niche discovery exercise that suggests possible directions based on the user's answers.
+
+### Level 3 — Creating your account properly
+
+For YouTube, teach:
+- Creating a Google account where necessary.
+- Creating a YouTube channel.
+- Choosing a channel name.
+- Selecting a profile picture.
+- Creating channel art.
+- Writing a channel description.
+- Understanding channel settings.
+- Configuring relevant account security.
+- Understanding public versus private information.
+- Setting up the channel professionally.
+
+Break the process into small lessons and checklists.
+
+Where possible, provide visual demonstrations and official tutorial references.
+
+### Level 4 — Understanding the platform
+
+Teach how the platform actually works.
+
+For YouTube, include:
+- Search and discovery.
+- Recommendations.
+- Home feed.
+- Shorts.
+- Long-form videos.
+- Titles and thumbnails.
+- Audience retention.
+- Watch time.
+- Click-through rate.
+- Engagement.
+- Consistency.
+- Audience expectations.
+
+Explain what each metric means and why it matters.
+
+Teach what works and what does not work, while making clear that no strategy guarantees views.
+
+### Level 5 — Green flags and red flags
+
+Create a practical platform safety and quality education section.
+
+Green flags:
+- Original and useful content.
+- Clear titles and accurate thumbnails.
+- Consistent publishing.
+- Respect for copyright.
+- Respect for community guidelines.
+- Genuine audience engagement.
+- Clear value to viewers.
+- Honest descriptions and claims.
+
+Red flags:
+- Reusing copyrighted content without permission.
+- Misleading titles and thumbnails.
+- Artificial views or subscribers.
+- Spam.
+- Impersonation.
+- Scams.
+- Dangerous misinformation.
+- Fake engagement.
+- Buying subscribers.
+- Violating monetization policies.
+
+Explain consequences and link to official platform policies.
+
+### Level 6 — Creating content
+
+Teach the practical production process.
+
+Separate learning paths for:
+
+A. Face content:
+- Planning what to say.
+- Speaking to a camera.
+- Recording.
+- Lighting.
+- Sound.
+- Framing.
+- Basic editing.
+
+B. Faceless content:
+- Screen recordings.
+- Demonstrations.
+- Slides.
+- Voiceovers.
+- Animation.
+- Product demonstrations.
+- Tutorials.
+- Original visual storytelling.
+
+Explain tools and why they are used.
+
+Provide beginner-friendly tool recommendations, prioritizing free tools and equipment users already have.
+
+Examples to evaluate include:
+- Smartphone camera.
+- OBS Studio.
+- CapCut.
+- DaVinci Resolve.
+- Audacity.
+- Canva.
+- GIMP.
+- Kdenlive.
+
+Do not require users to purchase these tools. Clearly label free, freemium and paid options.
+
+Provide a beginner tool recommendation based on the user's actual equipment.
+
+### Level 7 — Publishing and growing
+
+Teach:
+- Planning content.
+- Writing scripts.
+- Creating titles.
+- Designing thumbnails.
+- Uploading videos.
+- Writing descriptions.
+- Using playlists.
+- Understanding analytics.
+- Responding to audiences.
+- Learning from performance.
+- Building a sustainable publishing routine.
+
+Include practical assignments, not just text lessons.
+
+### Level 8 — Monetization and business
+
+Teach the user how to qualify for official platform monetization where available.
+
+Explain:
+- Relevant eligibility thresholds.
+- Watch hours or views where applicable.
+- Subscriber or follower requirements where applicable.
+- Account and policy requirements.
+- Payment account setup.
+- Tax and payment considerations where applicable.
+- How revenue is calculated at a high level.
+- Why views do not translate into a guaranteed amount of money.
+
+Also teach alternative earning models:
+- Sponsorships.
+- Affiliate marketing.
+- Selling products.
+- Selling services.
+- Online courses.
+- Consulting.
+- Customer acquisition.
+- Business partnerships.
+
+The curriculum must be platform-specific. Do not apply YouTube rules to LinkedIn, TikTok or Instagram.
+
+## 5. Country-specific success stories
+
+This is a major CARBON feature.
+
+When a user selects a platform and country, show examples of people who have already achieved something meaningful using that platform in the same country.
+
+For example:
+
+A Ugandan user selecting YouTube should be able to discover Ugandan YouTubers and professionals who have built audiences, businesses or income opportunities through YouTube.
+
+Each profile should explain:
+- Who the person is.
+- What they are known for.
+- Their niche.
+- What type of content they produce.
+- How they use the platform professionally.
+- Their public channel or profile link.
+- What a beginner can learn from their journey.
+
+Prioritize local examples, then regional and international examples.
+
+Use real, publicly verifiable examples only. Do not fabricate people, subscriber counts, earnings, success stories or quotations.
+
+Distinguish confirmed information from illustrative examples.
+
+If the prototype has no verified source data, use clearly labelled sample cards and do not present fictional people as real success stories.
+
+Provide a source and verification date for real examples.
+
+## 6. Account linking and progress tracking
+
+Users should be able to connect their social media accounts to CARBON.
+
+This is important for tracking progress and teaching them how their accounts are developing.
+
+However:
+- Use official platform OAuth and approved APIs only.
+- Never scrape platforms.
+- Never ask users for their social media passwords.
+- Explain permissions before account connection.
+- Allow users to disconnect accounts.
+- Keep access tokens securely on the server.
+- Do not pretend an account is connected when it is not.
+
+Where an official API does not provide a particular metric, explain the limitation and support manual progress entry where appropriate.
+
+Track relevant information such as:
+- Account setup completed.
+- Profile completeness.
+- Publishing consistency.
+- Content performance.
+- Audience growth.
+- Engagement.
+- Watch time where available.
+- Link clicks.
+- Inquiries.
+- Leads.
+- Sales or other business outcomes where users provide them.
+
+Always separate attention metrics from real business outcomes.
+
+CARBON must remain useful even if a user does not connect an account immediately.
+
+For the prototype, create honest connection states:
+- Not connected.
+- Connection available.
+- Connection planned.
+- Demo data.
+
+## 7. Platform-specific learning paths
+
+Do not make CARBON a YouTube-only application.
+
+The platform selection must generate different learning experiences.
+
+### YouTube
+Focus on channels, niches, videos, Shorts, discovery, watch time, policies, Partner Program eligibility, advertising and alternative earning.
+
+### TikTok
+Focus on short-form content, discovery, creative formats, audience development, account eligibility and available monetization programmes by country.
+
+### Instagram
+Focus on Reels, posts, Stories, professional accounts, business discovery, audience building, brand partnerships and available monetization features.
+
+### Facebook
+Focus on Pages, professional mode where applicable, Reels, communities, business promotion and available monetization programmes.
+
+### LinkedIn
+Focus on professional identity, profile setup, skills, experience, networking, thought leadership, job opportunities, consulting, services, B2B leads and business development.
+
+Ask LinkedIn beginners:
+- Have you used LinkedIn before?
+- Do you already have a profile?
+- Are you looking for employment?
+- Do you want clients?
+- Do you want to build a professional reputation?
+- Do you want to promote a business?
+
+Teach them how to create a professional profile and use LinkedIn effectively.
+
+Do not misrepresent LinkedIn as having the same direct creator payout model as YouTube.
+
+### X
+Focus on professional communication, writing, communities, personal branding, business visibility, audience development and country-specific monetization eligibility.
+
+### Pinterest
+Focus on visual discovery, boards, search, product discovery, traffic generation, affiliate opportunities and business promotion.
+
+For every platform, explain:
+1. What the platform is useful for.
+2. Who benefits from using it.
+3. How it works.
+4. What skills are needed.
+5. How to get started.
+6. What content works.
+7. Common mistakes.
+8. Platform policies.
+9. Direct monetization availability by country.
+10. Alternative business opportunities.
+11. Practical assignments.
+
+## 8. Hiring and collaboration — supporting feature
+
+Retain and improve the existing collaborator discovery and opportunities features, but reposition them as tools that support a user's learning and business journey.
+
+For example:
+
+A beginner wants to create YouTube videos but cannot edit videos.
+
+CARBON should explain:
+- They can start learning basic editing themselves.
+- They can use beginner-friendly tools.
+- They can start with a smartphone.
+- They can hire an experienced editor through CARBON if they prefer.
+
+Users may discover and hire:
+- Video editors.
+- Videographers.
+- Graphic designers.
+- Scriptwriters.
+- Animators.
+- Social media managers.
+- Digital marketers.
+- Photographers.
+- Other skilled professionals.
+
+Allow clear service descriptions, portfolios, pricing and collaboration terms.
+
+Do not make hiring compulsory.
+
+Do not assume all beginners can work for free.
+
+The primary learning path must never be blocked because a user cannot afford to hire someone.
+
+## 9. Redesign the main dashboard
+
+The dashboard should feel like a personal learning and growth centre.
+
+It should show:
+
+- Welcome message.
+- Primary platform.
+- Country-specific monetization status.
+- Current learning level.
+- Learning progress.
+- Next lesson.
+- Current practical assignment.
+- Niche or business direction.
+- Recommended local success stories.
+- Connected account status.
+- Progress analytics.
+- Suggested next steps.
+
+The most prominent dashboard action should be:
+
+"Continue learning"
+
+Not "Find collaborators" or "Publish opportunity".
+
+Provide a platform switcher so users can add another social platform later without losing progress on their first platform.
+
+## 10. Navigation redesign
+
+Reorganize the existing navigation around the actual mission.
+
+Recommended navigation:
+
+1. My Growth — Personalized dashboard.
+2. Learn — Structured courses and platform-specific learning paths.
+3. Discover Your Niche — Guided niche discovery.
+4. Success Stories — People succeeding on selected platforms.
+5. My Platforms — Selected platforms and linked social accounts.
+6. Progress & Analytics — Learning and real-world growth.
+7. Find Experts — Hiring and collaboration.
+8. Profile & Settings — Personal information, country, goals and preferences.
+
+The existing ecosystem network may remain as an optional visualization, but it must not dominate the product.
+
+## 11. Design direction
+
+Retain CARBON's premium dark graphite design language:
+- Charcoal/graphite background.
+- Electric mint accents.
+- Cyan secondary accents.
+- Clean typography.
+- Responsive layouts.
+- Strong visual hierarchy.
+- Professional dashboard experience.
+
+Improve the onboarding experience with polished platform cards, progress indicators, short explanations and friendly educational prompts.
+
+Avoid excessive dashboard clutter.
+
+Design mobile-first while retaining a strong desktop experience.
+
+## 12. Technical and database requirements
+
+Preserve the existing React 19, TypeScript, Vite and Tailwind CSS architecture unless a verified technical issue requires a change.
+
+Preserve Huawei openGauss as the intended primary relational database.
+
+The data model should now support:
+- Countries.
+- Social platforms.
+- Country-platform monetization availability.
+- Monetization features and eligibility.
+- Official policy sources and verification dates.
+- User onboarding answers.
+- User skills, interests and goals.
+- Primary and secondary platforms.
+- Learning paths.
+- Levels.
+- Lessons.
+- Practical assignments.
+- Lesson completion.
+- Social account connection records.
+- Progress snapshots.
+- Success stories and their sources.
+- Expert service listings.
+- Hiring and collaboration records.
+
+Review and update the existing 14-table SQL schema where necessary. Do not destroy useful existing relationships.
+
+Update:
+- README.md
+- current report.md
+- docs/product-brief.md
+- docs/implementation-plan.md
+- docs/architecture.md
+- docs/data-model.md
+- openGauss SQL schema
+- Relevant architecture decision records
+
+Do not claim a live database connection if one has not been tested.
+
+Do not create paid infrastructure or deploy to billable cloud services without explicit approval.
+
+## 13. Implementation approach
+
+Work in controlled stages.
+
+First:
+- Reorient the product identity.
+- Redesign onboarding.
+- Build the platform selection and country-specific monetization experience.
+- Build the personalized dashboard.
+
+Second:
+- Build the level-based learning system.
+- Implement YouTube as the first complete learning path.
+- Make the other platform paths structurally ready and provide useful introductory learning content.
+
+Third:
+- Build country-specific success stories.
+- Improve social account linking states and progress tracking.
+- Reposition collaboration and expert hiring as supporting features.
+
+Do not fill every screen with superficial placeholder text just to claim the feature exists.
+
+Build working interactions and meaningful educational content.
+
+## 14. Quality assurance
+
+Run:
+- `npm test`
+- `npm run lint`
+- `npm run build`
+
+Test:
+- Registration and onboarding.
+- Country selection.
+- Platform selection.
+- Country-specific monetization display.
+- Learning path navigation.
+- Level progression.
+- Lesson completion.
+- Niche discovery.
+- Dashboard navigation.
+- Mobile responsiveness.
+- Existing collaboration features.
+- Data persistence.
+
+Do not report tests as passing unless they have actually been executed.
+
+## 15. GitHub commits and push — mandatory
+
+**GitHub commits and push are required deliverables. Local-only commits are not acceptable.**
+
+The existing GitHub repository is the source of truth.
+
+Before editing:
+1. Confirm the imported project is connected to `jeiso-n/carbon`.
+2. Synchronize with the latest repository state.
+3. Inspect the current branch and uncommitted changes.
+4. Preserve existing user work.
+
+After implementation:
+1. Run all verification commands.
+2. Review the changed files.
+3. Update `current report.md`.
+4. Create a meaningful Conventional Commit.
+
+Recommended commit message:
+
+`feat(product): reorient CARBON around personalized social media education and monetization`
+
+5. Push/synchronize the actual commit to GitHub.
+6. Verify that the commit appears in `jeiso-n/carbon` on GitHub.
+7. Report the exact commit SHA, branch, changed files, tests and push status.
+
+Do not force-push.
+Do not overwrite unrelated changes.
+Do not silently resolve conflicts by discarding work.
+Do not claim a commit or push succeeded without verifying it.
+
+If Google AI Studio's GitHub synchronization does not support committing or pushing from the current workspace, explain the exact limitation and use an available authorized GitHub workflow to publish the reviewed changes. Do not leave the user with local-only work and call the task complete.
+
+## 16. Final handover
+
+When finished, provide:
+- What changed in CARBON's identity and user experience.
+- What onboarding now asks.
+- How country-specific monetization works.
+- What the YouTube learning journey contains.
+- Which other platform paths are implemented.
+- What remains incomplete.
+- Test results.
+- GitHub commit SHA and link.
+- Confirmation that the commit is visible in the repository.
+- The next recommended milestone.
+
+Remember the most important principle:
+
+**CARBON teaches people how to use social media as a tool for learning, opportunity, business and legitimate income—not merely as entertainment.**
+
+The user is not required to become an influencer. CARBON helps them discover how their existing abilities can create value through the right platform.

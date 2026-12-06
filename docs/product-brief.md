@@ -1,50 +1,26 @@
-# CARBON — Product Brief
+# CARBON — Product Brief (Education-First Reorientation)
 
 **Product Name:** CARBON  
-**Tagline:** Build it. Show it. Grow it.  
-**Category:** Social Media Education, Collaboration & Business Growth Platform  
-**Competition Track:** Huawei ICT Competition
+**Tagline:** *Build it. Show it. Grow it.*  
+**Category:** Social Media Education & Digital Business Growth Platform  
+**Competition:** Huawei ICT Competition
 
 ---
 
 ## 1. Mission & Positioning
 
-CARBON exists to help people stop hiding their skills from the market.
+CARBON teaches ordinary people how social media platforms work, how direct and indirect monetization operate in their specific country, and how to turn their existing skills, work, products, or interests into sustainable income.
 
-It is **not** another social media feed and **not** a platform promising viral fame, gambling, or overnight wealth. Instead, CARBON is a guided ecosystem that helps skilled individuals—software developers, designers, small business owners, artisans, educators, and service providers—use everyday platforms (YouTube, TikTok, Instagram, Facebook, LinkedIn, and X) to reach real customers, either by learning to market their own work or by collaborating fairly with content creators.
+- **What CARBON IS:** A guided, country-aware learning and business-growth ecosystem supporting both on-camera and faceless creators starting with everyday smartphones.
+- **What CARBON IS NOT:** Another social media network, a get-rich-quick scheme, or an influencer-only agency. It never promises overnight fame or guaranteed earnings.
 
-## 2. Core Problem Statement
+## 2. Core Learner Journey
 
-Across emerging and global digital economies, two groups stay disconnected:
-
-1. **Skilled builders with invisible products**: For example, a software developer in Uganda builds a genuinely useful offline-first shop inventory app (`DukaLedger`), yet almost nobody knows it exists because the developer has limited content creation or digital marketing experience.
-2. **Emerging content creators without practical projects**: A beginner videographer in Kampala has a camera, editing motivation, and storytelling instinct, but lacks real-world business projects to build a credible portfolio and transition into paid product work.
-
-CARBON bridges these two groups with clear structure:
-
-- The builder publishes a structured opportunity describing the product, problem solved, deliverables, and transparent compensation arrangement.
-- A creator discovers the opportunity, proposes a practical content format, and agrees on explicit terms.
-- Both collaborate through an 8-stage workflow, publish externally, and track real business outcomes (clicks, inquiries, app downloads, registrations, sales).
-- Over time, a beginner videographer can grow into the dedicated creative lead for the engineer's product—while builders who prefer self-marketing can follow practical lessons independently.
-
-## 3. Product Principles
-
-1. **Visibility for real skills**: Useful skills and products deserve clear market communication.
-2. **Self-marketing as a first-class option**: Collaborating with a creator is optional; practical education empowers builders to market independently too.
-3. **Beginner-friendly inclusion**: Beginners can legitimately work with beginners and grow portfolios together.
-4. **Transparent, fair terms**: Paid collaborations, revenue sharing, skill exchanges, and learning partnerships must be explicitly agreed upfront. Unpaid work is never the assumed default.
-5. **Business outcomes over vanity metrics**: Followers and views are separated from link clicks, inquiries, leads, downloads, and sales.
-6. **Ethical earning only**: Zero gambling, speculative trading, or guaranteed-income claims.
-
-## 4. Prototype Scope (Milestone 1)
-
-Milestone 1 delivers a complete interactive frontend prototype running locally with seeded demonstration data persisted in browser `localStorage` (with one-click reset):
-
-- **Overview & Interactive Ecosystem Map**: Dual-role welcome (Owner / Creator switch) plus an interactive SVG network diagram connecting developers, creators, businesses, products, campaigns, audiences, and platforms with a live node inspector drawer.
-- **Discover Collaborators**: Multi-facet search and filtering across roles, skills, experience levels, platforms, and collaboration terms, with full profile drawers.
-- **Opportunities Marketplace**: Browse, filter, express interest, and publish structured opportunities across all 4 transparent compensation models.
-- **Collaboration Workspace**: Flagship Ugandan developer + beginner videographer project featuring an interactive 8-step workflow, deliverable checklist, schedule, outcome logger, and mutual review notes.
-- **Social Media Learning Hub**: 11 practical categories teaching *what to do*, *why it works*, and *how to measure results*, with interactive checklists.
-- **Analytics & CARBON Growth Index**: Per-platform Attention vs. Business metrics (explicitly avoiding naive cross-platform follower summation), honest demo channel states, `"Not enough data yet"` preview mode, and configurable provisional Growth Index weights (`35% / 25% / 20% / 20%`).
-- **Levels & Progression**: Five non-vanity levels (`Starter` through `Impact Leader`) updated live as lessons and collaboration deliverables are completed.
-- **Huawei openGauss Readiness**: 14-table `DBCOMPATIBILITY = 'PG'` SQL schema and Architecture Decision Record (`ADR-001`).
+1. **Personalized 6-Step Onboarding (Uganda Default):** Adapts monetization rules to the user's country, identifies their primary platform and real-world objective, checks face/faceless comfort and equipment without shaming beginners, and builds a personalized learning path (with a one-click *Skip to Demo Profile* option).
+2. **Structured Multi-Platform Education:**
+   - **YouTube (Complete 8-Level Journey):** Fundamentals → Country Monetization → Niche Discovery → Channel Setup → Policy Green/Red Flags → Face vs. Faceless Production & Equipment-Matched Tools → Audience Growth & Retention → Sustainable Business Expansion.
+   - **TikTok, Instagram, Facebook, LinkedIn, X, Pinterest:** Structured 11-dimension platform orientation guides + starter levels and practical assignments.
+3. **Country-Honest Monetization Education:** Separates **Direct Platform Payouts** (verified for Uganda, Kenya, Rwanda, Nigeria, UK, US; honest `"Needs verification"` elsewhere) from **Indirect Income Paths** (services, products, clients, workshops, sponsorships) that work worldwide.
+4. **Guided Niche Discovery & Real Local Stories:** Helps learners derive topics from skills they already possess and study verified public Ugandan/regional/international channels alongside clearly labeled illustrative patterns.
+5. **Honest Measurement:** Tracks learning consistency and manual real-world outcomes (link clicks, inquiries, leads, sales) separately from top-of-funnel views/followers, using clear `Demo data` vs. `Not connected` vs. `Connection planned` labels.
+6. **Optional Expert Support (`Find Experts`):** Hiring video editors, videographers, designers, or collaborators—and exploring the interactive Ecosystem Network—are available as optional supporting features that never block free DIY learning.

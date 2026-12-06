@@ -1,58 +1,42 @@
 # CARBON — System Architecture
 
-## 1. Architectural Overview
+## 1. Frontend Architecture (Current Prototype)
 
-CARBON is structured with a strict separation between **presentation components**, **pure domain computation logic**, **state persistence**, and the **target Huawei openGauss relational layer**. This ensures the Milestone 1 browser prototype can transition to a full-stack openGauss backend in Milestone 2 without rewriting UI views.
+- **Framework:** React 19 + TypeScript + Vite + Tailwind CSS v4.
+- **State Management:** Centralized `CarbonContext` (`src/context/CarbonContext.tsx`) persisted to browser `localStorage` (`carbon_prototype_state_v2`) with instant onboarding replay and one-click demo reset.
+- **Pure Domain Engine:** `src/lib/carbonEngine.ts` encapsulates deterministic, unit-tested business logic:
+  - `recommendBeginnerTools()` — filters free/freemium/paid tools based on user equipment (`computer` vs phone-only) and face/faceless preference.
+  - `generateNicheSuggestions()` — derives realistic content directions from user skills, passions, and teaching inputs.
+  - `computeLearningPathProgress()` — computes multi-platform lesson + practical assignment progress completely independent of follower counts.
+  - `getRecommendedSuccessStories()` — ranks verified local and active-platform examples ahead of regional/international and illustrative patterns.
+  - `calculateGrowthIndex()` & `normalizeWeights()` — transparent provisional `35/25/20/20` calculation with honest `"Not enough data yet"` handling.
+  - `filterCollaborators()`, `filterOpportunities()`, `computeCollaborationProgress()` — supporting expert/collaboration workflows.
+- **Verified Reference Data Modules:**
+  - `src/data/monetizationData.ts` — Country × Platform direct/indirect eligibility with verification dates and official source URLs.
+  - `src/data/curriculumData.ts` — Complete 8-level YouTube curriculum, 7-platform orientation guides, and beginner tool catalog.
+  - `src/data/successStoriesData.ts` — Strictly labeled `Verified Public Example` vs. `Illustrative Sample` entries.
 
+## 2. Target Backend & Database Architecture (Milestone 2+)
+
+```text
+[ React + TypeScript Client ]
+            │ HTTPS / JSON
+            ▼
+[ Node.js + Express API Layer ]
+  ├── Auth & Onboarding Service
+  ├── Curriculum & Assignment Service
+  ├── Country Monetization Registry (Verified Policy Sources)
+  ├── Analytics & Manual Business Outcome Service
+  ├── Optional Expert Hiring & Collaboration Service
+  └── Official OAuth Read-Only Connector (Milestone 3 — Zero Scraping)
+            │ PG-Compatible Wire Protocol
+            ▼
+[ Huawei openGauss Database (DBCOMPATIBILITY = 'PG') ]
+  ├── 001_initial_schema.sql (14 core tables)
+  └── 002_education_monetization_expansion.sql (13 education & monetization tables)
 ```
-┌────────────────────────────────────────────────────────────────────────────┐
-│                     Presentation Layer (React + Vite)                      │
-│  App Shell (Sidebar + Top Bar)                                             │
-│   ├── Overview + Interactive SVG Ecosystem Network + Node Inspector Drawer │
-│   ├── Discover Collaborators + Slide-over Profile Drawer                   │
-│   ├── Opportunities Marketplace + Publish & Express Interest Modals        │
-│   ├── Collaboration Workspace (8-Step Workflow + Deliverables + Results)   │
-│   ├── Learning Hub (11 Categories + Practical Playbooks + Checklists)      │
-│   ├── Analytics & Growth (Attention vs Business + Growth Index Weight Lab) │
-│   └── Levels & Progression (5 Non-Vanity Tiers)                            │
-└─────────────────────────────────────┬──────────────────────────────────────┘
-                                      │
-                                      ▼
-┌────────────────────────────────────────────────────────────────────────────┐
-│                  Pure Domain Engine (src/lib/carbonEngine.ts)              │
-│  • calculateGrowthIndex()      — transparent weighted scoring + data gate  │
-│  • normalizeWeights()          — keeps configurable weights summing to 100 │
-│  • computeProgression()        — non-vanity 5-tier calculation             │
-│  • filterCollaborators() / filterOpportunities() / collaboration progress  │
-└─────────────────────────────────────┬──────────────────────────────────────┘
-                                      │
-                                      ▼
-┌────────────────────────────────────────────────────────────────────────────┐
-│               Persistence Adapter (Current M1 vs Planned M2)               │
-│                                                                            │
-│  [Milestone 1 Active]                  [Milestone 2 Planned]               │
-│  CarbonContext + localStorage          Node.js Express / Fastify API       │
-│  + Seeded Demo Dataset                 + node-opengauss / pg Pool          │
-│  + One-Click Reset                     + Huawei openGauss (PG Mode)        │
-└────────────────────────────────────────────────────────────────────────────┘
-```
 
-## 2. Frontend Architecture (Milestone 1)
+## 3. Security & Honesty Boundaries
 
-- **Framework:** React 19, TypeScript, Vite, Tailwind CSS v4, Lucide icons.
-- **State Management:** `CarbonContext` holds the single source of truth hydrated from `localStorage` (`carbon_prototype_state_v1`) with deterministic fallback to `createInitialCarbonState()`.
-- **Visual Visualization Strategy:**
-  - The central **CARBON Ecosystem Network** is implemented as a deterministic, interactive SVG graph (`EcosystemNetwork.tsx`) with accessible keyboard/mouse nodes, hover pathway illumination, layer filters, and a slide-over inspector drawer linked directly to profiles, opportunities, collaborations, and analytics.
-  - Analytics trend charts use lightweight responsive markup/SVG without bloated charting dependencies.
-- **Design System:** Charcoal/graphite surfaces (`#0B0E11`, `#12161C`), 1px structural hairlines (`#232B36`), focused electric mint (`#22D399`) and cyan (`#38BDF8`) accents, `Plus Jakarta Sans` + `DM Sans` + `JetBrains Mono` (`tabular-nums`).
-
-## 3. Planned Backend & Huawei openGauss Integration (Milestone 2)
-
-1. **Database Engine:** Huawei openGauss initialized with `DBCOMPATIBILITY = 'PG'` so standard PostgreSQL SQL syntax and data types behave predictably.
-2. **Connection Layer:** Dedicated server-side repository module (`src/server/db/opengauss.ts` in M2) using environment variables (`OPENGAUSS_HOST`, `OPENGAUSS_PORT`, `OPENGAUSS_DB`, `OPENGAUSS_USER`, `OPENGAUSS_PASSWORD`) and parameterized queries (`$1, $2`).
-3. **Authentication Handshake Handling:** Because openGauss defaults to native SHA-256 (`password_encryption_type = 2`), the M2 backend will use `node-opengauss` or configure a dedicated application role with compatible `pg_hba.conf` authentication as documented in `docs/decisions/ADR-001-opengauss.md`.
-4. **Honest Status:** No local openGauss instance (`gsql`) is running in the current AI Studio prototype sandbox. All UI screens explicitly indicate sample demo data until M2 connects and tests a live instance.
-
-## 4. Planned Social Media Integration Boundary
-
-CARBON will **never** scrape external social media platforms or bypass platform policies. Future Milestone 3 integrations will connect strictly through official OAuth 2.0 APIs (YouTube Analytics API, Meta Graph API, LinkedIn APIs, TikTok Display API) using server-side token storage, minimal read scopes, and clear user consent/revocation controls.
+- **Zero Password Collection / Zero Scraping:** External social accounts are planned strictly via official OAuth 2.0 read-only scopes with explicit user consent and disconnect controls.
+- **Honest Prototype Disclosures:** Sample analytics are visibly labeled `Demo data`, unverified countries return `Needs verification`, and no live Huawei openGauss connection is claimed until deployed and tested in Milestone 2.

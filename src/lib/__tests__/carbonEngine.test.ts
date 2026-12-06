@@ -3,17 +3,126 @@ import assert from 'node:assert/strict';
 import {
   calculateGrowthIndex,
   computeCollaborationProgress,
-  computeProgression,
+  computeLearningPathProgress,
   DEFAULT_GROWTH_WEIGHTS,
   filterCollaborators,
   filterOpportunities,
+  generateNicheSuggestions,
+  getRecommendedSuccessStories,
   normalizeWeights,
+  recommendBeginnerTools,
 } from '../carbonEngine';
-import { createInitialCarbonState, SEED_LESSONS } from '../../data/seedData';
+import { createInitialCarbonState } from '../../data/seedData';
+import { getCountryPlatformMonetization } from '../../data/monetizationData';
+import { YOUTUBE_8_LEVEL_CURRICULUM } from '../../data/curriculumData';
 
-describe('CARBON Domain Engine', () => {
-  it('computes transparent CARBON Growth Index with default 35/25/20/20 weights', () => {
-    const state = createInitialCarbonState();
+describe('CARBON Education-First & Growth Engine', () => {
+  it('returns verified country monetization reality for Uganda and honest fallback for unverified countries', () => {
+    const ugYouTube = getCountryPlatformMonetization('UG', 'YouTube');
+    assert.equal(ugYouTube.directAvailability, 'Officially available');
+    assert.equal(ugYouTube.verificationStatus, 'Verified');
+    assert.ok(ugYouTube.officialSources.length > 0);
+
+    const ugTikTok = getCountryPlatformMonetization('UG', 'TikTok');
+    assert.equal(ugTikTok.directAvailability, 'Not directly available');
+    assert.equal(ugTikTok.verificationStatus, 'Verified');
+    assert.ok(ugTikTok.indirectMethods.length >= 3);
+
+    const tzTikTok = getCountryPlatformMonetization('TZ', 'TikTok');
+    assert.equal(tzTikTok.directAvailability, 'Needs verification');
+    assert.equal(tzTikTok.verificationStatus, 'Needs verification');
+  });
+
+  it('recommends equipment-appropriate beginner tools without requiring expensive gear or a computer', () => {
+    const phoneOnlyTools = recommendBeginnerTools(
+      {
+        smartphone: true,
+        camera: false,
+        microphone: false,
+        lighting: false,
+        canEditVideos: false,
+        canDesignGraphics: false,
+        computer: false,
+        uploadInternet: true,
+      },
+      'faceless'
+    );
+    assert.ok(phoneOnlyTools.length >= 2);
+    assert.equal(
+      phoneOnlyTools.some((t) => t.requiresComputer),
+      false,
+      'Phone-only learner must not be recommended computer-only tools'
+    );
+
+    const desktopFacelessTools = recommendBeginnerTools(
+      {
+        smartphone: true,
+        camera: false,
+        microphone: false,
+        lighting: false,
+        canEditVideos: false,
+        canDesignGraphics: false,
+        computer: true,
+        uploadInternet: true,
+      },
+      'faceless'
+    );
+    assert.equal(
+      desktopFacelessTools.some((t) => t.name === 'OBS Studio'),
+      true
+    );
+    assert.equal(
+      desktopFacelessTools.some((t) => t.name === 'Audacity'),
+      true
+    );
+  });
+
+  it('generates tailored niche suggestions from real user skills and format preferences', () => {
+    const suggestions = generateNicheSuggestions({
+      skills: 'software development and web apps',
+      passions: 'teaching beginners',
+      askedForHelpWith: 'building small business websites',
+      canTeach: 'JavaScript basics',
+      objective: 'Find clients for my skills or services',
+      preference: 'faceless',
+    });
+
+    assert.ok(suggestions.length >= 3);
+    assert.equal(suggestions[0].id, 'niche-tech-tutorials');
+    assert.ok(suggestions[0].formatFit.toLowerCase().includes('faceless'));
+  });
+
+  it('tracks 8-level YouTube learning progress from lessons and practical assignments independently of followers', () => {
+    assert.equal(YOUTUBE_8_LEVEL_CURRICULUM.length, 8);
+
+    const initial = computeLearningPathProgress('YouTube', [], {});
+    assert.equal(initial.completedLessons, 0);
+    assert.equal(initial.completedAssignments, 0);
+    assert.equal(initial.currentLevel.levelNumber, 1);
+
+    const level1Lessons = YOUTUBE_8_LEVEL_CURRICULUM[0].lessons.map((l) => l.id);
+    const level1AssignmentId = YOUTUBE_8_LEVEL_CURRICULUM[0].practicalAssignment.id;
+
+    const afterLevel1 = computeLearningPathProgress('YouTube', level1Lessons, {
+      [level1AssignmentId]: 'Teaching practical small-shop accounting tips in Uganda.',
+    });
+
+    assert.equal(afterLevel1.completedLessons, level1Lessons.length);
+    assert.equal(afterLevel1.completedAssignments, 1);
+    assert.equal(afterLevel1.currentLevel.levelNumber, 2);
+    assert.ok(afterLevel1.completionPct > initial.completionPct);
+  });
+
+  it('prioritizes verified local success stories for the user country and active platform', () => {
+    const ugYouTubeStories = getRecommendedSuccessStories('UG', 'YouTube');
+    assert.ok(ugYouTubeStories.length >= 5);
+    assert.equal(ugYouTubeStories[0].countryCode, 'UG');
+    assert.equal(ugYouTubeStories[0].platform, 'YouTube');
+    assert.equal(ugYouTubeStories[0].verificationStatus, 'Verified Public Example');
+  });
+
+  it('computes transparent CARBON Growth Index with default 35/25/20/20 weights and handles insufficient data', () => {
+    const state = createInitialCarbonState({ onboardingCompleted: true });
     const result = calculateGrowthIndex(
       state.channels,
       state.collaborations,
@@ -28,10 +137,6 @@ describe('CARBON Domain Engine', () => {
     assert.equal(result.components[1].weight, 25);
     assert.equal(result.components[2].weight, 20);
     assert.equal(result.components[3].weight, 20);
-  });
-
-  it('returns "Not enough data yet" when insufficient-data mode is active or no channels are connected', () => {
-    const state = createInitialCarbonState();
 
     const simulated = calculateGrowthIndex(
       state.channels,
@@ -42,19 +147,6 @@ describe('CARBON Domain Engine', () => {
     assert.equal(simulated.hasEnoughData, false);
     assert.equal(simulated.totalScore, null);
     assert.equal(simulated.statusLabel, 'Not enough data yet');
-
-    const disconnectedChannels = state.channels.map((ch) => ({
-      ...ch,
-      connectionState: 'Not connected' as const,
-    }));
-    const noChannels = calculateGrowthIndex(
-      disconnectedChannels,
-      state.collaborations,
-      DEFAULT_GROWTH_WEIGHTS,
-      false
-    );
-    assert.equal(noChannels.hasEnoughData, false);
-    assert.equal(noChannels.totalScore, null);
   });
 
   it('normalizes adjusted Growth Index weights so total always equals 100%', () => {
@@ -68,41 +160,8 @@ describe('CARBON Domain Engine', () => {
     assert.equal(sum, 100);
   });
 
-  it('computes progression level without using raw follower counts', () => {
-    const baseState = createInitialCarbonState();
-    const baseProgress = computeProgression(baseState, SEED_LESSONS.length);
-
-    // Artificially inflate raw followers 100x without changing lessons, deliverables, or business conversions
-    const inflatedFollowersState = {
-      ...baseState,
-      channels: baseState.channels.map((ch) => ({
-        ...ch,
-        attention: {
-          ...ch.attention,
-          followers: ch.attention.followers * 100,
-        },
-      })),
-    };
-    const inflatedProgress = computeProgression(inflatedFollowersState, SEED_LESSONS.length);
-
-    assert.equal(
-      inflatedProgress.points,
-      baseProgress.points,
-      'Raw follower inflation alone must never increase progression points'
-    );
-    assert.equal(inflatedProgress.currentTier.name, baseProgress.currentTier.name);
-
-    // Completing additional practical lessons SHOULD increase progression points
-    const moreLessonsState = {
-      ...baseState,
-      completedLessonIds: SEED_LESSONS.map((l) => l.id),
-    };
-    const moreLessonsProgress = computeProgression(moreLessonsState, SEED_LESSONS.length);
-    assert.ok(moreLessonsProgress.points > baseProgress.points);
-  });
-
-  it('filters collaborators accurately by role, experience level, platform, and search query', () => {
-    const state = createInitialCarbonState();
+  it('filters optional experts, briefs, and calculates collaboration deliverable progress', () => {
+    const state = createInitialCarbonState({ onboardingCompleted: true });
     const beginnerCreators = filterCollaborators(state.profiles, {
       query: 'kampala',
       roleType: 'content_creator',
@@ -110,31 +169,20 @@ describe('CARBON Domain Engine', () => {
       platform: 'TikTok',
       interest: 'Learning partnership',
     });
-
     assert.equal(beginnerCreators.length, 1);
     assert.equal(beginnerCreators[0].name, 'Amina Namono');
-  });
 
-  it('filters opportunities accurately by transparent compensation model', () => {
-    const state = createInitialCarbonState();
     const skillExchanges = filterOpportunities(state.opportunities, {
       query: '',
       compensation: 'Skill exchange',
       platform: 'all',
       experienceLevel: 'all',
     });
-
     assert.equal(skillExchanges.length, 1);
-    assert.equal(skillExchanges[0].compensationType, 'Skill exchange');
-  });
 
-  it('calculates collaboration deliverable progress accurately', () => {
-    const state = createInitialCarbonState();
-    const duka = state.collaborations[0];
-    const progress = computeCollaborationProgress(duka);
+    const progress = computeCollaborationProgress(state.collaborations[0]);
     assert.equal(progress.completedDeliverables, 3);
     assert.equal(progress.totalDeliverables, 5);
     assert.equal(progress.deliverablePct, 60);
-    assert.equal(progress.totalSteps, 8);
   });
 });

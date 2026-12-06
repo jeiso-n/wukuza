@@ -23,7 +23,7 @@ const DEFAULT_FILTERS: CollaboratorFilters = {
   interest: 'all',
 };
 
-const PLATFORMS: SocialPlatform[] = ['YouTube', 'TikTok', 'Instagram', 'Facebook', 'LinkedIn', 'X'];
+const PLATFORMS: SocialPlatform[] = ['YouTube', 'TikTok', 'Instagram', 'Facebook', 'LinkedIn', 'X', 'Pinterest'];
 const LEVELS: ExperienceLevel[] = ['Beginner', 'Developing', 'Intermediate', 'Advanced'];
 const INTERESTS: CompensationType[] = [
   'Paid collaboration',
@@ -67,9 +67,9 @@ export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
       {/* Header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#F1F5F9]">Discover collaborators</h1>
+          <h2 className="font-display text-lg font-bold text-[#F1F5F9]">Skilled Professionals &amp; Collaborators</h2>
           <p className="mt-1 text-sm text-[#94A3B8]">
-            Find product owners, skilled builders, and content creators matched by skills, level, and fair collaboration terms.
+            Browse optional video editors, videographers, designers, marketers, and builders matched by skills, platform, and clear service or collaboration terms.
           </p>
         </div>
         <div className="text-xs font-mono tabular-nums text-[#94A3B8]">
@@ -260,6 +260,12 @@ export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
                     <span className="text-[#94A3B8]">Looking for: </span>
                     <span className="text-[#CBD5E1] line-clamp-2">{profile.lookingFor}</span>
                   </div>
+                  {profile.serviceRateNote && (
+                    <div>
+                      <span className="text-[#94A3B8]">Optional service rate: </span>
+                      <span className="font-mono text-[#22D399]">{profile.serviceRateNote}</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Metrics row */}
@@ -400,6 +406,12 @@ export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
                   <div className="text-xs font-medium text-[#94A3B8]">Portfolio proof (Demo)</div>
                   <div className="mt-1 text-[#E2E8F0]">{selectedProfile.portfolioHighlight}</div>
                 </div>
+                {selectedProfile.serviceRateNote && (
+                  <div>
+                    <div className="text-xs font-medium text-[#94A3B8]">Optional service rate (Demo)</div>
+                    <div className="mt-1 font-mono text-[#22D399]">{selectedProfile.serviceRateNote}</div>
+                  </div>
+                )}
                 <div>
                   <div className="text-xs font-medium text-[#94A3B8]">What they are looking for</div>
                   <p className="mt-1 leading-relaxed text-[#CBD5E1]">{selectedProfile.lookingFor}</p>

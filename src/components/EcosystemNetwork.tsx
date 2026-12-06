@@ -438,24 +438,24 @@ export function EcosystemNetwork({
               </div>
             </div>
 
-            {selectedNode.linkedSection && selectedNode.linkedSection !== 'overview' && (
+            {selectedNode.linkedSection && selectedNode.linkedSection !== 'my_growth' && (
               <div className="mt-6 pt-4 border-t border-[#232B36]">
                 <button
                   type="button"
                   onClick={() =>
                     onNavigate(selectedNode.linkedSection!, selectedNode.linkedEntityId)
                   }
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#22D399] px-4 py-2.5 text-sm font-semibold text-[#0B0E11] hover:bg-[#14B881] transition-colors whitespace-nowrap"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#22D399] px-4 py-2.5 text-sm font-semibold text-[#0B0E11] hover:bg-[#14B881] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <span>
                     Open in{' '}
-                    {selectedNode.linkedSection === 'discover'
-                      ? 'Discover'
-                      : selectedNode.linkedSection === 'opportunities'
-                        ? 'Opportunities'
-                        : selectedNode.linkedSection === 'workspace'
-                          ? 'Collaboration Workspace'
-                          : 'Analytics'}
+                    {selectedNode.linkedSection === 'experts'
+                      ? 'Find Experts'
+                      : selectedNode.linkedSection === 'platforms'
+                        ? 'My Platforms'
+                        : selectedNode.linkedSection === 'learn'
+                          ? 'Learn'
+                          : 'Progress & Analytics'}
                   </span>
                   <ArrowUpRight className="h-4 w-4" />
                 </button>

@@ -1,17 +1,23 @@
+import { BEGINNER_TOOLS, PLATFORM_CURRICULA } from '../data/curriculumData';
+import { SUCCESS_STORIES } from '../data/successStoriesData';
 import type {
-  CarbonState,
+  BeginnerTool,
   ChannelAnalytics,
   CollaborationProject,
   CollaboratorProfile,
   CompensationType,
+  ContentProductionPreference,
+  CurriculumLesson,
+  EquipmentInventory,
   ExperienceLevel,
   GrowthIndexComponent,
   GrowthIndexResult,
   GrowthIndexWeights,
+  LearningLevelModule,
   Opportunity,
-  ProgressionCriterion,
-  ProgressionTier,
   SocialPlatform,
+  SuccessStory,
+  UserMainObjective,
   UserRoleType,
 } from '../types/carbon';
 
@@ -21,69 +27,6 @@ export const DEFAULT_GROWTH_WEIGHTS: GrowthIndexWeights = {
   collaborationReliability: 20,
   consistentAudienceGrowth: 20,
 };
-
-export const PROGRESSION_TIERS: ProgressionTier[] = [
-  {
-    level: 1,
-    name: 'Starter',
-    minPoints: 0,
-    focus: 'Learn fundamentals, define your skill or product offer, and publish a clear profile.',
-    requirements: [
-      'Complete at least 2 foundational lessons',
-      'Define a clear skill, product, or content format',
-      'Publish or express interest in 1 opportunity',
-    ],
-    outcomeUnlocked: 'Verified beginner readiness for learning partnerships',
-  },
-  {
-    level: 2,
-    name: 'Builder',
-    minPoints: 35,
-    focus: 'Ship consistent demo content and complete structured collaboration deliverables on time.',
-    requirements: [
-      'Complete 4+ practical learning lessons',
-      'Deliver 50%+ of an active collaboration schedule',
-      'Record measurable clicks or inquiries beyond raw views',
-    ],
-    outcomeUnlocked: 'Portfolio proof with documented deliverables and peer review',
-  },
-  {
-    level: 3,
-    name: 'Market Ready',
-    minPoints: 60,
-    focus: 'Convert attention into reliable leads, signups, and transparent paid or revenue-share terms.',
-    requirements: [
-      'Complete 7+ lessons across strategy & conversion',
-      'Maintain >= 80% collaboration deliverable reliability',
-      'Demonstrate verified leads, registrations, or app downloads',
-    ],
-    outcomeUnlocked: 'Eligibility for paid brand campaigns and long-term product leads',
-  },
-  {
-    level: 4,
-    name: 'Growth Partner',
-    minPoints: 80,
-    focus: 'Lead multi-channel product growth independently or guide recurring product launches.',
-    requirements: [
-      'Complete 10+ practical lessons',
-      'Complete multiple collaborations with documented revenue/conversion impact',
-      'Sustain multi-week audience and conversion consistency',
-    ],
-    outcomeUnlocked: 'Lead product growth partner badge and revenue-share templates',
-  },
-  {
-    level: 5,
-    name: 'Impact Leader',
-    minPoints: 95,
-    focus: 'Mentor new builders and creators while operating a sustainable skill-driven business.',
-    requirements: [
-      'Complete full CARBON curriculum',
-      'Mentor beginners through structured learning partnerships',
-      'Verified repeatable business revenue across channels',
-    ],
-    outcomeUnlocked: 'Community mentor status and ecosystem showcase leadership',
-  },
-];
 
 export function clampScore(value: number): number {
   return Math.max(0, Math.min(100, Math.round(value)));
@@ -127,6 +70,220 @@ export function normalizeWeights(
   return next;
 }
 
+export function recommendBeginnerTools(
+  equipment: EquipmentInventory,
+  preference: ContentProductionPreference
+): BeginnerTool[] {
+  return BEGINNER_TOOLS.filter((tool) => {
+    if (tool.requiresComputer && !equipment.computer) return false;
+    if (preference === 'faceless' && !tool.fitsFaceless) return false;
+    if (preference === 'face' && !tool.fitsFace) return false;
+    return true;
+  });
+}
+
+export interface NicheSuggestion {
+  id: string;
+  title: string;
+  angle: string;
+  audience: string;
+  formatFit: string;
+  earningPaths: string[];
+  evaluationNotes: string[];
+}
+
+export function generateNicheSuggestions(input: {
+  skills: string;
+  passions: string;
+  askedForHelpWith: string;
+  canTeach: string;
+  objective: UserMainObjective;
+  preference: ContentProductionPreference;
+}): NicheSuggestion[] {
+  const combined = `${input.skills} ${input.passions} ${input.askedForHelpWith} ${input.canTeach}`.toLowerCase();
+  const formatHint =
+    input.preference === 'faceless'
+      ? 'Faceless screen recordings, overhead hands-on demos, or narrated slides'
+      : input.preference === 'face'
+        ? 'Direct-to-camera practical explanations and live walk-throughs'
+        : 'Mix of direct explanations and hands-on demonstrations';
+
+  const suggestions: NicheSuggestion[] = [];
+
+  if (/code|software|app|dev|web|data|tech|computer|it|program/.test(combined)) {
+    suggestions.push({
+      id: 'niche-tech-tutorials',
+      title: 'Practical Software & Tech Tutorials',
+      angle: 'Show beginners and small businesses how to solve real everyday problems using software tools.',
+      audience: 'Students, junior developers, and small business owners',
+      formatFit: formatHint,
+      earningPaths: ['YouTube Partner Program (where eligible)', 'Freelance dev/consulting clients', 'Digital templates & software demos'],
+      evaluationNotes: ['Strong global & local search demand', 'Works exceptionally well faceless via screen recording'],
+    });
+  }
+
+  if (/farm|agri|coffee|poultry|crop|livestock|garden|soil/.test(combined)) {
+    suggestions.push({
+      id: 'niche-agribusiness',
+      title: 'Modern Agribusiness & Practical Farming',
+      angle: 'Document real crop/livestock techniques, cost breakdowns, and seasonal lessons from the field.',
+      audience: 'Youth farmers, diaspora investors, and rural agribusiness owners',
+      formatFit: formatHint,
+      earningPaths: ['Farm inputs & seedling sales', 'Paid farm visits/advisory', 'YouTube ad revenue & agribusiness sponsors'],
+      evaluationNotes: ['High regional interest in East Africa', 'Clear local context creates natural differentiation'],
+    });
+  }
+
+  if (/cook|food|bake|recipe|kitchen|meal|roast/.test(combined)) {
+    suggestions.push({
+      id: 'niche-cooking',
+      title: 'Accessible Everyday Cooking & Food Skills',
+      angle: 'Teach affordable, repeatable home or small-catering recipes with clear overhead filming.',
+      audience: 'Busy families, students, and aspiring food entrepreneurs',
+      formatFit: formatHint,
+      earningPaths: ['Catering or packaged food orders', 'Digital recipe guides', 'Kitchen brand sponsorships & YPP'],
+      evaluationNotes: ['Works smoothly with just a smartphone overhead setup', 'Easy to produce weekly without running out of topics'],
+    });
+  }
+
+  if (/photo|video|design|edit|camera|graphic|art|draw/.test(combined)) {
+    suggestions.push({
+      id: 'niche-creative-craft',
+      title: 'Visual Craft, Editing & Design Breakdowns',
+      angle: 'Show before-and-after transformations and practical mobile/desktop workflow tips.',
+      audience: 'Small businesses needing media help and aspiring creatives',
+      formatFit: formatHint,
+      earningPaths: ['Direct client shoots, editing, or design retainers', 'Template packs', 'Creator tool affiliates'],
+      evaluationNotes: ['Every video doubles as your living client portfolio'],
+    });
+  }
+
+  if (/teach|tutor|school|math|science|english|finance|account|bookkeep|business|shop/.test(combined)) {
+    suggestions.push({
+      id: 'niche-practical-education',
+      title: 'Clear Practical Education & Business Literacy',
+      angle: 'Break down confusing school, personal finance, or small-business concepts into 5-minute plain-language lessons.',
+      audience: 'Learners, young professionals, and small business founders',
+      formatFit: formatHint,
+      earningPaths: ['Online tutoring or paid cohorts', 'Consulting & bookkeeping services', 'Search-driven YouTube tutorials'],
+      evaluationNotes: ['High search longevity—good lessons get watched for years'],
+    });
+  }
+
+  // Always ensure at least 3 concrete directions based on user's actual written inputs
+  const customTopic =
+    input.canTeach.trim() || input.skills.trim() || input.askedForHelpWith.trim() || input.passions.trim();
+
+  if (customTopic && suggestions.length < 3) {
+    suggestions.push({
+      id: 'niche-custom-skill',
+      title: `Practical Guide to ${customTopic.split(',')[0].trim()}`,
+      angle: `Turn what people already ask you about (${customTopic.slice(0, 80)}) into step-by-step beginner explainers.`,
+      audience: 'Beginners and local buyers searching for trustworthy guidance',
+      formatFit: formatHint,
+      earningPaths: ['1-on-1 services or mentoring', 'Starter digital checklist/guide', 'Long-term audience growth'],
+      evaluationNotes: ['Grounded directly in knowledge you already hold—no fake persona required'],
+    });
+  }
+
+  if (suggestions.length < 3) {
+    suggestions.push({
+      id: 'niche-local-problem-solver',
+      title: 'Local Problem-Solving & Career Skills',
+      angle: 'Document honest step-by-step solutions to everyday work, study, or small-business obstacles in your community.',
+      audience: 'Students, job seekers, and everyday problem solvers',
+      formatFit: formatHint,
+      earningPaths: ['Professional reputation & job opportunities', 'Workshop invitations', 'Affiliate tools & brand partnerships'],
+      evaluationNotes: ['Sustainable because every real problem you solve becomes a new lesson'],
+    });
+  }
+
+  if (suggestions.length < 3) {
+    suggestions.push({
+      id: 'niche-document-journey',
+      title: 'Learning & Building in Public',
+      angle: 'Share honest weekly progress as you learn a craft, build a product, or grow a small venture from scratch.',
+      audience: 'Peers starting from zero who relate to realistic progress',
+      formatFit: formatHint,
+      earningPaths: ['Early product/service customers', 'Peer collaborations & brand tools', 'Portfolio proof'],
+      evaluationNotes: ['Removes pressure to pretend to be an expert on day one'],
+    });
+  }
+
+  return suggestions.slice(0, 4);
+}
+
+export interface LearningPathSummary {
+  platform: SocialPlatform;
+  levels: LearningLevelModule[];
+  totalLessons: number;
+  completedLessons: number;
+  completedAssignments: number;
+  completionPct: number;
+  currentLevel: LearningLevelModule;
+  nextLesson: { level: LearningLevelModule; lesson: CurriculumLesson } | null;
+}
+
+export function computeLearningPathProgress(
+  platform: SocialPlatform,
+  completedLessonIds: string[],
+  assignmentResponses: Record<string, string>
+): LearningPathSummary {
+  const levels = PLATFORM_CURRICULA[platform] ?? PLATFORM_CURRICULA.YouTube;
+  const allLessons = levels.flatMap((lvl) => lvl.lessons.map((lesson) => ({ level: lvl, lesson })));
+  const totalLessons = allLessons.length;
+  const completedLessons = allLessons.filter(({ lesson }) =>
+    completedLessonIds.includes(lesson.id)
+  ).length;
+  const completedAssignments = levels.filter(
+    (lvl) => (assignmentResponses[lvl.practicalAssignment.id] ?? '').trim().length >= 10
+  ).length;
+
+  const totalUnits = totalLessons + levels.length;
+  const completedUnits = completedLessons + completedAssignments;
+  const completionPct = totalUnits === 0 ? 0 : Math.round((completedUnits / totalUnits) * 100);
+
+  const nextLesson =
+    allLessons.find(({ lesson }) => !completedLessonIds.includes(lesson.id)) ?? null;
+
+  let currentLevel = levels[levels.length - 1];
+  for (const lvl of levels) {
+    const allLevelLessonsDone = lvl.lessons.every((l) => completedLessonIds.includes(l.id));
+    if (!allLevelLessonsDone) {
+      currentLevel = lvl;
+      break;
+    }
+  }
+
+  return {
+    platform,
+    levels,
+    totalLessons,
+    completedLessons,
+    completedAssignments,
+    completionPct,
+    currentLevel,
+    nextLesson,
+  };
+}
+
+export function getRecommendedSuccessStories(
+  countryCode: string,
+  platform: SocialPlatform
+): SuccessStory[] {
+  const scoreStory = (story: SuccessStory) => {
+    let score = 0;
+    if (story.platform === platform) score += 100;
+    if (story.countryCode === countryCode) score += 50;
+    else if (story.scope === 'Regional') score += 25;
+    else if (story.scope === 'International') score += 10;
+    if (story.verificationStatus === 'Verified Public Example') score += 15;
+    return score;
+  };
+
+  return [...SUCCESS_STORIES].sort((a, b) => scoreStory(b) - scoreStory(a));
+}
+
 export function computeCollaborationProgress(collab: CollaborationProject): {
   completedDeliverables: number;
   totalDeliverables: number;
@@ -156,10 +313,10 @@ export function calculateGrowthIndex(
   weights: GrowthIndexWeights,
   simulateInsufficientData: boolean
 ): GrowthIndexResult {
-  const connectedChannels = channels.filter((c) => c.connectionState === 'Demo connected');
+  const activeChannels = channels.filter((c) => c.connectionState === 'Demo data');
   const totalDeliverables = collaborations.reduce((sum, c) => sum + c.deliverables.length, 0);
 
-  if (simulateInsufficientData || connectedChannels.length === 0 || totalDeliverables === 0) {
+  if (simulateInsufficientData || activeChannels.length === 0 || totalDeliverables === 0) {
     return {
       hasEnoughData: false,
       totalScore: null,
@@ -171,7 +328,7 @@ export function calculateGrowthIndex(
           score: 0,
           weight: weights.businessOutcomes,
           weightedContribution: 0,
-          evidence: 'Connect at least one demo channel and log campaign outcomes to compute.',
+          evidence: 'Enable demo metrics or log manual business outcomes to calculate.',
         },
         {
           key: 'meaningfulEngagement',
@@ -183,11 +340,11 @@ export function calculateGrowthIndex(
         },
         {
           key: 'collaborationReliability',
-          label: 'Collaboration reliability & delivery',
+          label: 'Consistency & delivery reliability',
           score: 0,
           weight: weights.collaborationReliability,
           weightedContribution: 0,
-          evidence: 'Requires agreed collaboration deliverables.',
+          evidence: 'Requires completed learning/project deliverables.',
         },
         {
           key: 'consistentAudienceGrowth',
@@ -201,8 +358,7 @@ export function calculateGrowthIndex(
     };
   }
 
-  // 1. Business outcomes sub-score (clicks, inquiries, qualified leads, registrations, downloads, sales)
-  const totalBusinessActions = connectedChannels.reduce(
+  const totalBusinessActions = activeChannels.reduce(
     (sum, c) =>
       sum +
       c.business.inquiries * 2 +
@@ -212,14 +368,15 @@ export function calculateGrowthIndex(
       c.business.sales * 6,
     0
   );
-  const totalClicks = connectedChannels.reduce((sum, c) => sum + c.business.linkClicks, 0);
-  const businessScore = clampScore(Math.min(100, (totalBusinessActions / 1600) * 80 + (totalClicks / 2000) * 20));
+  const totalClicks = activeChannels.reduce((sum, c) => sum + c.business.linkClicks, 0);
+  const businessScore = clampScore(
+    Math.min(100, (totalBusinessActions / 1600) * 80 + (totalClicks / 2000) * 20)
+  );
 
-  // 2. Meaningful engagement sub-score (weighted toward comments, shares, saves rather than passive views)
   const avgEngagementRate =
-    connectedChannels.reduce((sum, c) => sum + c.attention.engagementRatePct, 0) /
-    connectedChannels.length;
-  const totalDepthActions = connectedChannels.reduce(
+    activeChannels.reduce((sum, c) => sum + c.attention.engagementRatePct, 0) /
+    activeChannels.length;
+  const totalDepthActions = activeChannels.reduce(
     (sum, c) => sum + c.attention.comments * 3 + c.attention.shares * 4 + c.attention.saves * 3,
     0
   );
@@ -227,17 +384,15 @@ export function calculateGrowthIndex(
     Math.min(100, avgEngagementRate * 9.5 + Math.min(28, totalDepthActions / 900))
   );
 
-  // 3. Collaboration reliability & delivery
   const completedDeliverables = collaborations.reduce(
     (sum, c) => sum + c.deliverables.filter((d) => d.completed).length,
     0
   );
   const reliabilityScore = clampScore((completedDeliverables / totalDeliverables) * 100);
 
-  // 4. Consistent audience growth (averaged per-platform growth %, never summed raw followers)
   const avgGrowthDelta =
-    connectedChannels.reduce((sum, c) => sum + c.attention.followerDeltaPct, 0) /
-    connectedChannels.length;
+    activeChannels.reduce((sum, c) => sum + c.attention.followerDeltaPct, 0) /
+    activeChannels.length;
   const growthScore = clampScore(Math.min(100, 42 + avgGrowthDelta * 3.1));
 
   const weightSum =
@@ -254,7 +409,7 @@ export function calculateGrowthIndex(
       score: businessScore,
       weight: weights.businessOutcomes,
       weightedContribution: Number(((businessScore * weights.businessOutcomes) / divisor).toFixed(1)),
-      evidence: `${totalClicks.toLocaleString()} link clicks and ${connectedChannels.reduce((s, c) => s + c.business.qualifiedLeads + c.business.registrations + c.business.appDownloads, 0).toLocaleString()} leads, signups & downloads (demo)`,
+      evidence: `${totalClicks.toLocaleString()} link clicks and ${activeChannels.reduce((s, c) => s + c.business.qualifiedLeads + c.business.registrations + c.business.appDownloads, 0).toLocaleString()} leads, signups & downloads (demo)`,
     },
     {
       key: 'meaningfulEngagement',
@@ -262,15 +417,15 @@ export function calculateGrowthIndex(
       score: engagementScore,
       weight: weights.meaningfulEngagement,
       weightedContribution: Number(((engagementScore * weights.meaningfulEngagement) / divisor).toFixed(1)),
-      evidence: `${avgEngagementRate.toFixed(1)}% average channel engagement with saves, comments & shares prioritized`,
+      evidence: `${avgEngagementRate.toFixed(1)}% average engagement weighted toward comments, shares & saves`,
     },
     {
       key: 'collaborationReliability',
-      label: 'Collaboration reliability & delivery',
+      label: 'Consistency & delivery reliability',
       score: reliabilityScore,
       weight: weights.collaborationReliability,
       weightedContribution: Number(((reliabilityScore * weights.collaborationReliability) / divisor).toFixed(1)),
-      evidence: `${completedDeliverables} of ${totalDeliverables} agreed collaboration deliverables completed`,
+      evidence: `${completedDeliverables} of ${totalDeliverables} tracked deliverables completed`,
     },
     {
       key: 'consistentAudienceGrowth',
@@ -278,7 +433,7 @@ export function calculateGrowthIndex(
       score: growthScore,
       weight: weights.consistentAudienceGrowth,
       weightedContribution: Number(((growthScore * weights.consistentAudienceGrowth) / divisor).toFixed(1)),
-      evidence: `+${avgGrowthDelta.toFixed(1)}% average period growth across ${connectedChannels.length} demo-connected channels`,
+      evidence: `+${avgGrowthDelta.toFixed(1)}% average period growth across ${activeChannels.length} demo-data channels`,
     },
   ];
 
@@ -296,116 +451,6 @@ export function calculateGrowthIndex(
     totalScore,
     statusLabel,
     components,
-  };
-}
-
-export function computeProgression(state: CarbonState, totalLessons: number): {
-  points: number;
-  currentTier: ProgressionTier;
-  nextTier: ProgressionTier | null;
-  progressToNextPct: number;
-  criteria: ProgressionCriterion[];
-} {
-  const completedLessons = state.completedLessonIds.length;
-  const allDeliverables = state.collaborations.flatMap((c) => c.deliverables);
-  const completedDeliverables = allDeliverables.filter((d) => d.completed).length;
-  const reliabilityPct =
-    allDeliverables.length > 0
-      ? Math.round((completedDeliverables / allDeliverables.length) * 100)
-      : 0;
-
-  const connectedChannels = state.channels.filter((c) => c.connectionState === 'Demo connected');
-  const verifiedBusinessConversions = connectedChannels.reduce(
-    (sum, c) =>
-      sum + c.business.qualifiedLeads + c.business.registrations + c.business.appDownloads + c.business.sales,
-    0
-  );
-  const publishedSlots = state.collaborations
-    .flatMap((c) => c.schedule)
-    .filter((slot) => slot.status === 'Published').length;
-  const avgEngagement =
-    connectedChannels.length > 0
-      ? Number(
-          (
-            connectedChannels.reduce((sum, c) => sum + c.attention.engagementRatePct, 0) /
-            connectedChannels.length
-          ).toFixed(1)
-        )
-      : 0;
-
-  // Points are explicitly computed without raw follower counts
-  const learningPoints = Math.min(25, Math.round((completedLessons / Math.max(1, totalLessons)) * 25));
-  const deliveryPoints = Math.min(25, Math.round((reliabilityPct / 100) * 25));
-  const outcomePoints = Math.min(30, Math.round(Math.min(1, verifiedBusinessConversions / 450) * 30));
-  const consistencyPoints = Math.min(10, publishedSlots * 3);
-  const engagementQualityPoints = Math.min(10, Math.round(Math.min(1, avgEngagement / 6) * 10));
-
-  const points = Math.min(
-    100,
-    learningPoints + deliveryPoints + outcomePoints + consistencyPoints + engagementQualityPoints
-  );
-
-  let currentTier = PROGRESSION_TIERS[0];
-  for (const tier of PROGRESSION_TIERS) {
-    if (points >= tier.minPoints) {
-      currentTier = tier;
-    }
-  }
-
-  const nextTier = PROGRESSION_TIERS.find((t) => t.level === currentTier.level + 1) ?? null;
-  const progressToNextPct = nextTier
-    ? clampScore(((points - currentTier.minPoints) / (nextTier.minPoints - currentTier.minPoints)) * 100)
-    : 100;
-
-  const criteria: ProgressionCriterion[] = [
-    {
-      id: 'learning',
-      label: 'Completed learning milestones',
-      current: completedLessons,
-      target: totalLessons,
-      unit: 'lessons',
-      note: 'Practical lessons finished in the Learning Hub',
-    },
-    {
-      id: 'reliability',
-      label: 'Collaboration delivery reliability',
-      current: reliabilityPct,
-      target: 100,
-      unit: '%',
-      note: `${completedDeliverables} of ${allDeliverables.length} agreed deliverables completed`,
-    },
-    {
-      id: 'outcomes',
-      label: 'Verified business outcomes (Demo)',
-      current: verifiedBusinessConversions,
-      target: 450,
-      unit: 'conversions',
-      note: 'Qualified leads, product registrations, app downloads & sales',
-    },
-    {
-      id: 'consistency',
-      label: 'Publishing consistency',
-      current: publishedSlots,
-      target: 4,
-      unit: 'published deliverables',
-      note: 'Scheduled campaign assets shipped on calendar',
-    },
-    {
-      id: 'engagement',
-      label: 'Meaningful engagement quality',
-      current: avgEngagement,
-      target: 6,
-      unit: '% avg rate',
-      note: 'Weighted by comments, shares & saves — never raw follower totals',
-    },
-  ];
-
-  return {
-    points,
-    currentTier,
-    nextTier,
-    progressToNextPct,
-    criteria,
   };
 }
 
@@ -435,6 +480,7 @@ export function filterCollaborators(
         p.headline,
         p.location,
         p.lookingFor,
+        p.serviceRateNote ?? '',
         ...p.skills,
         ...p.productsOrServices,
         ...p.platforms,

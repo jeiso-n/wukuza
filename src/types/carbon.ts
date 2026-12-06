@@ -1,11 +1,12 @@
 export type NavSection =
-  | 'overview'
-  | 'discover'
-  | 'opportunities'
-  | 'workspace'
-  | 'learning'
+  | 'my_growth'
+  | 'learn'
+  | 'niche'
+  | 'stories'
+  | 'platforms'
   | 'analytics'
-  | 'progression';
+  | 'experts'
+  | 'settings';
 
 export type ActiveRolePerspective = 'owner' | 'creator';
 
@@ -19,7 +20,8 @@ export type SocialPlatform =
   | 'Instagram'
   | 'Facebook'
   | 'LinkedIn'
-  | 'X';
+  | 'X'
+  | 'Pinterest';
 
 export type CompensationType =
   | 'Paid collaboration'
@@ -28,10 +30,181 @@ export type CompensationType =
   | 'Learning partnership';
 
 export type ChannelConnectionState =
-  | 'Demo connected'
   | 'Not connected'
-  | 'Connection planned';
+  | 'Connection available'
+  | 'Connection planned'
+  | 'Demo data';
 
+export type DirectMonetizationAvailability =
+  | 'Officially available'
+  | 'Limited features'
+  | 'Not directly available'
+  | 'Indirect business model'
+  | 'Needs verification';
+
+export type VerificationStatus = 'Verified' | 'Needs verification';
+
+export type ContentProductionPreference = 'face' | 'faceless' | 'both' | 'unsure';
+
+export type UserMainObjective =
+  | 'Earn directly from content'
+  | 'Attract customers to an existing business'
+  | 'Find clients for my skills or services'
+  | 'Build a professional reputation'
+  | 'Teach people what I know'
+  | 'Showcase my products'
+  | 'Build an audience around an interest or passion'
+  | 'Explore opportunities before deciding';
+
+export interface EquipmentInventory {
+  smartphone: boolean;
+  camera: boolean;
+  microphone: boolean;
+  lighting: boolean;
+  canEditVideos: boolean;
+  canDesignGraphics: boolean;
+  computer: boolean;
+  uploadInternet: boolean;
+}
+
+export interface OnboardingProfile {
+  completed: boolean;
+  displayName: string;
+  countryCode: string;
+  primaryPlatform: SocialPlatform;
+  addedPlatforms: SocialPlatform[];
+  hasUsedPlatform: boolean;
+  hasExistingAccount: boolean;
+  hasExistingAudience: boolean;
+  platformInterestNote: string;
+  skills: string;
+  passions: string;
+  askedForHelpWith: string;
+  canTeach: string;
+  mainObjective: UserMainObjective;
+  linkedinGoals: string[];
+  contentPreference: ContentProductionPreference;
+  equipment: EquipmentInventory;
+  selectedNiche: {
+    title: string;
+    angle: string;
+    audience: string;
+  } | null;
+}
+
+export interface CountryRecord {
+  code: string;
+  name: string;
+  region: string;
+  hasVerifiedData: boolean;
+}
+
+export interface MonetizationSourceLink {
+  label: string;
+  url: string;
+}
+
+export interface CountryPlatformMonetization {
+  countryCode: string;
+  countryName: string;
+  platform: SocialPlatform;
+  directAvailability: DirectMonetizationAvailability;
+  directSummary: string;
+  supportedFeatures: string[];
+  eligibilityRequirements: string[];
+  adRevenueExplanation: string;
+  indirectMethods: string[];
+  officialSources: MonetizationSourceLink[];
+  lastVerifiedDate: string;
+  verificationStatus: VerificationStatus;
+}
+
+export interface BeginnerTool {
+  name: string;
+  category: string;
+  pricing: 'Free' | 'Freemium' | 'Paid';
+  bestFor: string;
+  requiresComputer: boolean;
+  fitsFaceless: boolean;
+  fitsFace: boolean;
+}
+
+export interface CurriculumLesson {
+  id: string;
+  title: string;
+  durationMinutes: number;
+  summary: string;
+  keyPoints: string[];
+  checklist: { id: string; text: string }[];
+  officialReference?: MonetizationSourceLink;
+  track?: 'all' | 'face' | 'faceless';
+}
+
+export interface LearningLevelModule {
+  levelNumber: number;
+  id: string;
+  platform: SocialPlatform;
+  title: string;
+  subtitle: string;
+  focusSummary: string;
+  lessons: CurriculumLesson[];
+  practicalAssignment: {
+    id: string;
+    title: string;
+    prompt: string;
+    placeholder: string;
+  };
+  greenFlags?: string[];
+  redFlags?: string[];
+  policyLinks?: MonetizationSourceLink[];
+}
+
+export interface PlatformGuideOverview {
+  platform: SocialPlatform;
+  tagline: string;
+  usefulFor: string;
+  whoBenefits: string;
+  howItWorks: string;
+  skillsNeeded: string[];
+  howToStart: string[];
+  whatContentWorks: string[];
+  commonMistakes: string[];
+  policySummary: string;
+  policyUrl: string;
+  alternativeBusinessOpportunities: string[];
+  starterAssignment: string;
+}
+
+export interface SuccessStory {
+  id: string;
+  name: string;
+  countryCode: string;
+  countryName: string;
+  scope: 'Local' | 'Regional' | 'International';
+  platform: SocialPlatform;
+  niche: string;
+  knownFor: string;
+  contentType: string;
+  professionalUse: string;
+  publicUrl: string;
+  beginnerLesson: string;
+  verificationStatus: 'Verified Public Example' | 'Illustrative Sample';
+  sourceLabel: string;
+  lastVerifiedDate: string;
+}
+
+export interface ManualOutcomeLog {
+  id: string;
+  date: string;
+  platform: SocialPlatform;
+  note: string;
+  linkClicks: number;
+  inquiries: number;
+  leads: number;
+  sales: number;
+}
+
+// Preserved supporting Collaboration & Expert Hiring Types
 export interface CollaboratorProfile {
   id: string;
   name: string;
@@ -46,6 +219,7 @@ export interface CollaboratorProfile {
   productsOrServices: string[];
   platforms: SocialPlatform[];
   collaborationInterests: CompensationType[];
+  serviceRateNote?: string;
   lookingFor: string;
   bio: string;
   portfolioHighlight: string;
@@ -151,39 +325,13 @@ export interface CollaborationProject {
   };
 }
 
-export type LearningCategory =
-  | 'All'
-  | 'YouTube'
-  | 'TikTok'
-  | 'Instagram'
-  | 'Facebook'
-  | 'LinkedIn'
-  | 'X'
-  | 'General digital marketing'
-  | 'Content strategy'
-  | 'Audience development'
-  | 'Product marketing'
-  | 'Converting attention into customers';
-
-export interface LearningLesson {
-  id: string;
-  title: string;
-  category: Exclude<LearningCategory, 'All'>;
-  level: ExperienceLevel;
-  durationMinutes: number;
-  summary: string;
-  whatToDo: string[];
-  whyItWorks: string;
-  howToMeasure: string[];
-  checklist: { id: string; text: string }[];
-  recommendedFor: string;
-}
-
 export interface ChannelAnalytics {
   id: string;
   platform: SocialPlatform;
   handle: string;
   connectionState: ChannelConnectionState;
+  oauthPermissionsSummary: string;
+  apiLimitationsNote: string;
   platformMeasurementNote: string;
   attention: {
     followers: number;
@@ -266,38 +414,17 @@ export interface EcosystemEdge {
   accent?: 'mint' | 'cyan' | 'neutral';
 }
 
-export type ProgressionTierName =
-  | 'Starter'
-  | 'Builder'
-  | 'Market Ready'
-  | 'Growth Partner'
-  | 'Impact Leader';
-
-export interface ProgressionCriterion {
-  id: string;
-  label: string;
-  current: number;
-  target: number;
-  unit: string;
-  note: string;
-}
-
-export interface ProgressionTier {
-  level: number;
-  name: ProgressionTierName;
-  minPoints: number;
-  focus: string;
-  requirements: string[];
-  outcomeUnlocked: string;
-}
-
 export interface CarbonState {
+  onboarding: OnboardingProfile;
+  activePlatform: SocialPlatform;
   activePerspective: ActiveRolePerspective;
+  completedLessonIds: string[];
+  completedChecklistIds: string[];
+  assignmentResponses: Record<string, string>;
+  manualOutcomeLogs: ManualOutcomeLog[];
   profiles: CollaboratorProfile[];
   opportunities: Opportunity[];
   collaborations: CollaborationProject[];
-  completedLessonIds: string[];
-  completedChecklistIds: string[];
   channels: ChannelAnalytics[];
   growthWeights: GrowthIndexWeights;
   simulateInsufficientData: boolean;
