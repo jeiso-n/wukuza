@@ -39,7 +39,15 @@ const EQUIPMENT_LABELS: { key: keyof EquipmentInventory; label: string; hint: st
   { key: 'canDesignGraphics', label: 'Already know basic graphic design', hint: 'Thumbnails, slides, and banners' },
 ];
 
-export function ProfileSettingsView() {
+interface ProfileSettingsViewProps {
+  onRevisitIntro: () => void;
+  onRestartOnboarding?: () => void;
+}
+
+export function ProfileSettingsView({
+  onRevisitIntro,
+  onRestartOnboarding,
+}: ProfileSettingsViewProps) {
   const { state, updateOnboardingProfile, restartOnboarding, resetDemoData } = useCarbon();
 
   const [displayName, setDisplayName] = useState(state.onboarding.displayName);
@@ -299,11 +307,18 @@ export function ProfileSettingsView() {
             <div className="flex flex-wrap gap-2.5 pt-1">
               <button
                 type="button"
-                onClick={restartOnboarding}
+                onClick={onRevisitIntro}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#22D399]/50 bg-[#22D399]/10 px-3.5 py-2 text-xs font-semibold text-[#22D399] hover:bg-[#22D399]/20 cursor-pointer"
+              >
+                Revisit CARBON Introduction
+              </button>
+              <button
+                type="button"
+                onClick={onRestartOnboarding ?? restartOnboarding}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/50 bg-[#38BDF8]/10 px-3.5 py-2 text-xs font-semibold text-[#38BDF8] hover:bg-[#38BDF8]/20 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Restart 6-step onboarding
+                Restart onboarding
               </button>
               <button
                 type="button"

@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'react';
-import { Award, ExternalLink, Filter, Info, ShieldCheck } from 'lucide-react';
+import { ExternalLink, Filter, Info } from 'lucide-react';
 import { useCarbon } from '../context/CarbonContext';
-import { ALL_PLATFORMS, getCountryByCode } from '../data/monetizationData';
+import { ALL_PLATFORMS, COUNTRIES, getCountryByCode } from '../data/monetizationData';
 import { getRecommendedSuccessStories } from '../lib/carbonEngine';
 import type { SocialPlatform, SuccessStory } from '../types/carbon';
-import { PlatformIcon } from './PlatformIcon';
+import { StoryMediaHeader } from './StoryMediaHeader';
 
 export function SuccessStoriesView() {
   const { state } = useCarbon();
-  const country = getCountryByCode(state.onboarding.countryCode);
+  const userCountry = getCountryByCode(state.onboarding.countryCode);
 
+  const [countryFilter, setCountryFilter] = useState<string>('all');
   const [scopeFilter, setScopeFilter] = useState<'all' | 'Local' | 'Regional' | 'International'>('all');
   const [platformFilter, setPlatformFilter] = useState<'all' | SocialPlatform>('all');
   const [verificationFilter, setVerificationFilter] = useState<
@@ -23,6 +24,7 @@ export function SuccessStoriesView() {
 
   const filteredStories = useMemo(() => {
     return prioritizedStories.filter((story) => {
+      if (countryFilter !== 'all' && story.countryCode !== countryFilter) return false;
       if (scopeFilter !== 'all' && story.scope !== scopeFilter) return false;
       if (platformFilter !== 'all' && story.platform !== platformFilter) return false;
       if (verificationFilter !== 'all' && story.verificationStatus !== verificationFilter) {
@@ -30,12 +32,17 @@ export function SuccessStoriesView() {
       }
       return true;
     });
-  }, [prioritizedStories, scopeFilter, platformFilter, verificationFilter]);
+  }, [prioritizedStories, countryFilter, scopeFilter, platformFilter, verificationFilter]);
 
   const verifiedCount = prioritizedStories.filter(
     (s) => s.verificationStatus === 'Verified Public Example'
   ).length;
   const sampleCount = prioritizedStories.length - verifiedCount;
+
+  const countriesPresent = useMemo(() => {
+    const codes = Array.from(new Set(prioritizedStories.map((s) => s.countryCode)));
+    return codes.map((code) => getCountryByCode(code));
+  }, [prioritizedStories]);
 
   return (
     <div className="space-y-6">
@@ -43,38 +50,36 @@ export function SuccessStoriesView() {
       <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-2xl space-y-1.5">
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#22D399]">
-              Real-World Inspiration · Prioritized for {country.name}
+            <p className="text-xs font-medium text-[#22D399]">
+              Educational Examples · Prioritized for {userCountry.name} &amp; {state.activePlatform}
             </p>
             <h1 className="font-display text-2xl font-bold tracking-tight text-[#F3F4F6]">
-              Success Stories &amp; Practical Patterns
+              Success Stories &amp; Practical Routes
             </h1>
             <p className="text-sm leading-relaxed text-[#9CA3AF]">
-              Study how real creators, farmers, entertainers, and faceless educators use social
-              platforms professionally. Examples closest to {country.name} and {state.activePlatform}{' '}
-              appear first.
+              Learn how educators, animators, farmers, developers, broadcasters, and small
+              businesses use different platforms. You never have to copy someone else&apos;s format
+              — study the principles and apply them to your own skills.
             </p>
           </div>
 
           <div className="text-xs text-[#9CA3AF] space-y-1 shrink-0">
             <p className="font-medium text-[#22D399]">
-              {verifiedCount} Verified Public Examples (clickable channels)
+              {verifiedCount} Verified Public Examples
             </p>
             <p className="text-[#F59E0B]">
-              {sampleCount} Illustrative Samples (clearly labeled educational patterns)
+              {sampleCount} Illustrative Patterns (clearly labeled)
             </p>
           </div>
         </div>
 
-        {/* Strict Honesty Disclosure */}
         <div className="mt-4 flex items-start gap-2.5 border-t border-[#232B36] pt-4 text-xs text-[#9CA3AF]">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]" />
           <p>
-            <span className="font-semibold text-[#F3F4F6]">Integrity Standard:</span> CARBON never
-            invents people, fake earnings, or fabricated subscriber counts. Real public channels are
-            labeled <span className="text-[#22D399]">Verified Public Example</span> with direct
-            channel URLs. General workflow patterns are explicitly labeled{' '}
-            <span className="text-[#F59E0B]">Illustrative Sample</span>.
+            <span className="font-semibold text-[#F3F4F6]">Verification Standard:</span> CARBON
+            never fabricates people, subscriber numbers, or earnings. Publicly verifiable channels
+            carry direct links and verification dates; general workflows without a single named
+            individual are marked <span className="text-[#F59E0B]">Illustrative Sample</span>.
           </p>
         </div>
       </section>
@@ -92,7 +97,7 @@ export function SuccessStoriesView() {
               key={scope}
               type="button"
               onClick={() => setScopeFilter(scope)}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 scopeFilter === scope
                   ? 'bg-[#22D399] text-[#0B0E11]'
                   : 'text-[#9CA3AF] hover:text-[#F3F4F6]'
@@ -102,6 +107,20 @@ export function SuccessStoriesView() {
             </button>
           ))}
         </div>
+
+        <select
+          value={countryFilter}
+          onChange={(e) => setCountryFilter(e.target.value)}
+          aria-label="Filter by country"
+          className="rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-1.5 text-xs text-[#F3F4F6] focus:border-[#22D399] focus:outline-none"
+        >
+          <option value="all">All Countries ({COUNTRIES.length} supported)</option>
+          {countriesPresent.map((c) => (
+            <option key={c.code} value={c.code}>
+              {c.name}
+            </option>
+          ))}
+        </select>
 
         <select
           value={platformFilter}
@@ -139,12 +158,13 @@ export function SuccessStoriesView() {
       {filteredStories.length === 0 ? (
         <div className="rounded-xl border border-[#232B36] bg-[#12161C] p-8 text-center">
           <p className="text-sm text-[#9CA3AF]">
-            No examples match your current filters. Reset filters to view all verified and
+            No examples match your current filters. Clear filters to view all verified and
             illustrative stories.
           </p>
           <button
             type="button"
             onClick={() => {
+              setCountryFilter('all');
               setScopeFilter('all');
               setPlatformFilter('all');
               setVerificationFilter('all');
@@ -161,61 +181,55 @@ export function SuccessStoriesView() {
             return (
               <article
                 key={story.id}
-                className="flex flex-col justify-between rounded-xl border border-[#232B36] bg-[#12161C] p-5 space-y-4"
+                className="flex flex-col justify-between rounded-xl border border-[#232B36] bg-[#12161C] overflow-hidden"
               >
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <PlatformIcon
-                          platform={story.platform}
-                          className="h-4 w-4 text-[#38BDF8]"
-                        />
-                        <h2 className="font-display text-base font-bold text-[#F3F4F6]">
-                          {story.name}
-                        </h2>
-                      </div>
-                      <p className="mt-1 text-xs text-[#9CA3AF]">
-                        {story.countryName} · {story.scope} · {story.platform} · {story.niche}
+                <div>
+                  <StoryMediaHeader story={story} />
+
+                  <div className="p-5 space-y-3.5">
+                    <div className="text-xs text-[#9CA3AF]">
+                      {story.niche} · {story.scope}
+                    </div>
+
+                    {story.headlinePrompt && (
+                      <p className="text-sm font-medium text-[#F3F4F6] leading-snug">
+                        &ldquo;{story.headlinePrompt}&rdquo;
                       </p>
+                    )}
+
+                    <p className="text-xs leading-relaxed text-[#D1D5DB]">{story.knownFor}</p>
+
+                    <div className="grid grid-cols-1 gap-3 border-t border-[#232B36] pt-3 text-xs sm:grid-cols-2">
+                      <div>
+                        <span className="font-semibold text-[#9CA3AF]">Content &amp; Value</span>
+                        <p className="mt-0.5 text-[#D1D5DB]">{story.contentType}</p>
+                      </div>
+                      <div>
+                        <span className="font-semibold text-[#9CA3AF]">Skills Demonstrated</span>
+                        <ul className="mt-0.5 space-y-1 text-[#D1D5DB]">
+                          {story.skillsDemonstrated.slice(0, 2).map((skill) => (
+                            <li key={skill}>• {skill}</li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
 
-                    <span
-                      className={`inline-flex items-center gap-1 shrink-0 text-xs font-semibold ${
-                        isVerified ? 'text-[#22D399]' : 'text-[#F59E0B]'
-                      }`}
-                    >
-                      {isVerified ? (
-                        <ShieldCheck className="h-3.5 w-3.5" />
-                      ) : (
-                        <Award className="h-3.5 w-3.5" />
-                      )}
-                      {story.verificationStatus}
-                    </span>
-                  </div>
-
-                  <p className="text-xs leading-relaxed text-[#D1D5DB]">{story.knownFor}</p>
-
-                  <div className="grid grid-cols-1 gap-2.5 border-t border-[#232B36] pt-3 text-xs sm:grid-cols-2">
-                    <div>
-                      <span className="font-semibold text-[#9CA3AF]">Content Format:</span>
-                      <p className="mt-0.5 text-[#D1D5DB]">{story.contentType}</p>
+                    <div className="border-t border-[#232B36] pt-3 space-y-2 text-xs">
+                      <div>
+                        <span className="font-semibold text-[#22D399]">Beginner Takeaway: </span>
+                        <span className="text-[#F3F4F6]">{story.beginnerLesson}</span>
+                      </div>
+                      <div>
+                        <span className="font-semibold text-[#38BDF8]">
+                          Different skill? Try this:{' '}
+                        </span>
+                        <span className="text-[#9CA3AF]">{story.alternativeApproach}</span>
+                      </div>
                     </div>
-                    <div>
-                      <span className="font-semibold text-[#9CA3AF]">Professional Use:</span>
-                      <p className="mt-0.5 text-[#D1D5DB]">{story.professionalUse}</p>
-                    </div>
-                  </div>
-
-                  <div className="border-t border-[#232B36] pt-3">
-                    <p className="text-xs font-semibold text-[#22D399]">Beginner Takeaway</p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#F3F4F6]">
-                      {story.beginnerLesson}
-                    </p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#232B36] pt-3 text-[11px] text-[#6B7280]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#232B36] px-5 py-3 text-[11px] text-[#6B7280]">
                   <span>
                     {story.sourceLabel} · Verified {story.lastVerifiedDate}
                   </span>
@@ -234,6 +248,18 @@ export function SuccessStoriesView() {
           })}
         </div>
       )}
+
+      {/* Anchoring Reminder */}
+      <section className="rounded-xl border border-[#22D399]/30 bg-[#12161C] p-5">
+        <h2 className="font-display text-base font-bold text-[#F3F4F6]">
+          You don&apos;t have to become the next Kasuku or Rico. You can become the first version of
+          yourself.
+        </h2>
+        <p className="mt-1 text-xs leading-relaxed text-[#9CA3AF]">
+          Learn from what others are doing, then build a direction around your own skills,
+          interests, and ideas.
+        </p>
+      </section>
     </div>
   );
 }

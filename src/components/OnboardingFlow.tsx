@@ -18,7 +18,11 @@ import {
   getCountryPlatformMonetization,
 } from '../data/monetizationData';
 import { PLATFORM_CURRICULA, PLATFORM_GUIDES } from '../data/curriculumData';
-import { generateNicheSuggestions, recommendBeginnerTools } from '../lib/carbonEngine';
+import {
+  generateNicheSuggestions,
+  getMatchedSuccessStories,
+  recommendBeginnerTools,
+} from '../lib/carbonEngine';
 import type {
   ContentProductionPreference,
   EquipmentInventory,
@@ -27,6 +31,13 @@ import type {
   UserMainObjective,
 } from '../types/carbon';
 import { PlatformIcon } from './PlatformIcon';
+import { StoryMediaHeader } from './StoryMediaHeader';
+
+interface OnboardingFlowProps {
+  onBackToIntro?: () => void;
+}
+
+const TOTAL_STEPS = 7;
 
 const OBJECTIVES: UserMainObjective[] = [
   'Earn directly from content',
@@ -54,17 +65,17 @@ const CONTENT_PREFS: {
   {
     id: 'face',
     title: 'Face content',
-    desc: 'I am comfortable speaking or appearing on camera.',
+    desc: 'Comfortable speaking or appearing on camera.',
   },
   {
     id: 'faceless',
     title: 'Faceless content',
-    desc: 'I prefer not to appear on camera (screen demos, hands-on craft, slides, voiceovers).',
+    desc: 'Prefer not to show my face (screen demos, animation, hands-on craft, slides, voiceovers).',
   },
   {
     id: 'both',
     title: 'Both face & faceless',
-    desc: 'I am comfortable mixing on-camera explanations with screen or overhead demos.',
+    desc: 'Open to mixing on-camera explanations with screen or overhead demos.',
   },
   {
     id: 'unsure',
@@ -74,17 +85,17 @@ const CONTENT_PREFS: {
 ];
 
 const EQUIPMENT_ITEMS: { key: keyof EquipmentInventory; label: string; hint: string }[] = [
-  { key: 'smartphone', label: 'Smartphone', hint: 'Enough to start filming & recording audio today' },
-  { key: 'computer', label: 'Computer / Laptop', hint: 'Helpful for screen recordings & desktop editors' },
+  { key: 'smartphone', label: 'Smartphone', hint: 'Enough to start filming & recording today' },
+  { key: 'computer', label: 'Computer / Laptop', hint: 'Helpful for screen demos & desktop editors' },
   { key: 'uploadInternet', label: 'Upload-ready internet', hint: 'Wi-Fi or mobile data for publishing' },
   { key: 'microphone', label: 'External microphone', hint: 'Optional — phone mic works to begin' },
   { key: 'lighting', label: 'Lighting equipment', hint: 'Optional — window daylight works great' },
   { key: 'camera', label: 'Dedicated camera', hint: 'Optional — never required for beginners' },
-  { key: 'canEditVideos', label: 'I can already edit videos', hint: 'Leave unchecked if you want beginner editing steps' },
-  { key: 'canDesignGraphics', label: 'I can already design graphics', hint: 'Leave unchecked if you want simple thumbnail templates' },
+  { key: 'canEditVideos', label: 'I can already edit videos', hint: 'Unchecked = include beginner editing lessons' },
+  { key: 'canDesignGraphics', label: 'I can already design graphics', hint: 'Unchecked = include thumbnail basics' },
 ];
 
-export function OnboardingFlow() {
+export function OnboardingFlow({ onBackToIntro }: OnboardingFlowProps) {
   const { state, completeOnboarding, skipToDemoProfile } = useCarbon();
   const [step, setStep] = useState<number>(1);
   const [countrySearch, setCountrySearch] = useState('');
@@ -108,6 +119,12 @@ export function OnboardingFlow() {
   }, [countrySearch]);
 
   const selectedCountry = getCountryByCode(draft.countryCode);
+
+  const matchedStories = useMemo(
+    () => getMatchedSuccessStories(draft.countryCode, selectedCountry.name, draft.primaryPlatform, 3),
+    [draft.countryCode, selectedCountry.name, draft.primaryPlatform]
+  );
+
   const monetization = useMemo(
     () => getCountryPlatformMonetization(draft.countryCode, draft.primaryPlatform),
     [draft.countryCode, draft.primaryPlatform]
@@ -172,12 +189,18 @@ export function OnboardingFlow() {
     });
   };
 
+  const isUgandaYouTube = draft.countryCode === 'UG' && draft.primaryPlatform === 'YouTube';
+
   return (
     <div className="min-h-screen bg-[#0B0E11] text-[#F1F5F9] flex flex-col">
-      {/* Clean top onboarding header */}
+      {/* Top Onboarding Bar */}
       <header className="border-b border-[#232B36] bg-[#0B0E11]/95 backdrop-blur sticky top-0 z-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onBackToIntro}
+            className="flex items-center gap-2.5 text-left focus:outline-none cursor-pointer"
+          >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <polygon
                 points="12,2 21,7 21,17 12,22 3,17 3,7"
@@ -190,16 +213,16 @@ export function OnboardingFlow() {
             <span className="font-display text-lg font-bold tracking-[0.08em] text-[#F1F5F9]">
               CARBON
             </span>
-          </div>
+          </button>
 
           <div className="flex items-center gap-4">
             <span className="font-mono text-xs tabular-nums text-[#94A3B8] hidden sm:inline">
-              Step {step} of 6
+              Step {step} of {TOTAL_STEPS}
             </span>
             <button
               type="button"
               onClick={skipToDemoProfile}
-              className="rounded-lg border border-[#2A3442] bg-[#12161C] px-3 py-1.5 text-xs font-medium text-[#CBD5E1] hover:bg-[#171D25] hover:text-[#F1F5F9] whitespace-nowrap transition-colors"
+              className="rounded-lg border border-[#2A3442] bg-[#12161C] px-3 py-1.5 text-xs font-medium text-[#CBD5E1] hover:bg-[#171D25] hover:text-[#F1F5F9] whitespace-nowrap transition-colors cursor-pointer"
             >
               Skip to Demo Profile
             </button>
@@ -210,7 +233,7 @@ export function OnboardingFlow() {
         <div className="h-1 w-full bg-[#171D25]">
           <div
             className="h-full bg-[#22D399] transition-all duration-200"
-            style={{ width: `${Math.round((step / 6) * 100)}%` }}
+            style={{ width: `${Math.round((step / TOTAL_STEPS) * 100)}%` }}
           />
         </div>
       </header>
@@ -221,14 +244,12 @@ export function OnboardingFlow() {
         {step === 1 && (
           <section className="space-y-6">
             <div>
-              <div className="text-xs font-medium text-[#22D399]">
-                Build it. Show it. Grow it. · Step 1 of 6
-              </div>
-              <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-[#F1F5F9]">
+              <p className="text-xs font-medium text-[#22D399]">Step 1 of {TOTAL_STEPS}</p>
+              <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-[#F1F5F9]">
                 Which country are you creating from?
               </h1>
-              <p className="mt-2 text-sm sm:text-base text-[#94A3B8] max-w-2xl leading-relaxed">
-                Social media monetization rules vary widely by country. CARBON uses your location to show honest platform eligibility, real local examples, and practical earning paths—never guesses.
+              <p className="mt-2 text-sm text-[#94A3B8] max-w-xl">
+                We use your country to show accurate local examples and honest platform monetization rules.
               </p>
             </div>
 
@@ -249,7 +270,7 @@ export function OnboardingFlow() {
                 </div>
                 <div>
                   <label htmlFor="country-search" className="block text-xs font-medium text-[#94A3B8]">
-                    Search countries (Uganda selected by default)
+                    Search countries
                   </label>
                   <div className="relative mt-1.5">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
@@ -273,7 +294,7 @@ export function OnboardingFlow() {
                       key={country.code}
                       type="button"
                       onClick={() => setDraft((d) => ({ ...d, countryCode: country.code }))}
-                      className={`flex items-center justify-between rounded-lg border px-3.5 py-3 text-left transition-colors ${
+                      className={`flex items-center justify-between rounded-lg border px-3.5 py-3 text-left transition-colors cursor-pointer ${
                         selected
                           ? 'border-[#22D399] bg-[#10241E]'
                           : 'border-[#232B36] bg-[#0B0E11] hover:border-[#323D4C]'
@@ -303,14 +324,14 @@ export function OnboardingFlow() {
         {step === 2 && (
           <section className="space-y-6">
             <div>
-              <div className="text-xs font-medium text-[#22D399]">
-                Creating from {selectedCountry.name} · Step 2 of 6
-              </div>
-              <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-[#F1F5F9]">
-                Which platform would you like to focus on first?
+              <p className="text-xs font-medium text-[#22D399]">
+                {selectedCountry.name} · Step 2 of {TOTAL_STEPS}
+              </p>
+              <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-[#F1F5F9]">
+                Which platform would you like to start with?
               </h1>
-              <p className="mt-2 text-sm sm:text-base text-[#94A3B8] max-w-2xl leading-relaxed">
-                Start with one primary platform so you build real confidence without getting overwhelmed. You can add additional platforms anytime from your dashboard.
+              <p className="mt-2 text-sm text-[#94A3B8] max-w-xl">
+                Focus on one platform first. You can add others anytime without losing progress.
               </p>
             </div>
 
@@ -323,7 +344,7 @@ export function OnboardingFlow() {
                     key={pl}
                     type="button"
                     onClick={() => setDraft((d) => ({ ...d, primaryPlatform: pl }))}
-                    className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-colors ${
+                    className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-colors cursor-pointer ${
                       selected
                         ? 'border-[#22D399] bg-[#10241E]/80'
                         : 'border-[#232B36] bg-[#12161C] hover:border-[#323D4C]'
@@ -344,9 +365,7 @@ export function OnboardingFlow() {
                       </p>
                     </div>
                     <div className="mt-3 pt-2.5 border-t border-[#232B36] text-[11px] text-[#94A3B8]">
-                      {pl === 'YouTube'
-                        ? 'Complete 8-level curriculum ready'
-                        : 'Platform-specific guide & starter levels ready'}
+                      {pl === 'YouTube' ? 'Complete 8-level curriculum' : 'Platform guide & starter path'}
                     </div>
                   </button>
                 );
@@ -355,22 +374,98 @@ export function OnboardingFlow() {
           </section>
         )}
 
-        {/* STEP 3 — COUNTRY-SPECIFIC MONETIZATION EXPLAINER */}
+        {/* STEP 3 — COUNTRY & PLATFORM MATCHED SUCCESS STORIES */}
         {step === 3 && (
           <section className="space-y-6">
             <div>
-              <div className="text-xs font-medium text-[#22D399]">
-                {selectedCountry.name} · {draft.primaryPlatform} · Step 3 of 6
-              </div>
-              <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-[#F1F5F9]">
-                How {draft.primaryPlatform} can generate income in {selectedCountry.name}
+              <p className="text-xs font-medium text-[#22D399]">
+                {selectedCountry.name} · {draft.primaryPlatform} · Step 3 of {TOTAL_STEPS}
+              </p>
+              <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-[#F1F5F9]">
+                See different ways people use {draft.primaryPlatform}
               </h1>
-              <p className="mt-2 text-sm sm:text-base text-[#94A3B8] max-w-2xl leading-relaxed">
-                Before you spend time creating, you deserve honest facts separating direct platform payouts from indirect business income.
+              <p className="mt-2 text-sm text-[#94A3B8] max-w-2xl">
+                {matchedStories.contextNote}
               </p>
             </div>
 
-            {/* Direct vs Indirect Split */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {matchedStories.stories.map((story) => (
+                <article
+                  key={story.id}
+                  className="rounded-xl border border-[#232B36] bg-[#12161C] flex flex-col justify-between overflow-hidden"
+                >
+                  <div>
+                    <StoryMediaHeader story={story} compact />
+                    <div className="p-5 space-y-3">
+                      {story.headlinePrompt && (
+                        <p className="text-sm font-medium text-[#F3F4F6] leading-snug">
+                          &ldquo;{story.headlinePrompt}&rdquo;
+                        </p>
+                      )}
+                      <p className="text-xs leading-relaxed text-[#9CA3AF]">{story.knownFor}</p>
+
+                      <div className="border-t border-[#232B36] pt-3 space-y-1.5 text-xs">
+                        <p className="text-[#D1D5DB]">
+                          <span className="font-semibold text-[#22D399]">What to learn: </span>
+                          {story.beginnerLesson}
+                        </p>
+                        <p className="text-[#9CA3AF]">
+                          <span className="font-semibold text-[#CBD5E1]">Alternative route: </span>
+                          {story.alternativeApproach}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="px-5 py-3 border-t border-[#232B36] flex items-center justify-between gap-2 text-[11px] text-[#6B7280]">
+                    <span className="truncate">
+                      {story.sourceLabel} · {story.lastVerifiedDate}
+                    </span>
+                    <a
+                      href={story.publicUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex shrink-0 items-center gap-1 font-medium text-[#38BDF8] hover:underline"
+                    >
+                      <span>{story.verificationStatus === 'Verified Public Example' ? 'Channel' : 'Info'}</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Core Educational Lesson After Examples */}
+            <div className="rounded-xl border border-[#22D399]/35 bg-[#12161C] p-5 space-y-1.5">
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#F3F4F6]">
+                {isUgandaYouTube
+                  ? "You don't have to become the next Kasuku or Rico. You can become the first version of yourself."
+                  : `You don't have to copy anyone else's format on ${draft.primaryPlatform}. You can become the first version of yourself.`}
+              </h2>
+              <p className="text-sm text-[#9CA3AF]">
+                Learn from what others are doing, then build a direction around your own skills,
+                interests, and ideas. You can continue whenever you are ready.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* STEP 4 — COUNTRY-SPECIFIC MONETIZATION EXPLAINER */}
+        {step === 4 && (
+          <section className="space-y-6">
+            <div>
+              <p className="text-xs font-medium text-[#22D399]">
+                {selectedCountry.name} · {draft.primaryPlatform} · Step 4 of {TOTAL_STEPS}
+              </p>
+              <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-[#F1F5F9]">
+                How {draft.primaryPlatform} generates income in {selectedCountry.name}
+              </h1>
+              <p className="mt-2 text-sm text-[#94A3B8] max-w-2xl">
+                Honest separation between direct platform payouts and indirect business income.
+              </p>
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               {/* Direct Platform Monetization */}
               <div className="rounded-xl border border-[#232B36] bg-[#12161C] p-5 space-y-4">
@@ -443,7 +538,9 @@ export function OnboardingFlow() {
                   </div>
 
                   <p className="text-sm leading-relaxed text-[#CBD5E1]">
-                    Even when direct platform payouts are unavailable or before you reach eligibility thresholds, {draft.primaryPlatform} can attract real customers, clients, and partners in {selectedCountry.name}.
+                    Even before direct payout thresholds—or where direct payouts are unavailable—
+                    {draft.primaryPlatform} can bring real customers, clients, and partners in{' '}
+                    {selectedCountry.name}.
                   </p>
 
                   <ul className="space-y-2 text-xs text-[#E2E8F0]">
@@ -456,10 +553,9 @@ export function OnboardingFlow() {
                   </ul>
                 </div>
 
-                {/* Official sources & verification date */}
                 <div className="border-t border-[#232B36] pt-4 space-y-2">
                   <div className="flex items-center justify-between text-xs text-[#94A3B8]">
-                    <span>Official policy &amp; documentation</span>
+                    <span>Official policy documentation</span>
                     <span className="font-mono tabular-nums">
                       Verified: {monetization.lastVerifiedDate}
                     </span>
@@ -484,23 +580,22 @@ export function OnboardingFlow() {
           </section>
         )}
 
-        {/* STEP 4 — UNDERSTAND THE USER */}
-        {step === 4 && (
+        {/* STEP 5 — UNDERSTAND THE USER */}
+        {step === 5 && (
           <section className="space-y-6">
             <div>
-              <div className="text-xs font-medium text-[#22D399]">
-                Personalizing your {draft.primaryPlatform} journey · Step 4 of 6
-              </div>
-              <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-[#F1F5F9]">
-                Tell us what you already know and want to achieve
+              <p className="text-xs font-medium text-[#22D399]">
+                {draft.primaryPlatform} · Step 5 of {TOTAL_STEPS}
+              </p>
+              <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-[#F1F5F9]">
+                What do you already know and want to achieve?
               </h1>
-              <p className="mt-2 text-sm text-[#94A3B8] max-w-2xl">
-                You do not need to be an influencer or have all the answers today. Share what fits now—you can update or expand these answers later.
+              <p className="mt-2 text-sm text-[#94A3B8] max-w-xl">
+                Share what applies today—you can update these anytime.
               </p>
             </div>
 
             <div className="rounded-xl border border-[#232B36] bg-[#12161C] p-5 space-y-6">
-              {/* Quick yes/no starting context */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {(
                   [
@@ -520,7 +615,7 @@ export function OnboardingFlow() {
                           key={String(val)}
                           type="button"
                           onClick={() => setDraft((d) => ({ ...d, [item.key]: val }))}
-                          className={`rounded-md py-1.5 text-xs font-medium transition-colors ${
+                          className={`rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                             draft[item.key] === val
                               ? 'bg-[#171D25] text-[#22D399] border border-[#22D399]/50'
                               : 'bg-[#12161C] text-[#94A3B8] border border-[#232B36]'
@@ -534,11 +629,10 @@ export function OnboardingFlow() {
                 ))}
               </div>
 
-              {/* LinkedIn-specific beginner goals if LinkedIn selected */}
               {draft.primaryPlatform === 'LinkedIn' && (
                 <div className="rounded-lg border border-[#38BDF8]/35 bg-[#0B0E11] p-4 space-y-2.5">
                   <div className="text-xs font-semibold text-[#38BDF8]">
-                    LinkedIn career &amp; business focus (select all that apply)
+                    LinkedIn career &amp; business focus
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {LINKEDIN_GOAL_OPTIONS.map((goal) => {
@@ -548,7 +642,7 @@ export function OnboardingFlow() {
                           key={goal}
                           type="button"
                           onClick={() => toggleLinkedinGoal(goal)}
-                          className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
+                          className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                             active
                               ? 'border-[#22D399] bg-[#10241E] text-[#F1F5F9]'
                               : 'border-[#232B36] bg-[#12161C] text-[#94A3B8]'
@@ -563,11 +657,8 @@ export function OnboardingFlow() {
                 </div>
               )}
 
-              {/* Main Objective */}
               <div>
-                <div className="text-xs font-medium text-[#94A3B8]">
-                  What is your main objective right now?
-                </div>
+                <div className="text-xs font-medium text-[#94A3B8]">Main objective</div>
                 <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {OBJECTIVES.map((obj) => {
                     const active = draft.mainObjective === obj;
@@ -576,7 +667,7 @@ export function OnboardingFlow() {
                         key={obj}
                         type="button"
                         onClick={() => setDraft((d) => ({ ...d, mainObjective: obj }))}
-                        className={`flex items-center justify-between rounded-lg border px-3.5 py-2.5 text-left text-xs font-medium transition-colors ${
+                        className={`flex items-center justify-between rounded-lg border px-3.5 py-2.5 text-left text-xs font-medium transition-colors cursor-pointer ${
                           active
                             ? 'border-[#22D399] bg-[#10241E] text-[#F1F5F9]'
                             : 'border-[#232B36] bg-[#0B0E11] text-[#CBD5E1] hover:border-[#323D4C]'
@@ -590,53 +681,52 @@ export function OnboardingFlow() {
                 </div>
               </div>
 
-              {/* Skills, passions & teaching prompts */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-[#232B36] pt-5">
                 <div>
                   <label className="block text-xs font-medium text-[#94A3B8]">
-                    What skills do you already have?
+                    Skills you already have
                   </label>
                   <input
                     type="text"
                     value={draft.skills}
                     onChange={(e) => setDraft((d) => ({ ...d, skills: e.target.value }))}
-                    placeholder="e.g., teaching math, farming, coding, cooking, mechanics"
+                    placeholder="e.g., teaching, farming, coding, animation, cooking"
                     className="mt-1.5 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#94A3B8]">
-                    What are you passionate about or interested in?
+                    Interests or topics you enjoy
                   </label>
                   <input
                     type="text"
                     value={draft.passions}
                     onChange={(e) => setDraft((d) => ({ ...d, passions: e.target.value }))}
-                    placeholder="e.g., practical tech, baking, photography, agribusiness"
+                    placeholder="e.g., design, photography, agribusiness, tech"
                     className="mt-1.5 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#94A3B8]">
-                    What do people normally ask you for help with?
+                    What people ask you for help with
                   </label>
                   <input
                     type="text"
                     value={draft.askedForHelpWith}
                     onChange={(e) => setDraft((d) => ({ ...d, askedForHelpWith: e.target.value }))}
-                    placeholder="e.g., fixing software issues, budgeting, recipes, study tips"
+                    placeholder="e.g., fixing software, recipes, budgeting, study tips"
                     className="mt-1.5 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#94A3B8]">
-                    What knowledge or experience could you teach someone?
+                    Something you could teach a beginner
                   </label>
                   <input
                     type="text"
                     value={draft.canTeach}
                     onChange={(e) => setDraft((d) => ({ ...d, canTeach: e.target.value }))}
-                    placeholder="e.g., how to start a small retail shop, beginner Python"
+                    placeholder="e.g., running a small shop ledger, beginner Python"
                     className="mt-1.5 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
                   />
                 </div>
@@ -645,26 +735,24 @@ export function OnboardingFlow() {
           </section>
         )}
 
-        {/* STEP 5 — CONTENT & PRODUCTION PREFERENCES */}
-        {step === 5 && (
+        {/* STEP 6 — CONTENT & PRODUCTION PREFERENCES */}
+        {step === 6 && (
           <section className="space-y-6">
             <div>
-              <div className="text-xs font-medium text-[#22D399]">
-                Comfort &amp; starter equipment · Step 5 of 6
-              </div>
-              <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-[#F1F5F9]">
-                How would you prefer to create content?
+              <p className="text-xs font-medium text-[#22D399]">Step 6 of {TOTAL_STEPS}</p>
+              <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-[#F1F5F9]">
+                How do you prefer to create?
               </h1>
-              <p className="mt-2 text-sm text-[#94A3B8] max-w-2xl">
-                You never have to show your face or buy expensive gear. Tell us what feels comfortable and what you already own so CARBON tailors your lessons and free tools.
+              <p className="mt-2 text-sm text-[#94A3B8] max-w-xl">
+                On camera or faceless—we match free starter tools to what you already own.
               </p>
             </div>
 
-            {/* Encouraging phone-first reassurance */}
             <div className="flex items-start gap-3 rounded-xl border border-[#22D399]/35 bg-[#10241E]/50 px-4 py-3.5 text-sm text-[#E2E8F0]">
               <Smartphone className="h-5 w-5 shrink-0 text-[#22D399] mt-0.5" />
               <p className="leading-relaxed">
-                <strong>Don’t get overwhelmed. Start with your phone.</strong> Your first goal is to learn how to create useful content consistently. You can improve your equipment as you grow.
+                <strong>Start with your phone.</strong> Focus on creating useful content
+                consistently first—you can upgrade equipment as you grow.
               </p>
             </div>
 
@@ -676,7 +764,7 @@ export function OnboardingFlow() {
                     key={pref.id}
                     type="button"
                     onClick={() => setDraft((d) => ({ ...d, contentPreference: pref.id }))}
-                    className={`rounded-xl border p-4 text-left transition-colors ${
+                    className={`rounded-xl border p-4 text-left transition-colors cursor-pointer ${
                       selected
                         ? 'border-[#22D399] bg-[#10241E]'
                         : 'border-[#232B36] bg-[#12161C] hover:border-[#323D4C]'
@@ -694,7 +782,7 @@ export function OnboardingFlow() {
 
             <div className="rounded-xl border border-[#232B36] bg-[#12161C] p-5">
               <h2 className="text-sm font-semibold text-[#F1F5F9]">
-                Select what you already have (leave unchecked what you want help learning)
+                Select what you already have
               </h2>
               <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {EQUIPMENT_ITEMS.map((item) => {
@@ -704,7 +792,7 @@ export function OnboardingFlow() {
                       key={item.key}
                       type="button"
                       onClick={() => toggleEquipment(item.key)}
-                      className={`flex items-start justify-between gap-3 rounded-lg border px-3.5 py-3 text-left transition-colors ${
+                      className={`flex items-start justify-between gap-3 rounded-lg border px-3.5 py-3 text-left transition-colors cursor-pointer ${
                         checked
                           ? 'border-[#22D399]/60 bg-[#10241E]/60'
                           : 'border-[#232B36] bg-[#0B0E11] hover:border-[#323D4C]'
@@ -731,18 +819,16 @@ export function OnboardingFlow() {
           </section>
         )}
 
-        {/* STEP 6 — PERSONALIZED LEARNING PATH READY */}
-        {step === 6 && (
+        {/* STEP 7 — PERSONALIZED LEARNING PATH READY */}
+        {step === 7 && (
           <section className="space-y-6">
             <div>
-              <div className="text-xs font-medium text-[#22D399]">
-                Personalized Learning Path Generated · Step 6 of 6
-              </div>
-              <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-[#F1F5F9]">
+              <p className="text-xs font-medium text-[#22D399]">Step 7 of {TOTAL_STEPS}</p>
+              <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-[#F1F5F9]">
                 Your {draft.primaryPlatform} plan for {selectedCountry.name} is ready
               </h1>
-              <p className="mt-2 text-sm text-[#94A3B8] max-w-2xl">
-                CARBON tailored your starting level, monetization focus, content track, and free starter tools based on your answers.
+              <p className="mt-2 text-sm text-[#94A3B8] max-w-xl">
+                Starting level, country monetization focus, and free tools matched to your setup.
               </p>
             </div>
 
@@ -770,7 +856,7 @@ export function OnboardingFlow() {
 
                 <div className="rounded-lg border border-[#232B36] bg-[#0B0E11] p-4">
                   <div className="text-xs font-semibold text-[#22D399]">
-                    First practical action waiting for you
+                    First practical assignment
                   </div>
                   <div className="mt-1 text-sm font-semibold text-[#F1F5F9]">
                     {firstLevel.practicalAssignment.title}
@@ -788,7 +874,7 @@ export function OnboardingFlow() {
                   {!draft.hasExistingAccount && (
                     <div>
                       <strong className="text-[#F1F5F9]">Account setup included: </strong>
-                      Step-by-step channel &amp; security setup checklist queued in your path.
+                      Channel &amp; security setup checklist queued in your path.
                     </div>
                   )}
                 </div>
@@ -797,11 +883,9 @@ export function OnboardingFlow() {
               <div className="lg:col-span-5 rounded-xl border border-[#232B36] bg-[#12161C] p-5 space-y-4">
                 <div>
                   <h3 className="text-sm font-semibold text-[#F1F5F9]">
-                    Starter tools matched to your equipment
+                    Starter tools matched to your setup
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#94A3B8]">
-                    Zero paid tools required to begin.
-                  </p>
+                  <p className="mt-0.5 text-xs text-[#94A3B8]">No paid software required.</p>
                 </div>
 
                 <ul className="divide-y divide-[#232B36]">
@@ -820,7 +904,8 @@ export function OnboardingFlow() {
                   <div className="flex items-start gap-2 rounded-lg bg-[#0B0E11] p-3 text-xs text-[#94A3B8]">
                     <Info className="h-4 w-4 shrink-0 text-[#38BDF8] mt-0.5" />
                     <span>
-                      We included beginner phone/laptop editing steps—and if you ever prefer help later, Find Experts is completely optional.
+                      Beginner editing lessons are included—and Find Experts remains completely
+                      optional if you ever want help later.
                     </span>
                   </div>
                 )}
@@ -835,20 +920,29 @@ export function OnboardingFlow() {
             <button
               type="button"
               onClick={() => setStep((s) => Math.max(1, s - 1))}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#2A3442] bg-[#12161C] px-4 py-2.5 text-sm font-medium text-[#F1F5F9] hover:bg-[#171D25] transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#2A3442] bg-[#12161C] px-4 py-2.5 text-sm font-medium text-[#F1F5F9] hover:bg-[#171D25] transition-colors cursor-pointer"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
+            </button>
+          ) : onBackToIntro ? (
+            <button
+              type="button"
+              onClick={onBackToIntro}
+              className="inline-flex items-center gap-2 rounded-lg border border-[#2A3442] bg-[#12161C] px-4 py-2.5 text-sm font-medium text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#171D25] transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Introduction</span>
             </button>
           ) : (
             <div />
           )}
 
-          {step < 6 ? (
+          {step < TOTAL_STEPS ? (
             <button
               type="button"
-              onClick={() => setStep((s) => Math.min(6, s + 1))}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#22D399] px-5 py-2.5 text-sm font-semibold text-[#0B0E11] hover:bg-[#14B881] transition-colors"
+              onClick={() => setStep((s) => Math.min(TOTAL_STEPS, s + 1))}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#22D399] px-5 py-2.5 text-sm font-semibold text-[#0B0E11] hover:bg-[#14B881] transition-colors cursor-pointer"
             >
               <span>Continue</span>
               <ArrowRight className="h-4 w-4" />
@@ -857,7 +951,7 @@ export function OnboardingFlow() {
             <button
               type="button"
               onClick={handleFinish}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#22D399] px-6 py-2.5 text-sm font-semibold text-[#0B0E11] hover:bg-[#14B881] transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#22D399] px-6 py-2.5 text-sm font-semibold text-[#0B0E11] hover:bg-[#14B881] transition-colors cursor-pointer"
             >
               <span>Enter My Growth &amp; Start Learning</span>
               <ArrowRight className="h-4 w-4" />

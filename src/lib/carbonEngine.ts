@@ -267,6 +267,12 @@ export function computeLearningPathProgress(
   };
 }
 
+export interface MatchedStoriesResult {
+  stories: SuccessStory[];
+  matchScope: 'exact_verified_local' | 'illustrative_local' | 'regional_global_fallback';
+  contextNote: string;
+}
+
 export function getRecommendedSuccessStories(
   countryCode: string,
   platform: SocialPlatform
@@ -274,14 +280,88 @@ export function getRecommendedSuccessStories(
   const scoreStory = (story: SuccessStory) => {
     let score = 0;
     if (story.platform === platform) score += 100;
-    if (story.countryCode === countryCode) score += 50;
+    if (story.countryCode === countryCode) score += 60;
     else if (story.scope === 'Regional') score += 25;
     else if (story.scope === 'International') score += 10;
-    if (story.verificationStatus === 'Verified Public Example') score += 15;
+    if (story.verificationStatus === 'Verified Public Example') score += 20;
+    if (story.imageUrl) score += 12;
     return score;
   };
 
   return [...SUCCESS_STORIES].sort((a, b) => scoreStory(b) - scoreStory(a));
+}
+
+export function getMatchedSuccessStories(
+  countryCode: string,
+  countryName: string,
+  platform: SocialPlatform,
+  limit = 3
+): MatchedStoriesResult {
+  const exactVerifiedLocal = SUCCESS_STORIES.filter(
+    (s) =>
+      s.countryCode === countryCode &&
+      s.platform === platform &&
+      s.verificationStatus === 'Verified Public Example'
+  );
+
+  if (exactVerifiedLocal.length > 0) {
+    // Prioritize diverse examples (featured image-led stories first, then distinct categories)
+    const prioritized = [...exactVerifiedLocal].sort((a, b) => {
+      if (a.imageUrl && !b.imageUrl) return -1;
+      if (!a.imageUrl && b.imageUrl) return 1;
+      return 0;
+    });
+    const combined = [...prioritized];
+    if (combined.length < limit) {
+      const samePlatformFallback = SUCCESS_STORIES.filter(
+        (s) =>
+          s.platform === platform &&
+          !combined.some((c) => c.id === s.id) &&
+          s.verificationStatus === 'Verified Public Example'
+      );
+      combined.push(...samePlatformFallback);
+    }
+    return {
+      stories: combined.slice(0, limit),
+      matchScope: 'exact_verified_local',
+      contextNote: `Showing verified public ${platform} examples from ${countryName} to illustrate different creative and professional paths.`,
+    };
+  }
+
+  const exactPlatformIllustrative = SUCCESS_STORIES.filter(
+    (s) => s.platform === platform && s.verificationStatus === 'Illustrative Sample'
+  );
+  const samePlatformVerified = SUCCESS_STORIES.filter(
+    (s) => s.platform === platform && s.verificationStatus === 'Verified Public Example'
+  );
+
+  if (samePlatformVerified.length > 0) {
+    return {
+      stories: samePlatformVerified.slice(0, limit),
+      matchScope: 'regional_global_fallback',
+      contextNote: `Verified ${countryName}-specific ${platform} examples are not yet cataloged. Showing verified regional and international ${platform} benchmarks instead.`,
+    };
+  }
+
+  if (exactPlatformIllustrative.length > 0) {
+    const regionalSupplement = SUCCESS_STORIES.filter(
+      (s) =>
+        (s.countryCode === countryCode || s.scope === 'Regional') &&
+        s.verificationStatus === 'Verified Public Example'
+    ).slice(0, Math.max(0, limit - exactPlatformIllustrative.length));
+
+    return {
+      stories: [...exactPlatformIllustrative, ...regionalSupplement].slice(0, limit),
+      matchScope: 'illustrative_local',
+      contextNote: `Verified public ${platform} creator profiles for ${countryName} are still being compiled. Below is a clearly labeled illustrative ${platform} pattern alongside verified regional examples.`,
+    };
+  }
+
+  return {
+    stories: getRecommendedSuccessStories(countryCode, platform).slice(0, limit),
+    matchScope: 'regional_global_fallback',
+    contextNote: `Showing verified regional and international examples while ${countryName}-specific ${platform} examples are verified.`,
+  };
 }
 
 export function computeCollaborationProgress(collab: CollaborationProject): {

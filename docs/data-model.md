@@ -23,6 +23,6 @@ Target Engine: **Huawei openGauss** initialized with `DBCOMPATIBILITY = 'PG'`.
 7. `learning_levels` — Ordered curriculum levels (e.g. YouTube Levels 1–8) including optional Level 5 `green_flags_json`, `red_flags_json`, and `policy_links_json`.
 8. `learning_lessons` — Individual lessons with `production_track` (`all`, `face`, `faceless`), key points, action checklists, and official reference URLs.
 9. `practical_assignments` & `user_assignment_submissions` — One hands-on deliverable per level and learner submissions.
-10. `success_stories` — Country- and platform-indexed inspiration records enforcing `verification_status IN ('Verified Public Example', 'Illustrative Sample')` with source label and verification date.
+10. `success_stories` — Country- and platform-indexed educational inspiration records enforcing `verification_status IN ('Verified Public Example', 'Illustrative Sample')` with category, optional verified visual asset URL (`imageUrl`, `imagePosition`), educational prompt (`headlinePrompt`), demonstrated skills (`skillsDemonstrated`), beginner takeaway (`beginnerLesson`), alternative approach for other crafts (`alternativeApproach`), source label, clickable public URL, and verification date. Third-party images must be cleared for public use before production launch.
 11. `manual_business_outcome_logs` — Learner-logged clicks, inquiries, leads, and sales requiring zero API access.
 12. `expert_service_listings` — Optional service offerings and rate notes for `Find Experts`.

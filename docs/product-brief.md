@@ -16,8 +16,9 @@ CARBON teaches ordinary people how social media platforms work, how direct and i
 
 ## 2. Core Learner Journey
 
-1. **Personalized 6-Step Onboarding (Uganda Default):** Adapts monetization rules to the user's country, identifies their primary platform and real-world objective, checks face/faceless comfort and equipment without shaming beginners, and builds a personalized learning path (with a one-click *Skip to Demo Profile* option).
-2. **Structured Multi-Platform Education:**
+1. **First-Time Visitor Introduction (`WelcomeIntroView`):** Explains what CARBON is, why social media is more than scrolling across diverse real-world crafts (teaching, software, farming, animation, small business, students, photography), the 5-step CARBON growth method, and real local/global examples before asking for any personal details. Returning users bypass the introduction straight to `My Growth` and can revisit the introduction anytime from `Profile & Settings`.
+2. **Personalized 7-Step Onboarding (Uganda Default):** Country Selection → Primary Platform → **Country- & Platform-Matched Real Examples** (e.g., Kasuku & Rico Animations for Uganda + YouTube, Kenyan agricultural educators for Kenya + YouTube, or honest regional/illustrative fallbacks) → Country Monetization Reality → Goals & Skills → Face/Faceless & Smartphone-First Equipment → Personalized Learning Path Ready (with one-click *Skip to Demo Profile*).
+3. **Structured Multi-Platform Education:**
    - **YouTube (Complete 8-Level Journey):** Fundamentals → Country Monetization → Niche Discovery → Channel Setup → Policy Green/Red Flags → Face vs. Faceless Production & Equipment-Matched Tools → Audience Growth & Retention → Sustainable Business Expansion.
    - **TikTok, Instagram, Facebook, LinkedIn, X, Pinterest:** Structured 11-dimension platform orientation guides + starter levels and practical assignments.
 3. **Country-Honest Monetization Education:** Separates **Direct Platform Payouts** (verified for Uganda, Kenya, Rwanda, Nigeria, UK, US; honest `"Needs verification"` elsewhere) from **Indirect Income Paths** (services, products, clients, workshops, sponsorships) that work worldwide.

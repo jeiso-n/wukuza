@@ -182,12 +182,18 @@ export interface SuccessStory {
   countryName: string;
   scope: 'Local' | 'Regional' | 'International';
   platform: SocialPlatform;
+  category: string;
   niche: string;
+  imageUrl?: string;
+  imagePosition?: 'top' | 'center';
+  headlinePrompt?: string;
   knownFor: string;
   contentType: string;
+  skillsDemonstrated: string[];
   professionalUse: string;
   publicUrl: string;
   beginnerLesson: string;
+  alternativeApproach: string;
   verificationStatus: 'Verified Public Example' | 'Illustrative Sample';
   sourceLabel: string;
   lastVerifiedDate: string;

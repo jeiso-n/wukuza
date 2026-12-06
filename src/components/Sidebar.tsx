@@ -20,6 +20,7 @@ interface SidebarProps {
   onSelectSection: (section: NavSection) => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  onOpenOnboarding?: () => void;
 }
 
 const NAV_ITEMS: { id: NavSection; label: string; icon: typeof Compass; subtitle?: string }[] = [
@@ -38,6 +39,7 @@ export function Sidebar({
   onSelectSection,
   mobileOpen,
   onCloseMobile,
+  onOpenOnboarding,
 }: SidebarProps) {
   const { state, learningProgress, restartOnboarding, resetDemoData } = useCarbon();
   const country = getCountryByCode(state.onboarding.countryCode);
@@ -141,7 +143,11 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => {
-              restartOnboarding();
+              if (onOpenOnboarding) {
+                onOpenOnboarding();
+              } else {
+                restartOnboarding();
+              }
               onCloseMobile();
             }}
             className="text-xs font-medium text-[#38BDF8] hover:underline whitespace-nowrap cursor-pointer"

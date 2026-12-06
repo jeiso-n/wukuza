@@ -8,6 +8,7 @@ import {
   filterCollaborators,
   filterOpportunities,
   generateNicheSuggestions,
+  getMatchedSuccessStories,
   getRecommendedSuccessStories,
   normalizeWeights,
   recommendBeginnerTools,
@@ -15,6 +16,7 @@ import {
 import { createInitialCarbonState } from '../../data/seedData';
 import { getCountryPlatformMonetization } from '../../data/monetizationData';
 import { YOUTUBE_8_LEVEL_CURRICULUM } from '../../data/curriculumData';
+import { SUCCESS_STORIES } from '../../data/successStoriesData';
 
 describe('CARBON Education-First & Growth Engine', () => {
   it('returns verified country monetization reality for Uganda and honest fallback for unverified countries', () => {
@@ -113,12 +115,53 @@ describe('CARBON Education-First & Growth Engine', () => {
     assert.ok(afterLevel1.completionPct > initial.completionPct);
   });
 
-  it('prioritizes verified local success stories for the user country and active platform', () => {
-    const ugYouTubeStories = getRecommendedSuccessStories('UG', 'YouTube');
-    assert.ok(ugYouTubeStories.length >= 5);
-    assert.equal(ugYouTubeStories[0].countryCode, 'UG');
-    assert.equal(ugYouTubeStories[0].platform, 'YouTube');
-    assert.equal(ugYouTubeStories[0].verificationStatus, 'Verified Public Example');
+  it('matches Uganda + YouTube to Kasuku (with supplied photo) and Rico Animations (animation route)', () => {
+    const matched = getMatchedSuccessStories('UG', 'Uganda', 'YouTube', 3);
+    assert.equal(matched.matchScope, 'exact_verified_local');
+    assert.equal(matched.stories.length, 3);
+
+    const kasuku = matched.stories.find((s) => s.id === 'story-kasuku');
+    const rico = matched.stories.find((s) => s.id === 'story-rico-animations');
+
+    assert.ok(kasuku, 'Kasuku must appear for Uganda + YouTube');
+    assert.equal(kasuku.imageUrl, '/assets/aistudio/kasuku_b1211a12.jpg');
+    assert.equal(kasuku.verificationStatus, 'Verified Public Example');
+
+    assert.ok(rico, 'Rico Animations must appear for Uganda + YouTube');
+    assert.equal(rico.imageUrl, '/assets/aistudio/rico_animations_f3538ca9.jpg');
+    assert.equal(rico.verificationStatus, 'Verified Public Example');
+    assert.ok(rico.category.toLowerCase().includes('animation'));
+  });
+
+  it('matches Kenya + YouTube to verified Kenyan channels and handles other countries/platforms honestly', () => {
+    const kenyaYt = getMatchedSuccessStories('KE', 'Kenya', 'YouTube', 3);
+    assert.equal(kenyaYt.matchScope, 'exact_verified_local');
+    assert.equal(kenyaYt.stories[0].countryCode, 'KE');
+    assert.equal(kenyaYt.stories[0].verificationStatus, 'Verified Public Example');
+
+    const ugTikTok = getMatchedSuccessStories('UG', 'Uganda', 'TikTok', 2);
+    assert.equal(ugTikTok.matchScope, 'illustrative_local');
+    assert.equal(ugTikTok.stories[0].platform, 'TikTok');
+    assert.equal(ugTikTok.stories[0].verificationStatus, 'Illustrative Sample');
+
+    const tzYouTube = getMatchedSuccessStories('TZ', 'Tanzania', 'YouTube', 2);
+    assert.equal(tzYouTube.matchScope, 'regional_global_fallback');
+    assert.ok(tzYouTube.contextNote.toLowerCase().includes('not yet cataloged'));
+  });
+
+  it('enforces complete educational and verification metadata on every success story record', () => {
+    for (const story of SUCCESS_STORIES) {
+      assert.ok(story.publicUrl.startsWith('https://'), `${story.id} must have a valid https URL`);
+      assert.ok(story.skillsDemonstrated.length >= 2, `${story.id} must list demonstrated skills`);
+      assert.ok(story.beginnerLesson.length > 20, `${story.id} must include a beginner lesson`);
+      assert.ok(story.alternativeApproach.length > 20, `${story.id} must include an alternative approach`);
+      assert.ok(story.sourceLabel.length > 5, `${story.id} must include a source label`);
+      assert.ok(story.lastVerifiedDate.length >= 8, `${story.id} must include a verification date`);
+    }
+
+    const recommended = getRecommendedSuccessStories('UG', 'YouTube');
+    assert.equal(recommended[0].countryCode, 'UG');
+    assert.equal(recommended[0].platform, 'YouTube');
   });
 
   it('computes transparent CARBON Growth Index with default 35/25/20/20 weights and handles insufficient data', () => {

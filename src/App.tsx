@@ -11,6 +11,7 @@ import { OnboardingFlow } from './components/OnboardingFlow';
 import { ProfileSettingsView } from './components/ProfileSettingsView';
 import { Sidebar } from './components/Sidebar';
 import { SuccessStoriesView } from './components/SuccessStoriesView';
+import { WelcomeIntroView } from './components/WelcomeIntroView';
 import { getCountryByCode } from './data/monetizationData';
 import type { NavSection } from './types/carbon';
 
@@ -26,7 +27,16 @@ const SECTION_LABELS: Record<NavSection, string> = {
 };
 
 function CarbonShell() {
-  const { state, learningProgress, toast, dismissToast } = useCarbon();
+  const {
+    state,
+    learningProgress,
+    toast,
+    dismissToast,
+    skipToDemoProfile,
+    restartOnboarding,
+  } = useCarbon();
+  const [entryScreen, setEntryScreen] = useState<'intro' | 'onboarding'>('intro');
+  const [revisitingIntro, setRevisitingIntro] = useState(false);
   const [activeSection, setActiveSection] = useState<NavSection>('my_growth');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [learnJumpTarget, setLearnJumpTarget] = useState<{
@@ -35,28 +45,71 @@ function CarbonShell() {
   }>({});
   const [expertEntityId, setExpertEntityId] = useState<string | undefined>(undefined);
 
-  // First-visit experience: 6-step personalized onboarding with Skip to Demo option
+  const renderToast = () =>
+    toast ? (
+      <div
+        role="status"
+        aria-live="polite"
+        className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-lg border border-[#22D399]/40 bg-[#12161C] px-4 py-3 text-xs font-medium text-[#F1F5F9] shadow-lg"
+      >
+        <span>{toast.text}</span>
+        <button
+          type="button"
+          onClick={dismissToast}
+          aria-label="Dismiss notification"
+          className="text-[#94A3B8] hover:text-[#F1F5F9] cursor-pointer"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    ) : null;
+
+  // Returning user revisiting the Introduction screen from Settings
+  if (state.onboarding.completed && revisitingIntro) {
+    return (
+      <>
+        <WelcomeIntroView
+          isReturningUser={true}
+          onStartJourney={() => {
+            setRevisitingIntro(false);
+            setEntryScreen('onboarding');
+            restartOnboarding();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onSkipToDemo={() => setRevisitingIntro(false)}
+          onReturnToDashboard={() => {
+            setRevisitingIntro(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+        {renderToast()}
+      </>
+    );
+  }
+
+  // First-time visitor experience: Introduction Start Screen -> Onboarding Flow
   if (!state.onboarding.completed) {
     return (
       <>
-        <OnboardingFlow />
-        {toast && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-lg border border-[#22D399]/40 bg-[#12161C] px-4 py-3 text-xs font-medium text-[#F1F5F9] shadow-lg"
-          >
-            <span>{toast.text}</span>
-            <button
-              type="button"
-              onClick={dismissToast}
-              aria-label="Dismiss notification"
-              className="text-[#94A3B8] hover:text-[#F1F5F9] cursor-pointer"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
+        {entryScreen === 'intro' ? (
+          <WelcomeIntroView
+            isReturningUser={false}
+            onStartJourney={() => {
+              setEntryScreen('onboarding');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onSkipToDemo={skipToDemoProfile}
+            onReturnToDashboard={skipToDemoProfile}
+          />
+        ) : (
+          <OnboardingFlow
+            onBackToIntro={() => {
+              setEntryScreen('intro');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
         )}
+        {renderToast()}
       </>
     );
   }
@@ -87,6 +140,10 @@ function CarbonShell() {
         onSelectSection={(sec) => handleNavigate(sec)}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        onOpenOnboarding={() => {
+          setEntryScreen('onboarding');
+          restartOnboarding();
+        }}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -150,7 +207,19 @@ function CarbonShell() {
           {activeSection === 'experts' && (
             <FindExpertsView onNavigate={handleNavigate} initialEntityId={expertEntityId} />
           )}
-          {activeSection === 'settings' && <ProfileSettingsView />}
+          {activeSection === 'settings' && (
+            <ProfileSettingsView
+              onRevisitIntro={() => {
+                setRevisitingIntro(true);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onRestartOnboarding={() => {
+                setEntryScreen('onboarding');
+                restartOnboarding();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          )}
         </main>
 
         <footer className="border-t border-[#232B36] px-4 sm:px-6 lg:px-8 py-4 text-xs text-[#64748B] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -159,24 +228,7 @@ function CarbonShell() {
         </footer>
       </div>
 
-      {/* Non-blocking Confirmation Toast */}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-lg border border-[#22D399]/40 bg-[#12161C] px-4 py-3 text-xs font-medium text-[#F1F5F9] shadow-lg"
-        >
-          <span>{toast.text}</span>
-          <button
-            type="button"
-            onClick={dismissToast}
-            aria-label="Dismiss notification"
-            className="text-[#94A3B8] hover:text-[#F1F5F9] cursor-pointer"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
+      {renderToast()}
     </div>
   );
 }
