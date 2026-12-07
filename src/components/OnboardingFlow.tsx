@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,6 +17,7 @@ import {
   getCountryByCode,
   getCountryPlatformMonetization,
 } from '../data/monetizationData';
+import { CARBON_FIELDS, getFieldById } from '../data/fieldsData';
 import { PLATFORM_CURRICULA, PLATFORM_GUIDES } from '../data/curriculumData';
 import {
   generateNicheSuggestions,
@@ -100,13 +101,36 @@ export function OnboardingFlow({ onBackToIntro }: OnboardingFlowProps) {
   const { state, completeOnboarding, skipToDemoProfile } = useCarbon();
   const [step, setStep] = useState<number>(1);
   const [countrySearch, setCountrySearch] = useState('');
+  const countryListRef = useRef<HTMLDivElement | null>(null);
 
   const [draft, setDraft] = useState<OnboardingProfile>({
     ...state.onboarding,
     displayName: state.onboarding.displayName || '',
     countryCode: state.onboarding.countryCode || 'UG',
     primaryPlatform: state.onboarding.primaryPlatform || 'YouTube',
+    selectedField: state.onboarding.selectedField || 'technology',
   });
+
+  // Always reset main window scroll and nested country list scroll on every step transition (Back & Continue)
+  useLayoutEffect(() => {
+    const scrollToTop = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      if (step === 1 && countryListRef.current) {
+        countryListRef.current.scrollTop = 0;
+      }
+    };
+    scrollToTop();
+    const rafId = window.requestAnimationFrame(scrollToTop);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [step]);
+
+  useLayoutEffect(() => {
+    if (countryListRef.current) {
+      countryListRef.current.scrollTop = 0;
+    }
+  }, [countrySearch]);
 
   const filteredCountries = useMemo(() => {
     const q = countrySearch.trim().toLowerCase();
@@ -139,6 +163,8 @@ export function OnboardingFlow({ onBackToIntro }: OnboardingFlowProps) {
   const suggestedNiches = useMemo(
     () =>
       generateNicheSuggestions({
+        selectedField: draft.selectedField,
+        selectedSubfield: draft.selectedSubfield,
         skills: draft.skills,
         passions: draft.passions,
         askedForHelpWith: draft.askedForHelpWith,
@@ -148,6 +174,8 @@ export function OnboardingFlow({ onBackToIntro }: OnboardingFlowProps) {
       }),
     [draft]
   );
+
+  const activeField = getFieldById(draft.selectedField);
 
   const firstLevel = PLATFORM_CURRICULA[draft.primaryPlatform][0];
 
@@ -279,7 +307,10 @@ export function OnboardingFlow({ onBackToIntro }: OnboardingFlowProps) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pt-1">
+              <div
+                ref={countryListRef}
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto no-scrollbar pt-1"
+              >
                 {filteredCountries.map((country) => {
                   const selected = draft.countryCode === country.code;
                   return (
@@ -651,6 +682,74 @@ export function OnboardingFlow({ onBackToIntro }: OnboardingFlowProps) {
               )}
 
               <div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <div className="text-xs font-medium text-[#94A3B8]">
+                    Your main field or area of work
+                  </div>
+                  <span className="text-[11px] text-[#64748B]">
+                    Adapts examples, lessons &amp; collaborators
+                  </span>
+                </div>
+                <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {CARBON_FIELDS.map((field) => {
+                    const active = draft.selectedField === field.id;
+                    return (
+                      <button
+                        key={field.id}
+                        type="button"
+                        onClick={() =>
+                          setDraft((d) => ({
+                            ...d,
+                            selectedField: field.id,
+                            selectedSubfield: field.subfields[0],
+                          }))
+                        }
+                        className={`rounded-lg border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                          active
+                            ? 'border-[#22D399] bg-[#10241E]'
+                            : 'border-[#232B36] bg-[#0B0E11] hover:border-[#323D4C]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-[#F1F5F9]">{field.label}</span>
+                          {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#22D399]" />}
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-[#94A3B8] leading-snug">
+                          {field.summary}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Specific focus area inside the chosen field (including Entertainment sub-areas) */}
+                <div className="mt-3 rounded-lg border border-[#232B36] bg-[#0B0E11] p-3.5 space-y-2">
+                  <div className="text-[11px] font-medium text-[#94A3B8]">
+                    Focus inside <span className="text-[#22D399]">{activeField.label}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeField.subfields.map((sub) => {
+                      const activeSub = draft.selectedSubfield === sub;
+                      return (
+                        <button
+                          key={sub}
+                          type="button"
+                          onClick={() => setDraft((d) => ({ ...d, selectedSubfield: sub }))}
+                          className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                            activeSub
+                              ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#F1F5F9]'
+                              : 'border-[#232B36] bg-[#12161C] text-[#94A3B8] hover:text-[#F1F5F9]'
+                          }`}
+                        >
+                          {sub}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div>
                 <div className="text-xs font-medium text-[#94A3B8]">Main objective</div>
                 <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {OBJECTIVES.map((obj) => {
@@ -830,12 +929,12 @@ export function OnboardingFlow({ onBackToIntro }: OnboardingFlowProps) {
                 <div className="flex items-center gap-2 text-xs font-medium text-[#38BDF8]">
                   <Globe className="h-4 w-4" />
                   <span>
-                    {selectedCountry.name} · {draft.primaryPlatform} ·{' '}
+                    {selectedCountry.name} · {draft.primaryPlatform} · {activeField.shortLabel} ·{' '}
                     {draft.contentPreference === 'faceless'
                       ? 'Faceless Track'
                       : draft.contentPreference === 'face'
                         ? 'Face-on-Camera Track'
-                        : 'Flexible Face & Faceless Track'}
+                        : 'Flexible Track'}
                   </span>
                 </div>
 

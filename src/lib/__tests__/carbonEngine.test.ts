@@ -16,6 +16,8 @@ import {
 import { createInitialCarbonState } from '../../data/seedData';
 import { getCountryPlatformMonetization } from '../../data/monetizationData';
 import { YOUTUBE_8_LEVEL_CURRICULUM } from '../../data/curriculumData';
+import { CARBON_FIELDS } from '../../data/fieldsData';
+import { getInteractiveActivityForLevel } from '../../data/interactiveActivitiesData';
 import { SUCCESS_STORIES } from '../../data/successStoriesData';
 
 describe('CARBON Education-First & Growth Engine', () => {
@@ -235,5 +237,73 @@ describe('CARBON Education-First & Growth Engine', () => {
     assert.equal(progress.completedDeliverables, 3);
     assert.equal(progress.totalDeliverables, 5);
     assert.equal(progress.deliverablePct, 60);
+  });
+
+  it('supports Entertainment across unified fields, niche generation, stories, and collaborators', () => {
+    const entertainmentField = CARBON_FIELDS.find((f) => f.id === 'entertainment');
+    assert.ok(entertainmentField, 'Entertainment must exist in unified CARBON_FIELDS');
+    assert.ok(
+      entertainmentField.subfields.some((s) => s.toLowerCase().includes('music')),
+      'Entertainment must cover music'
+    );
+    assert.ok(
+      entertainmentField.subfields.some((s) => s.toLowerCase().includes('comedy')),
+      'Entertainment must cover comedy'
+    );
+    assert.ok(
+      entertainmentField.subfields.some((s) => s.toLowerCase().includes('gaming')),
+      'Entertainment must cover gaming'
+    );
+
+    const niches = generateNicheSuggestions({
+      selectedField: 'entertainment',
+      selectedSubfield: 'Music & musicians',
+      skills: 'singing and live acoustic sets',
+      passions: 'afro-soul music',
+      askedForHelpWith: 'performing at weddings and events',
+      canTeach: 'vocal warmups',
+      objective: 'Find clients for my skills or services',
+      preference: 'face',
+    });
+    assert.equal(niches[0].id, 'niche-entertainment-showcase');
+
+    const state = createInitialCarbonState({ onboardingCompleted: true });
+    const entertainmentCollabs = filterCollaborators(state.profiles, {
+      query: '',
+      roleType: 'all',
+      experienceLevel: 'all',
+      platform: 'all',
+      interest: 'all',
+      field: 'entertainment',
+    });
+    assert.ok(entertainmentCollabs.length >= 2, 'Entertainment collaborators must be discoverable');
+    assert.ok(entertainmentCollabs.some((p) => p.id === 'prof-juma'));
+
+    const entertainmentStories = SUCCESS_STORIES.filter((s) => s.field === 'entertainment');
+    assert.ok(entertainmentStories.length >= 3, 'Entertainment success stories must be tagged');
+  });
+
+  it('personalizes interactive roadmap activities by field and platform across all 8 stages', () => {
+    const baseState = createInitialCarbonState({ onboardingCompleted: true });
+    const techProfile = { ...baseState.onboarding, selectedField: 'technology' as const };
+    const entProfile = {
+      ...baseState.onboarding,
+      selectedField: 'entertainment' as const,
+      selectedSubfield: 'Music & musicians',
+    };
+
+    const techStage2 = getInteractiveActivityForLevel('yt-lvl-2', 2, techProfile, 'YouTube');
+    const entStage2 = getInteractiveActivityForLevel('yt-lvl-2', 2, entProfile, 'YouTube');
+
+    assert.notEqual(techStage2.scenario, entStage2.scenario);
+    assert.ok(entStage2.scenario.toLowerCase().includes('musician'));
+    assert.ok(techStage2.scenario.toLowerCase().includes('software developer'));
+
+    for (let i = 1; i <= 8; i++) {
+      const act = getInteractiveActivityForLevel(`yt-lvl-${i}`, i, entProfile, 'YouTube');
+      assert.ok(act.title.length > 5);
+      assert.ok(act.takeaway.length > 10);
+      assert.ok(act.xpReward > 0);
+    }
   });
 });

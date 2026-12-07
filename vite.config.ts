@@ -39,7 +39,8 @@ export default defineConfig(() => {
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
-      allowedHosts: ['arranged-controller-leslie-explanation.trycloudflare.com'],
+      // Permit Cloudflare Quick Tunnel hostnames; these change when a tunnel is recreated.
+      allowedHosts: ['.trycloudflare.com'],
     },
   };
 });

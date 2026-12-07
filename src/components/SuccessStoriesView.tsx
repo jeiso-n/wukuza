@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { ExternalLink, Filter, Info } from 'lucide-react';
 import { useCarbon } from '../context/CarbonContext';
+import { CARBON_FIELDS } from '../data/fieldsData';
 import { ALL_PLATFORMS, COUNTRIES, getCountryByCode } from '../data/monetizationData';
 import { getRecommendedSuccessStories } from '../lib/carbonEngine';
-import type { SocialPlatform, SuccessStory } from '../types/carbon';
+import type { SocialPlatform, SuccessStory, UserFieldId } from '../types/carbon';
 import { StoryMediaHeader } from './StoryMediaHeader';
 
 export function SuccessStoriesView() {
@@ -13,13 +14,19 @@ export function SuccessStoriesView() {
   const [countryFilter, setCountryFilter] = useState<string>('all');
   const [scopeFilter, setScopeFilter] = useState<'all' | 'Local' | 'Regional' | 'International'>('all');
   const [platformFilter, setPlatformFilter] = useState<'all' | SocialPlatform>('all');
+  const [fieldFilter, setFieldFilter] = useState<'all' | UserFieldId>('all');
   const [verificationFilter, setVerificationFilter] = useState<
     'all' | SuccessStory['verificationStatus']
   >('all');
 
   const prioritizedStories = useMemo(
-    () => getRecommendedSuccessStories(state.onboarding.countryCode, state.activePlatform),
-    [state.onboarding.countryCode, state.activePlatform]
+    () =>
+      getRecommendedSuccessStories(
+        state.onboarding.countryCode,
+        state.activePlatform,
+        state.onboarding.selectedField
+      ),
+    [state.onboarding.countryCode, state.activePlatform, state.onboarding.selectedField]
   );
 
   const filteredStories = useMemo(() => {
@@ -27,12 +34,13 @@ export function SuccessStoriesView() {
       if (countryFilter !== 'all' && story.countryCode !== countryFilter) return false;
       if (scopeFilter !== 'all' && story.scope !== scopeFilter) return false;
       if (platformFilter !== 'all' && story.platform !== platformFilter) return false;
+      if (fieldFilter !== 'all' && story.field !== fieldFilter) return false;
       if (verificationFilter !== 'all' && story.verificationStatus !== verificationFilter) {
         return false;
       }
       return true;
     });
-  }, [prioritizedStories, countryFilter, scopeFilter, platformFilter, verificationFilter]);
+  }, [prioritizedStories, countryFilter, scopeFilter, platformFilter, fieldFilter, verificationFilter]);
 
   const verifiedCount = prioritizedStories.filter(
     (s) => s.verificationStatus === 'Verified Public Example'
@@ -137,6 +145,20 @@ export function SuccessStoriesView() {
         </select>
 
         <select
+          value={fieldFilter}
+          onChange={(e) => setFieldFilter(e.target.value as 'all' | UserFieldId)}
+          aria-label="Filter by field"
+          className="rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-1.5 text-xs text-[#F3F4F6] focus:border-[#22D399] focus:outline-none"
+        >
+          <option value="all">All Fields</option>
+          {CARBON_FIELDS.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.label}
+            </option>
+          ))}
+        </select>
+
+        <select
           value={verificationFilter}
           onChange={(e) =>
             setVerificationFilter(e.target.value as 'all' | SuccessStory['verificationStatus'])
@@ -167,6 +189,7 @@ export function SuccessStoriesView() {
               setCountryFilter('all');
               setScopeFilter('all');
               setPlatformFilter('all');
+              setFieldFilter('all');
               setVerificationFilter('all');
             }}
             className="mt-3 text-xs font-semibold text-[#22D399] hover:underline cursor-pointer"

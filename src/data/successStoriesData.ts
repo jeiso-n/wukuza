@@ -10,7 +10,8 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'Uganda',
     scope: 'Local',
     platform: 'YouTube',
-    category: 'Media & Commentary',
+    field: 'entertainment',
+    category: 'Entertainment · Media & Commentary',
     niche: 'Entertainment Journalism, Talk Shows & Interviews',
     imageUrl: '/assets/aistudio/kasuku_b1211a12.jpg',
     imagePosition: 'top',
@@ -42,6 +43,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'Uganda',
     scope: 'Local',
     platform: 'YouTube',
+    field: 'creative_media',
     category: 'Animation & Faceless',
     niche: '2D Character Animation & Visual Storytelling',
     imageUrl: '/assets/aistudio/rico_animations_f3538ca9.jpg',
@@ -74,6 +76,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'Uganda',
     scope: 'Local',
     platform: 'YouTube',
+    field: 'agriculture',
     category: 'Agriculture & Education',
     niche: 'Practical Farming & Agribusiness Education',
     imageUrl: '/assets/aistudio/omulimi_74ae9243.jpg',
@@ -106,7 +109,8 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'Uganda',
     scope: 'Local',
     platform: 'YouTube',
-    category: 'Performance & Comedy',
+    field: 'entertainment',
+    category: 'Entertainment · Comedy & Performance',
     niche: 'Original Comedy Skits & Stand-Up Performance',
     knownFor:
       'Ugandan actress and comedienne sharing original skits, stand-up clips, and hosted series that complement live international performances.',
@@ -133,7 +137,8 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'Uganda',
     scope: 'Local',
     platform: 'YouTube',
-    category: 'Live Events & Media',
+    field: 'entertainment',
+    category: 'Entertainment · Live Events & Media',
     niche: 'Recorded Stage Performances & Event Distribution',
     knownFor:
       'Founder of Comedy Store Uganda, recording live Kampala stage performances and publishing episodes on YouTube.',
@@ -162,6 +167,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'Kenya',
     scope: 'Local',
     platform: 'YouTube',
+    field: 'agriculture',
     category: 'Agriculture & Education',
     niche: 'Small-Scale Farming, Irrigation & Soil Conservation',
     headlinePrompt:
@@ -191,6 +197,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'Kenya',
     scope: 'Local',
     platform: 'YouTube',
+    field: 'agriculture',
     category: 'Agribusiness & Training',
     niche: 'Agribusiness Guides & Crop Propagation Tutorials',
     headlinePrompt:
@@ -222,6 +229,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'Ghana (Pan-African Regional)',
     scope: 'Regional',
     platform: 'YouTube',
+    field: 'creative_media',
     category: 'Documentary & Entrepreneurship',
     niche: 'African Innovation, Travel & Founder Profiles',
     knownFor:
@@ -249,6 +257,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'United States (Global Benchmark)',
     scope: 'International',
     platform: 'YouTube',
+    field: 'technology',
     category: 'Software & Faceless',
     niche: 'Faceless Software Engineering Education',
     imageUrl: '/assets/aistudio/fireship_8f1a90b8.jpg',
@@ -280,6 +289,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'United States (Global Benchmark)',
     scope: 'International',
     platform: 'YouTube',
+    field: 'education',
     category: 'Education & Coding',
     niche: 'Beginner-Friendly Web Development Crash Courses',
     knownFor:
@@ -309,6 +319,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'Uganda',
     scope: 'Local',
     platform: 'TikTok',
+    field: 'business',
     category: 'Small Business & Craft',
     niche: 'Hands-On Process Clips for Local Customers',
     headlinePrompt:
@@ -338,6 +349,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'Uganda',
     scope: 'Local',
     platform: 'LinkedIn',
+    field: 'professional',
     category: 'Career & B2B Services',
     niche: 'Software, Engineering, Accounting & Professional Services',
     headlinePrompt:
@@ -367,6 +379,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'Uganda',
     scope: 'Local',
     platform: 'Instagram',
+    field: 'creative_media',
     category: 'Photography & Retail',
     niche: 'Visual Portfolios, Specialty Food & Local Services',
     headlinePrompt:
@@ -396,6 +409,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'Uganda',
     scope: 'Local',
     platform: 'Facebook',
+    field: 'business',
     category: 'Local Business & Community',
     niche: 'Agribusiness Supplies, Workshops & Community Services',
     headlinePrompt:
@@ -425,6 +439,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'Uganda',
     scope: 'Local',
     platform: 'X',
+    field: 'technology',
     category: 'Technology & Writing',
     niche: 'Software Products, Design & Technical Commentary',
     headlinePrompt:
@@ -454,6 +469,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     countryName: 'Uganda',
     scope: 'Local',
     platform: 'Pinterest',
+    field: 'trades_crafts',
     category: 'Design & Visual Search',
     niche: 'Recipes, Crafts, Study Guides & Design Templates',
     headlinePrompt:
@@ -472,6 +488,36 @@ export const SUCCESS_STORIES: SuccessStory[] = [
       'Ideal if you prefer graphic design or writing over filming video—every Pin acts as a searchable bookmark to your work.',
     alternativeApproach:
       'Pair Pinterest with YouTube or a simple website so visual searchers land on your deeper guides or offers.',
+    verificationStatus: 'Illustrative Sample',
+    sourceLabel: 'CARBON Educational Pattern (Illustrative — not a specific individual)',
+    lastVerifiedDate: LAST_VERIFIED_DATE,
+  },
+  {
+    id: 'story-sample-entertainment-tiktok',
+    name: 'Musician, Performer & Event Booking Pattern',
+    countryCode: 'UG',
+    countryName: 'Uganda',
+    scope: 'Local',
+    platform: 'TikTok',
+    field: 'entertainment',
+    category: 'Entertainment · Music, Dance & Events',
+    niche: 'Acoustic Previews, Rehearsals & Live Show Bookings',
+    headlinePrompt:
+      'Entertainment clips are not only for likes—short rehearsal snippets with clear booking links fill shows and attract event promoters.',
+    knownFor:
+      'Illustrative pattern showing how independent musicians, dancers, comedians, gamers, and event hosts turn 30-second performance clips into bookings, streams, and paid collaborations.',
+    contentType: 'Short rehearsal clips, crowd-reaction highlights, behind-the-scenes soundchecks, and clear bio booking links',
+    skillsDemonstrated: [
+      'Turning existing rehearsals or live gigs into repeatable short videos',
+      'Connecting entertainment clips to real bookings, tickets, or streaming links',
+    ],
+    professionalUse:
+      'Shows how entertainers earn through live bookings, event tickets, brand collaborations, and licensing—even before direct platform payouts.',
+    publicUrl: 'https://www.tiktok.com/business/',
+    beginnerLesson:
+      'You do not need a big studio budget—film a 30-second acoustic verse, comedy punchline, or gameplay highlight and put your booking contact clearly in your bio.',
+    alternativeApproach:
+      'Prefer staying behind the scenes? Collaborate with artists as a sound engineer, event videographer, beatmaker, or promoter.',
     verificationStatus: 'Illustrative Sample',
     sourceLabel: 'CARBON Educational Pattern (Illustrative — not a specific individual)',
     lastVerifiedDate: LAST_VERIFIED_DATE,

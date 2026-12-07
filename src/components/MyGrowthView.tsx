@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useCarbon } from '../context/CarbonContext';
+import { getFieldById } from '../data/fieldsData';
 import { ALL_PLATFORMS, getCountryByCode, getCountryPlatformMonetization } from '../data/monetizationData';
 import { getRecommendedSuccessStories } from '../lib/carbonEngine';
 import type { NavSection, SocialPlatform } from '../types/carbon';
@@ -31,13 +32,15 @@ export function MyGrowthView({ onNavigate, onContinueLearning }: MyGrowthViewPro
   const [showAddPlatform, setShowAddPlatform] = useState(false);
 
   const country = getCountryByCode(state.onboarding.countryCode);
+  const field = getFieldById(state.onboarding.selectedField);
   const monetization = getCountryPlatformMonetization(
     state.onboarding.countryCode,
     state.activePlatform
   );
   const recommendedStories = getRecommendedSuccessStories(
     state.onboarding.countryCode,
-    state.activePlatform
+    state.activePlatform,
+    state.onboarding.selectedField
   ).slice(0, 2);
 
   const activeChannel = state.channels.find((c) => c.platform === state.activePlatform);
@@ -75,15 +78,15 @@ export function MyGrowthView({ onNavigate, onContinueLearning }: MyGrowthViewPro
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#22D399]">
-              Personalized Growth Path · {country.name} · {state.activePlatform}
+              {country.name} · {state.activePlatform} · {field.shortLabel}
             </p>
             <h1 className="font-display text-2xl font-bold tracking-tight text-[#F3F4F6] sm:text-3xl">
               Welcome back, {state.onboarding.displayName || 'Learner'}
             </h1>
             <p className="text-sm leading-relaxed text-[#9CA3AF]">
-              Goal: <span className="text-[#F3F4F6]">{state.onboarding.mainObjective}</span>.{' '}
-              CARBON helps you learn how {state.activePlatform} works in {country.name}, build real
-              skills step-by-step, and grow legitimate income at your own pace.
+              Goal: <span className="text-[#F3F4F6]">{state.onboarding.mainObjective}</span>.
+              Complete your next interactive roadmap stage to turn your skills into visibility and
+              real opportunities.
             </p>
           </div>
 

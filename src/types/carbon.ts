@@ -23,6 +23,26 @@ export type SocialPlatform =
   | 'X'
   | 'Pinterest';
 
+export type UserFieldId =
+  | 'technology'
+  | 'business'
+  | 'education'
+  | 'entertainment'
+  | 'creative_media'
+  | 'agriculture'
+  | 'professional'
+  | 'trades_crafts';
+
+export interface FieldDefinition {
+  id: UserFieldId;
+  label: string;
+  shortLabel: string;
+  summary: string;
+  subfields: string[];
+  exampleOutcome: string;
+  keywords: string[];
+}
+
 export type CompensationType =
   | 'Paid collaboration'
   | 'Revenue sharing'
@@ -77,6 +97,8 @@ export interface OnboardingProfile {
   hasExistingAccount: boolean;
   hasExistingAudience: boolean;
   platformInterestNote: string;
+  selectedField: UserFieldId;
+  selectedSubfield?: string;
   skills: string;
   passions: string;
   askedForHelpWith: string;
@@ -182,6 +204,7 @@ export interface SuccessStory {
   countryName: string;
   scope: 'Local' | 'Regional' | 'International';
   platform: SocialPlatform;
+  field: UserFieldId;
   category: string;
   niche: string;
   imageUrl?: string;
@@ -219,6 +242,7 @@ export interface CollaboratorProfile {
   roleLabel: string;
   experienceLevel: ExperienceLevel;
   location: string;
+  fields?: UserFieldId[];
   avatarUrl?: string;
   initials: string;
   skills: string[];
@@ -420,12 +444,59 @@ export interface EcosystemEdge {
   accent?: 'mint' | 'cyan' | 'neutral';
 }
 
+export type InteractiveActivityKind =
+  | 'audience_match'
+  | 'content_choice'
+  | 'feature_match'
+  | 'create_or_collaborate'
+  | 'order_strategy'
+  | 'spot_improvement';
+
+export interface InteractiveActivityOption {
+  id: string;
+  label: string;
+  detail?: string;
+  isCorrect: boolean;
+  feedback: string;
+}
+
+export interface InteractiveOrderItem {
+  id: string;
+  label: string;
+  correctPosition: number;
+}
+
+export interface InteractiveMatchPair {
+  id: string;
+  feature: string;
+  purpose: string;
+}
+
+export interface InteractiveActivity {
+  id: string;
+  levelId: string;
+  kind: InteractiveActivityKind;
+  badge: string;
+  title: string;
+  scenario: string;
+  prompt: string;
+  xpReward: number;
+  options?: InteractiveActivityOption[];
+  orderItems?: InteractiveOrderItem[];
+  orderSuccessFeedback?: string;
+  orderHintFeedback?: string;
+  matchPairs?: InteractiveMatchPair[];
+  matchSuccessFeedback?: string;
+  takeaway: string;
+}
+
 export interface CarbonState {
   onboarding: OnboardingProfile;
   activePlatform: SocialPlatform;
   activePerspective: ActiveRolePerspective;
   completedLessonIds: string[];
   completedChecklistIds: string[];
+  completedActivityIds: string[];
   assignmentResponses: Record<string, string>;
   manualOutcomeLogs: ManualOutcomeLog[];
   profiles: CollaboratorProfile[];

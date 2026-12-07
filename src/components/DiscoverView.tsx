@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, MapPin, RotateCcw, Search, X } from 'lucide-react';
 import { useCarbon } from '../context/CarbonContext';
+import { CARBON_FIELDS } from '../data/fieldsData';
 import { filterCollaborators, type CollaboratorFilters } from '../lib/carbonEngine';
 import type {
   CollaboratorProfile,
   CompensationType,
   ExperienceLevel,
   SocialPlatform,
+  UserFieldId,
   UserRoleType,
 } from '../types/carbon';
 import { Avatar } from './Avatar';
@@ -21,6 +23,7 @@ const DEFAULT_FILTERS: CollaboratorFilters = {
   experienceLevel: 'all',
   platform: 'all',
   interest: 'all',
+  field: 'all',
 };
 
 const PLATFORMS: SocialPlatform[] = ['YouTube', 'TikTok', 'Instagram', 'Facebook', 'LinkedIn', 'X', 'Pinterest'];
@@ -60,7 +63,8 @@ export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
     filters.roleType !== 'all' ||
     filters.experienceLevel !== 'all' ||
     filters.platform !== 'all' ||
-    filters.interest !== 'all';
+    filters.interest !== 'all' ||
+    (filters.field ?? 'all') !== 'all';
 
   return (
     <div className="space-y-6">
@@ -126,7 +130,26 @@ export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
+          <select
+            aria-label="Field or category"
+            value={filters.field ?? 'all'}
+            onChange={(e) =>
+              setFilters((f) => ({
+                ...f,
+                field: e.target.value as 'all' | UserFieldId,
+              }))
+            }
+            className="rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-xs text-[#E2E8F0] focus:border-[#22D399] focus:outline-none"
+          >
+            <option value="all">All fields</option>
+            {CARBON_FIELDS.map((field) => (
+              <option key={field.id} value={field.id}>
+                {field.label}
+              </option>
+            ))}
+          </select>
+
           <select
             aria-label="Experience level"
             value={filters.experienceLevel}

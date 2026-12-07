@@ -12,82 +12,77 @@ interface WelcomeIntroViewProps {
 
 const PRACTICAL_ROUTES = [
   {
-    role: 'Teacher',
-    action: 'Teach a subject clearly and attract paying students or tutoring inquiries.',
-    channel: 'YouTube · WhatsApp',
+    role: 'Musician, comedian or performer',
+    action: 'Turn short rehearsals, skits, or event clips into bookings, tickets, and fans.',
+    channel: 'YouTube · TikTok · Instagram',
   },
   {
     role: 'Software developer',
-    action: 'Demonstrate useful apps and code workflows to find clients or employers.',
+    action: 'Demo useful apps and workflows to win clients, users, or remote roles.',
     channel: 'YouTube · LinkedIn · X',
   },
   {
-    role: 'Farmer',
-    action: 'Share practical crop and livestock knowledge to reach buyers and partners.',
-    channel: 'YouTube · Facebook',
-  },
-  {
-    role: 'Animator or artist',
-    action: 'Showcase original visual craft and storytelling without appearing on camera.',
-    channel: 'YouTube · Instagram',
-  },
-  {
     role: 'Small business owner',
-    action: 'Show real products and work-in-progress to turn local viewers into customers.',
+    action: 'Show how your product is made to turn local viewers into paying buyers.',
     channel: 'TikTok · Instagram · Facebook',
   },
   {
-    role: 'Student',
-    action: 'Document projects and build a credible professional presence early.',
-    channel: 'LinkedIn · YouTube',
+    role: 'Teacher or tutor',
+    action: 'Explain lessons clearly to attract students and paid coaching.',
+    channel: 'YouTube · WhatsApp',
   },
   {
-    role: 'Photographer or designer',
-    action: 'Display curated work with clear booking details to attract real clients.',
-    channel: 'Instagram · Pinterest',
+    role: 'Farmer or agribusiness',
+    action: 'Share real field knowledge to reach buyers, partners, and investors.',
+    channel: 'YouTube · Facebook',
+  },
+  {
+    role: 'Animator, photographer or designer',
+    action: 'Showcase visual craft—on camera or faceless—to book real clients.',
+    channel: 'YouTube · Instagram · Pinterest',
+  },
+  {
+    role: 'Prefer not to create alone?',
+    action: 'Collaborate with creators, editors, or marketers who bring visibility to your skill.',
+    channel: 'CARBON Find Experts',
   },
 ];
 
 const HOW_IT_WORKS = [
   {
     number: '01.',
-    title: 'Discover your direction',
-    description:
-      'Identify what you can offer using your existing skills, knowledge, interests, experience, or business.',
+    title: 'Pick your platform',
+    description: 'See how it works and what monetization is actually available in your country.',
   },
   {
     number: '02.',
-    title: 'Choose your platform',
-    description:
-      'Understand which social media platform fits your goal—and how monetization works in your country.',
+    title: 'Define your value',
+    description: 'Turn a skill, service, product, or creative craft into a clear audience angle.',
   },
   {
     number: '03.',
-    title: 'Learn how it works',
-    description:
-      'Understand discovery, audiences, content formats, platform policies, and direct versus indirect income.',
+    title: 'Learn by doing',
+    description: 'Complete short interactive challenges instead of reading long textbooks.',
   },
   {
     number: '04.',
-    title: 'Build your strategy',
-    description:
-      'Follow practical lessons and assignments designed for everyday beginners—starting with your phone.',
+    title: 'Create or collaborate',
+    description: 'Start with your phone—or partner with creators who help showcase your work.',
   },
   {
     number: '05.',
-    title: 'Grow with purpose',
-    description:
-      'Measure real progress, reach customers, find opportunities, and explore legitimate earning paths.',
+    title: 'Turn attention into results',
+    description: 'Track real leads, clients, bookings, employment, and sales.',
   },
 ];
 
 const SKILL_OPPORTUNITY_GRID = [
-  { skill: 'Education & Tutoring', route: 'Explain lessons → Attract students', format: 'Screen or whiteboard' },
-  { skill: 'Animation & Art', route: 'Share original stories → Build global reach', format: 'Faceless 2D / 3D' },
-  { skill: 'Software & Tech', route: 'Demo real tools → Win clients & roles', format: 'Screen demos & notes' },
-  { skill: 'Agriculture & Crafts', route: 'Film real field craft → Reach buyers', format: 'Smartphone in daylight' },
-  { skill: 'Photography & Design', route: 'Curate real work → Book commissions', format: 'Visual portfolio' },
-  { skill: 'Small Business', route: 'Show how it is made → Local orders', format: 'Short process clips' },
+  { skill: 'Entertainment & Events', route: 'Share clips → Bookings, tickets & fans', format: 'Live / Rehearsal' },
+  { skill: 'Software & Tech', route: 'Demo real tools → Clients & roles', format: 'Screen demos' },
+  { skill: 'Small Business & Food', route: 'Show real craft → Local orders', format: 'Short phone clips' },
+  { skill: 'Education & Tutoring', route: 'Explain lessons → Paying students', format: 'Slides or board' },
+  { skill: 'Animation & Design', route: 'Showcase craft → Global commissions', format: 'Faceless visual' },
+  { skill: 'Agriculture & Trades', route: 'Film real field work → Reach buyers', format: 'Daylight phone' },
 ];
 
 export function WelcomeIntroView({
@@ -193,14 +188,14 @@ export function WelcomeIntroView({
                   textWrap: 'balance',
                 }}
               >
-                Your skills can go further. Learn how to turn social media into an opportunity.
+                You have the skill. The world just hasn&apos;t discovered it yet.
               </h1>
 
               <p className="text-base leading-relaxed text-[#9CA3AF] max-w-xl">
-                You don&apos;t have to be an influencer, a podcaster or a professional content
-                creator. CARBON helps you understand how social media works and how to use platforms
-                to teach, showcase your skills, find customers, attract clients, build a
-                professional reputation or earn from what you already know.
+                Content isn&apos;t only entertainment. It introduces your work, builds trust, and
+                brings real opportunities. CARBON helps you understand how social platforms work and
+                turn your skills into visibility, clients, and income—whether you create content
+                yourself or collaborate with others.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -293,16 +288,17 @@ export function WelcomeIntroView({
                   className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F4F6]"
                   style={{ textWrap: 'balance' }}
                 >
-                  Social media is more than scrolling.
+                  Content can entertain, educate, and open doors at the same time.
                 </h2>
                 <p className="text-sm sm:text-base leading-relaxed text-[#9CA3AF]">
-                  Millions of capable people already have useful skills, knowledge, or products—yet
-                  treat social media only as entertainment because nobody explained how platforms
-                  work in their country.
+                  Much of what people watch online as entertainment or everyday posts also builds
+                  visibility, trust, and business demand. The audience sees the post—rarely the
+                  strategy behind it.
                 </p>
                 <p className="text-sm leading-relaxed text-[#CBD5E1]">
-                  You do not need to dance, host a podcast, or chase overnight fame. CARBON helps
-                  you use social media strategically around the value you already have.
+                  You do not need fame or a full-time influencer career to benefit. Use social
+                  platforms to find clients, sell products, land jobs, build a portfolio—or team up
+                  with creators who showcase your work.
                 </p>
               </div>
 
@@ -389,9 +385,9 @@ export function WelcomeIntroView({
                   See what people are doing in completely different ways
                 </h2>
                 <p className="text-sm text-[#9CA3AF]">
-                  When you start your journey, CARBON matches examples to your country and platform.
-                  Here is a preview showing journalism, animation, farming, and faceless software
-                  education side by side.
+                  CARBON matches examples to your country, platform, and field. Here are four
+                  different routes—entertainment journalism, animation, farming, and faceless
+                  software tutorials.
                 </p>
               </div>
             </div>

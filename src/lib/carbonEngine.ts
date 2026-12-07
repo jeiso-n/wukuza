@@ -17,6 +17,7 @@ import type {
   Opportunity,
   SocialPlatform,
   SuccessStory,
+  UserFieldId,
   UserMainObjective,
   UserRoleType,
 } from '../types/carbon';
@@ -93,6 +94,8 @@ export interface NicheSuggestion {
 }
 
 export function generateNicheSuggestions(input: {
+  selectedField?: UserFieldId;
+  selectedSubfield?: string;
   skills: string;
   passions: string;
   askedForHelpWith: string;
@@ -100,7 +103,7 @@ export function generateNicheSuggestions(input: {
   objective: UserMainObjective;
   preference: ContentProductionPreference;
 }): NicheSuggestion[] {
-  const combined = `${input.skills} ${input.passions} ${input.askedForHelpWith} ${input.canTeach}`.toLowerCase();
+  const combined = `${input.selectedSubfield ?? ''} ${input.skills} ${input.passions} ${input.askedForHelpWith} ${input.canTeach}`.toLowerCase();
   const formatHint =
     input.preference === 'faceless'
       ? 'Faceless screen recordings, overhead hands-on demos, or narrated slides'
@@ -109,6 +112,57 @@ export function generateNicheSuggestions(input: {
         : 'Mix of direct explanations and hands-on demonstrations';
 
   const suggestions: NicheSuggestion[] = [];
+
+  if (
+    input.selectedField === 'entertainment' ||
+    /music|musician|singer|dj|producer|comedy|comedian|skit|dance|dancer|gaming|gamer|esports|film|acting|actor|event|mc|entertain/.test(
+      combined
+    )
+  ) {
+    suggestions.push({
+      id: 'niche-entertainment-showcase',
+      title: 'Performance Showcase & Audience-to-Bookings',
+      angle:
+        'Turn short rehearsals, acoustic hooks, comedy punchlines, dance clips, or live event moments into discoverable content that drives bookings and fan loyalty.',
+      audience: 'Fans, event promoters, venue managers, and brand partners',
+      formatFit:
+        input.preference === 'faceless'
+          ? 'Beat-making screen captures, gameplay highlights, or behind-the-scenes stage edits'
+          : '30–60s performance highlights, behind-the-scenes stories, and full YouTube sets',
+      earningPaths: [
+        'Live show & event bookings',
+        'Ticket sales, streams & fan support',
+        'Brand collaborations & YouTube Partner Program',
+      ],
+      evaluationNotes: [
+        'Every performance clip doubles as a living press kit for promoters',
+        'Works globally while celebrating authentic local culture',
+      ],
+    });
+    if (/gaming|gamer|esports|stream/.test(combined)) {
+      suggestions.push({
+        id: 'niche-entertainment-gaming',
+        title: 'Gaming Tutorials, Highlights & Community',
+        angle:
+          'Combine tight gameplay highlights with beginner guides, commentary, or tournament breakdowns.',
+        audience: 'Mobile and PC gamers looking for skill tips and entertaining commentary',
+        formatFit: 'Faceless screen gameplay + clear voice commentary',
+        earningPaths: ['YouTube ad revenue & memberships', 'Tournament & brand sponsorships', 'Coaching or digital guides'],
+        evaluationNotes: ['Zero studio camera required—strong commentary and editing win'],
+      });
+    } else {
+      suggestions.push({
+        id: 'niche-entertainment-behind-scenes',
+        title: 'Behind-the-Scenes Craft & Collaborations',
+        angle:
+          'Show how you write a song, direct a skit, organize an event, or choreograph a routine so fans invest in your journey.',
+        audience: 'Core fans, fellow artists, and prospective collaborators',
+        formatFit: formatHint,
+        earningPaths: ['Paid features, production/MC services', 'Merch & ticket launches', 'Creator collaborations'],
+        evaluationNotes: ['Builds deeper trust than posting finished releases alone'],
+      });
+    }
+  }
 
   if (/code|software|app|dev|web|data|tech|computer|it|program/.test(combined)) {
     suggestions.push({
@@ -275,7 +329,8 @@ export interface MatchedStoriesResult {
 
 export function getRecommendedSuccessStories(
   countryCode: string,
-  platform: SocialPlatform
+  platform: SocialPlatform,
+  preferredField?: UserFieldId
 ): SuccessStory[] {
   const scoreStory = (story: SuccessStory) => {
     let score = 0;
@@ -283,6 +338,7 @@ export function getRecommendedSuccessStories(
     if (story.countryCode === countryCode) score += 60;
     else if (story.scope === 'Regional') score += 25;
     else if (story.scope === 'International') score += 10;
+    if (preferredField && story.field === preferredField) score += 35;
     if (story.verificationStatus === 'Verified Public Example') score += 20;
     if (story.imageUrl) score += 12;
     return score;
@@ -540,6 +596,7 @@ export interface CollaboratorFilters {
   experienceLevel: 'all' | ExperienceLevel;
   platform: 'all' | SocialPlatform;
   interest: 'all' | CompensationType;
+  field?: 'all' | UserFieldId;
 }
 
 export function filterCollaborators(
@@ -553,6 +610,8 @@ export function filterCollaborators(
       return false;
     if (filters.platform !== 'all' && !p.platforms.includes(filters.platform)) return false;
     if (filters.interest !== 'all' && !p.collaborationInterests.includes(filters.interest))
+      return false;
+    if (filters.field && filters.field !== 'all' && !(p.fields ?? []).includes(filters.field))
       return false;
     if (q) {
       const haystack = [

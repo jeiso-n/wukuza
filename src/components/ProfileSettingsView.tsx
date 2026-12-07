@@ -9,11 +9,13 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useCarbon } from '../context/CarbonContext';
+import { CARBON_FIELDS, getFieldById } from '../data/fieldsData';
 import { ALL_PLATFORMS, COUNTRIES } from '../data/monetizationData';
 import type {
   ContentProductionPreference,
   EquipmentInventory,
   SocialPlatform,
+  UserFieldId,
   UserMainObjective,
 } from '../types/carbon';
 import { PlatformIcon } from './PlatformIcon';
@@ -63,6 +65,12 @@ export function ProfileSettingsView({
   const [mainObjective, setMainObjective] = useState<UserMainObjective>(
     state.onboarding.mainObjective
   );
+  const [selectedField, setSelectedField] = useState<UserFieldId>(
+    state.onboarding.selectedField || 'technology'
+  );
+  const [selectedSubfield, setSelectedSubfield] = useState<string>(
+    state.onboarding.selectedSubfield || getFieldById(state.onboarding.selectedField).subfields[0]
+  );
   const [contentPreference, setContentPreference] = useState<ContentProductionPreference>(
     state.onboarding.contentPreference
   );
@@ -84,6 +92,8 @@ export function ProfileSettingsView({
       countryCode,
       primaryPlatform,
       addedPlatforms: mergedAdded,
+      selectedField,
+      selectedSubfield,
       mainObjective,
       contentPreference,
       equipment,
@@ -152,6 +162,41 @@ export function ProfileSettingsView({
                 {COUNTRIES.map((c) => (
                   <option key={c.code} value={c.code}>
                     {c.name} {c.hasVerifiedData ? '(Verified)' : '(Needs verification)'}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">Field / Category</label>
+              <select
+                value={selectedField}
+                onChange={(e) => {
+                  const next = e.target.value as UserFieldId;
+                  setSelectedField(next);
+                  setSelectedSubfield(getFieldById(next).subfields[0]);
+                }}
+                className="w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#22D399] focus:outline-none"
+              >
+                {CARBON_FIELDS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">Focus Area</label>
+              <select
+                value={selectedSubfield}
+                onChange={(e) => setSelectedSubfield(e.target.value)}
+                className="w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#22D399] focus:outline-none"
+              >
+                {getFieldById(selectedField).subfields.map((sub) => (
+                  <option key={sub} value={sub}>
+                    {sub}
                   </option>
                 ))}
               </select>

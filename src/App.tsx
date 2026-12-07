@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { BookOpen, Menu, X } from 'lucide-react';
 import { CarbonProvider, useCarbon } from './context/CarbonContext';
 import { AnalyticsView } from './components/AnalyticsView';
@@ -45,6 +45,17 @@ function CarbonShell() {
     lessonId?: string;
   }>({});
   const [expertEntityId, setExpertEntityId] = useState<string | undefined>(undefined);
+
+  useLayoutEffect(() => {
+    const resetTop = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+    resetTop();
+    const rafId = window.requestAnimationFrame(resetTop);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [entryScreen, revisitingIntro, state.onboarding.completed, activeSection]);
 
   const renderToast = () =>
     toast ? (

@@ -60,6 +60,7 @@ interface CarbonContextValue {
   ) => void;
   toggleLessonComplete: (lessonId: string) => void;
   toggleChecklistItem: (checklistId: string) => void;
+  markActivityComplete: (activityId: string) => void;
   toggleDemoChannelConnection: (channelId: string) => void;
   updateGrowthWeight: (key: keyof GrowthIndexWeights, value: number) => void;
   resetGrowthWeights: () => void;
@@ -96,6 +97,9 @@ function loadInitialState(): CarbonState {
       completedChecklistIds: Array.isArray(parsed.completedChecklistIds)
         ? parsed.completedChecklistIds
         : fallback.completedChecklistIds,
+      completedActivityIds: Array.isArray(parsed.completedActivityIds)
+        ? parsed.completedActivityIds
+        : fallback.completedActivityIds,
       assignmentResponses: parsed.assignmentResponses ?? fallback.assignmentResponses,
       manualOutcomeLogs: Array.isArray(parsed.manualOutcomeLogs)
         ? parsed.manualOutcomeLogs
@@ -393,6 +397,15 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
           completedChecklistIds: exists
             ? prev.completedChecklistIds.filter((id) => id !== checklistId)
             : [...prev.completedChecklistIds, checklistId],
+        };
+      });
+    },
+    markActivityComplete: (activityId) => {
+      setState((prev) => {
+        if (prev.completedActivityIds.includes(activityId)) return prev;
+        return {
+          ...prev,
+          completedActivityIds: [...prev.completedActivityIds, activityId],
         };
       });
     },

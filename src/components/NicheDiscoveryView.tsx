@@ -8,8 +8,9 @@ import {
   Target,
 } from 'lucide-react';
 import { useCarbon } from '../context/CarbonContext';
+import { CARBON_FIELDS, getFieldById } from '../data/fieldsData';
 import { generateNicheSuggestions } from '../lib/carbonEngine';
-import type { ContentProductionPreference, NavSection, UserMainObjective } from '../types/carbon';
+import type { ContentProductionPreference, NavSection, UserFieldId, UserMainObjective } from '../types/carbon';
 
 interface NicheDiscoveryViewProps {
   onNavigate: (section: NavSection) => void;
@@ -56,6 +57,12 @@ const EVALUATION_CRITERIA = [
 export function NicheDiscoveryView({ onNavigate }: NicheDiscoveryViewProps) {
   const { state, updateOnboardingProfile, saveSelectedNiche } = useCarbon();
 
+  const [selectedField, setSelectedField] = useState<UserFieldId>(
+    state.onboarding.selectedField || 'technology'
+  );
+  const [selectedSubfield, setSelectedSubfield] = useState<string>(
+    state.onboarding.selectedSubfield || ''
+  );
   const [skills, setSkills] = useState(state.onboarding.skills);
   const [passions, setPassions] = useState(state.onboarding.passions);
   const [askedForHelpWith, setAskedForHelpWith] = useState(state.onboarding.askedForHelpWith);
@@ -69,9 +76,13 @@ export function NicheDiscoveryView({ onNavigate }: NicheDiscoveryViewProps) {
   const [customAngle, setCustomAngle] = useState('');
   const [customAudience, setCustomAudience] = useState('');
 
+  const activeField = getFieldById(selectedField);
+
   const suggestions = useMemo(
     () =>
       generateNicheSuggestions({
+        selectedField,
+        selectedSubfield,
         skills,
         passions,
         askedForHelpWith,
@@ -79,11 +90,13 @@ export function NicheDiscoveryView({ onNavigate }: NicheDiscoveryViewProps) {
         objective,
         preference,
       }),
-    [skills, passions, askedForHelpWith, canTeach, objective, preference]
+    [selectedField, selectedSubfield, skills, passions, askedForHelpWith, canTeach, objective, preference]
   );
 
   const handleSaveInputs = () => {
     updateOnboardingProfile({
+      selectedField,
+      selectedSubfield: selectedSubfield || activeField.subfields[0],
       skills,
       passions,
       askedForHelpWith,
@@ -157,6 +170,43 @@ export function NicheDiscoveryView({ onNavigate }: NicheDiscoveryViewProps) {
           </div>
 
           <div className="space-y-3.5">
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                Field / Category
+              </label>
+              <select
+                value={selectedField}
+                onChange={(e) => {
+                  const next = e.target.value as UserFieldId;
+                  setSelectedField(next);
+                  setSelectedSubfield(getFieldById(next).subfields[0]);
+                }}
+                className="w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#22D399] focus:outline-none"
+              >
+                {CARBON_FIELDS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {activeField.subfields.map((sub) => (
+                  <button
+                    key={sub}
+                    type="button"
+                    onClick={() => setSelectedSubfield(sub)}
+                    className={`rounded-md border px-2 py-1 text-[11px] transition-colors cursor-pointer ${
+                      selectedSubfield === sub
+                        ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#F3F4F6]'
+                        : 'border-[#232B36] bg-[#0B0E11] text-[#9CA3AF] hover:text-[#F3F4F6]'
+                    }`}
+                  >
+                    {sub}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div>
               <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
                 What skills, trade, or profession do you already practice?
