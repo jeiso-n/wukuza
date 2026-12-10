@@ -1,6 +1,6 @@
-import type { FieldDefinition, UserFieldId } from '../types/carbon';
+import type { FieldDefinition, UserFieldId } from '../types/kuzavane';
 
-export const CARBON_FIELDS: FieldDefinition[] = [
+export const KUZAVANE_FIELDS: FieldDefinition[] = [
   {
     id: 'technology',
     label: 'Technology & Software',
@@ -141,5 +141,5 @@ export const CARBON_FIELDS: FieldDefinition[] = [
 ];
 
 export function getFieldById(id?: UserFieldId): FieldDefinition {
-  return CARBON_FIELDS.find((f) => f.id === id) ?? CARBON_FIELDS[0];
+  return KUZAVANE_FIELDS.find((f) => f.id === id) ?? KUZAVANE_FIELDS[0];
 }

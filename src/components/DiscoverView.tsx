@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, MapPin, RotateCcw, Search, X } from 'lucide-react';
-import { useCarbon } from '../context/CarbonContext';
-import { CARBON_FIELDS } from '../data/fieldsData';
-import { filterCollaborators, type CollaboratorFilters } from '../lib/carbonEngine';
+import { ArrowRight, Check, MapPin, RotateCcw, Search, X } from 'lucide-react';
+import { useKuzavane } from '../context/KuzavaneContext';
+import { KUZAVANE_FIELDS } from '../data/fieldsData';
+import { filterCollaborators, type CollaboratorFilters } from '../lib/kuzavaneEngine';
 import type {
   CollaboratorProfile,
   CompensationType,
@@ -10,7 +10,7 @@ import type {
   SocialPlatform,
   UserFieldId,
   UserRoleType,
-} from '../types/carbon';
+} from '../types/kuzavane';
 import { Avatar } from './Avatar';
 
 interface DiscoverViewProps {
@@ -36,7 +36,7 @@ const INTERESTS: CompensationType[] = [
 ];
 
 export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
-  const { state, toggleConnectProfile } = useCarbon();
+  const { state, toggleConnectProfile } = useKuzavane();
   const [filters, setFilters] = useState<CollaboratorFilters>(DEFAULT_FILTERS);
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(
     initialProfileId ?? null
@@ -67,83 +67,67 @@ export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
     (filters.field ?? 'all') !== 'all';
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="font-display text-lg font-bold text-[#F1F5F9]">Skilled Professionals &amp; Collaborators</h2>
-          <p className="mt-1 text-sm text-[#94A3B8]">
-            Browse optional video editors, videographers, designers, marketers, and builders matched by skills, platform, and clear service or collaboration terms.
-          </p>
-        </div>
-        <div className="text-xs font-mono tabular-nums text-[#94A3B8]">
-          Showing {filtered.length} of {state.profiles.length} sample profiles
-        </div>
-      </div>
-
+    <div className="space-y-5">
       {/* Filter Bar */}
-      <section
-        aria-label="Filter collaborators"
-        className="rounded-xl border border-[#232B36] bg-[#12161C] p-4 space-y-4"
-      >
+      <section aria-label="Filter collaborators" className="kz-card p-4 space-y-3.5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          {/* Search Input */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+          <div
+            className="flex h-11 flex-1 max-w-md items-center gap-2.5 rounded-xl border px-3.5"
+            style={{ background: 'var(--bg)', borderColor: 'var(--line)' }}
+          >
+            <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--muted)' }} />
             <input
               type="text"
               value={filters.query}
               onChange={(e) => setFilters((f) => ({ ...f, query: e.target.value }))}
-              placeholder="Search skills, products, locations, or names..."
+              placeholder="Search skills, fields, locations, or names..."
               aria-label="Search collaborators"
-              className="w-full rounded-lg border border-[#232B36] bg-[#0B0E11] py-2 pl-9 pr-3 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
+              className="w-full bg-transparent text-sm"
+              style={{ color: 'var(--ink)' }}
             />
           </div>
 
-          {/* Role segmented tabs */}
-          <div
-            role="group"
-            aria-label="Filter by role type"
-            className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#232B36] bg-[#0B0E11] p-1"
-          >
+          <div className="inline-flex flex-wrap items-center gap-1.5">
             {(
               [
                 { id: 'all', label: 'All members' },
-                { id: 'product_owner', label: 'Product & Skill Owners' },
-                { id: 'content_creator', label: 'Creators & Marketers' },
+                { id: 'product_owner', label: 'Skill & Product Owners' },
+                { id: 'content_creator', label: 'Creators & Editors' },
                 { id: 'dual_role', label: 'Both Roles' },
               ] as { id: 'all' | UserRoleType; label: string }[]
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilters((f) => ({ ...f, roleType: tab.id }))}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                  filters.roleType === tab.id
-                    ? 'bg-[#171D25] text-[#22D399]'
-                    : 'text-[#94A3B8] hover:text-[#F1F5F9]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ).map((tab) => {
+              const active = filters.roleType === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilters((f) => ({ ...f, roleType: tab.id }))}
+                  className="rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
+                  style={{
+                    borderColor: active ? 'var(--primary)' : 'var(--line)',
+                    background: active ? 'var(--primary-soft)' : 'var(--bg)',
+                    color: active ? 'var(--primary)' : 'var(--muted)',
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           <select
             aria-label="Field or category"
             value={filters.field ?? 'all'}
             onChange={(e) =>
-              setFilters((f) => ({
-                ...f,
-                field: e.target.value as 'all' | UserFieldId,
-              }))
+              setFilters((f) => ({ ...f, field: e.target.value as 'all' | UserFieldId }))
             }
-            className="rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-xs text-[#E2E8F0] focus:border-[#22D399] focus:outline-none"
+            className="h-10 rounded-xl border px-3 text-xs"
+            style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
           >
             <option value="all">All fields</option>
-            {CARBON_FIELDS.map((field) => (
+            {KUZAVANE_FIELDS.map((field) => (
               <option key={field.id} value={field.id}>
                 {field.label}
               </option>
@@ -159,7 +143,8 @@ export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
                 experienceLevel: e.target.value as CollaboratorFilters['experienceLevel'],
               }))
             }
-            className="rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-xs text-[#E2E8F0] focus:border-[#22D399] focus:outline-none"
+            className="h-10 rounded-xl border px-3 text-xs"
+            style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
           >
             <option value="all">All experience levels</option>
             {LEVELS.map((lvl) => (
@@ -178,9 +163,10 @@ export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
                 platform: e.target.value as CollaboratorFilters['platform'],
               }))
             }
-            className="rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-xs text-[#E2E8F0] focus:border-[#22D399] focus:outline-none"
+            className="h-10 rounded-xl border px-3 text-xs"
+            style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
           >
-            <option value="all">All social platforms</option>
+            <option value="all">All platforms</option>
             {PLATFORMS.map((pl) => (
               <option key={pl} value={pl}>
                 {pl}
@@ -189,7 +175,7 @@ export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
           </select>
 
           <select
-            aria-label="Collaboration arrangement interest"
+            aria-label="Collaboration terms"
             value={filters.interest}
             onChange={(e) =>
               setFilters((f) => ({
@@ -197,138 +183,125 @@ export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
                 interest: e.target.value as CollaboratorFilters['interest'],
               }))
             }
-            className="rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-xs text-[#E2E8F0] focus:border-[#22D399] focus:outline-none"
+            className="h-10 rounded-xl border px-3 text-xs"
+            style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
           >
             <option value="all">All collaboration terms</option>
-            {INTERESTS.map((int) => (
-              <option key={int} value={int}>
-                {int}
+            {INTERESTS.map((item) => (
+              <option key={item} value={item}>
+                {item}
               </option>
             ))}
           </select>
 
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={() => setFilters(DEFAULT_FILTERS)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#232B36] bg-[#171D25] px-3 py-2 text-xs font-medium text-[#CBD5E1] hover:text-[#F1F5F9] whitespace-nowrap transition-colors"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Clear filters</span>
-            </button>
-          )}
+          <div className="flex items-center justify-between gap-2 px-1 text-xs font-mono" style={{ color: 'var(--muted)' }}>
+            <span>
+              {filtered.length} / {state.profiles.length} shown
+            </span>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={() => setFilters(DEFAULT_FILTERS)}
+                className="inline-flex items-center gap-1 font-sans font-semibold underline cursor-pointer"
+                style={{ color: 'var(--primary)' }}
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* Results Grid or Empty State */}
+      {/* Figma People Grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-[#232B36] bg-[#12161C] px-6 py-12 text-center">
-          <h2 className="text-base font-semibold text-[#F1F5F9]">No matching collaborators found</h2>
-          <p className="mt-1 text-sm text-[#94A3B8]">
-            Try broadening your search terms, platform, or experience level filter.
+        <div className="kz-card p-8 text-center">
+          <p className="text-sm" style={{ color: 'var(--muted)' }}>
+            No collaborators match your filters.
           </p>
           <button
             type="button"
             onClick={() => setFilters(DEFAULT_FILTERS)}
-            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#22D399] px-4 py-2 text-sm font-semibold text-[#0B0E11] hover:bg-[#14B881] transition-colors"
+            className="mt-3 text-xs font-bold underline cursor-pointer"
+            style={{ color: 'var(--primary)' }}
           >
-            Reset all filters
+            Clear all filters
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {filtered.map((profile) => (
-            <article
-              key={profile.id}
-              className="flex flex-col justify-between rounded-xl border border-[#232B36] bg-[#12161C] p-5 hover:border-[#323D4C] transition-colors"
-            >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((person) => (
+            <article key={person.id} className="kz-card p-5 flex flex-col justify-between">
               <div>
-                <div className="flex items-start gap-3.5">
+                <div className="flex items-start justify-between gap-2">
                   <Avatar
-                    src={profile.avatarUrl}
-                    name={profile.name}
-                    initials={profile.initials}
+                    name={person.name}
+                    initials={person.initials}
+                    avatarUrl={person.avatarUrl}
+                    size="md"
                   />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <h2 className="text-base font-semibold text-[#F1F5F9] truncate">
-                        {profile.name}
-                      </h2>
-                      {profile.isCurrentUser && (
-                        <span className="text-xs font-medium text-[#22D399] shrink-0">You</span>
-                      )}
-                    </div>
-                    <div className="mt-0.5 text-xs text-[#94A3B8]">
-                      {profile.roleLabel} · {profile.experienceLevel}
-                    </div>
-                    <div className="mt-1 flex items-center gap-1 text-xs text-[#94A3B8]">
-                      <MapPin className="h-3 w-3 shrink-0" />
-                      <span className="truncate">{profile.location}</span>
-                    </div>
-                  </div>
+                  <span className="inline-flex items-center gap-1 text-[11px]" style={{ color: 'var(--muted)' }}>
+                    <MapPin className="h-3 w-3" />
+                    {person.location}
+                  </span>
                 </div>
 
-                <p className="mt-3.5 text-sm font-medium text-[#E2E8F0]">{profile.headline}</p>
+                <h3 className="mt-3.5 font-display text-base font-semibold">{person.name}</h3>
+                <p className="text-xs font-semibold" style={{ color: 'var(--primary)' }}>
+                  {person.roleLabel} · {person.experienceLevel}
+                </p>
+                <p className="mt-2 text-xs leading-relaxed line-clamp-3" style={{ color: 'var(--muted)' }}>
+                  {person.bio}
+                </p>
 
-                <div className="mt-3 space-y-2 text-xs">
-                  <div>
-                    <span className="text-[#94A3B8]">Skills: </span>
-                    <span className="text-[#CBD5E1]">{profile.skills.join(' · ')}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#94A3B8]">Platforms: </span>
-                    <span className="text-[#38BDF8]">{profile.platforms.join(' · ')}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#94A3B8]">Looking for: </span>
-                    <span className="text-[#CBD5E1] line-clamp-2">{profile.lookingFor}</span>
-                  </div>
-                  {profile.serviceRateNote && (
-                    <div>
-                      <span className="text-[#94A3B8]">Optional service rate: </span>
-                      <span className="font-mono text-[#22D399]">{profile.serviceRateNote}</span>
-                    </div>
-                  )}
-                </div>
+                {person.serviceRateNote && (
+                  <p
+                    className="mt-2.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium"
+                    style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
+                  >
+                    {person.serviceRateNote}
+                  </p>
+                )}
 
-                {/* Metrics row */}
-                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#232B36] pt-3 text-xs">
-                  <div>
-                    <div className="text-[#94A3B8]">Delivery reliability</div>
-                    <div className="mt-0.5 font-mono font-semibold tabular-nums text-[#F1F5F9]">
-                      {profile.metrics.reliabilityRate}% · {profile.metrics.completedCollabs} collabs
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[#94A3B8]">Recorded outcome</div>
-                    <div className="mt-0.5 font-mono font-medium tabular-nums text-[#22D399] truncate">
-                      {profile.metrics.verifiedOutcomes}
-                    </div>
-                  </div>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {person.skills.slice(0, 3).map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-full border px-2.5 py-0.5 text-[10px]"
+                      style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}
+                    >
+                      {skill}
+                    </span>
+                  ))}
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center gap-2.5 pt-3 border-t border-[#232B36]">
-                {!profile.isCurrentUser && (
-                  <button
-                    type="button"
-                    onClick={() => toggleConnectProfile(profile.id)}
-                    className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors ${
-                      profile.connected
-                        ? 'border border-[#22D399]/40 bg-[#10241E] text-[#22D399]'
-                        : 'bg-[#22D399] text-[#0B0E11] hover:bg-[#14B881]'
-                    }`}
-                  >
-                    {profile.connected && <Check className="h-3.5 w-3.5" />}
-                    <span>{profile.connected ? 'Connected' : 'Connect'}</span>
-                  </button>
-                )}
+              <div className="mt-4 flex items-center justify-between gap-2 border-t pt-3" style={{ borderColor: 'var(--line)' }}>
                 <button
                   type="button"
-                  onClick={() => setSelectedProfileId(profile.id)}
-                  className="flex-1 rounded-lg border border-[#2A3442] bg-[#171D25] px-3.5 py-2 text-xs font-medium text-[#F1F5F9] hover:bg-[#232B36] whitespace-nowrap transition-colors"
+                  onClick={() => setSelectedProfileId(person.id)}
+                  className="text-xs font-semibold hover:underline cursor-pointer"
+                  style={{ color: 'var(--muted)' }}
                 >
-                  View Profile
+                  View details
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleConnectProfile(person.id)}
+                  className="inline-flex items-center gap-1 text-xs font-bold cursor-pointer"
+                  style={{ color: person.connected ? 'var(--success)' : 'var(--primary)' }}
+                >
+                  {person.connected ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" />
+                      <span>Connected</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Connect</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </>
+                  )}
                 </button>
               </div>
             </article>
@@ -336,138 +309,74 @@ export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
         </div>
       )}
 
-      {/* Profile Detail Slide-Over Drawer */}
+      {/* Detail Modal */}
       {selectedProfile && (
-        <div className="fixed inset-0 z-50 flex justify-end">
-          <div
-            className="fixed inset-0 bg-black/65"
-            aria-hidden="true"
-            onClick={() => setSelectedProfileId(null)}
-          />
-          <aside
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${selectedProfile.name} profile details`}
-            className="relative z-10 flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-[#232B36] bg-[#12161C] p-6"
-          >
-            <div className="space-y-6">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <Avatar
-                    src={selectedProfile.avatarUrl}
-                    name={selectedProfile.name}
-                    initials={selectedProfile.initials}
-                    size="lg"
-                  />
-                  <div>
-                    <h2 className="text-xl font-bold text-[#F1F5F9]">{selectedProfile.name}</h2>
-                    <div className="mt-0.5 text-sm text-[#94A3B8]">
-                      {selectedProfile.roleLabel} · {selectedProfile.experienceLevel}
-                    </div>
-                    <div className="mt-1 text-xs text-[#94A3B8]">
-                      {selectedProfile.location} · Sample demo profile
-                    </div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedProfileId(null)}
-                  aria-label="Close profile drawer"
-                  className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#171D25] hover:text-[#F1F5F9]"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-
-              <p className="text-sm leading-relaxed text-[#CBD5E1]">{selectedProfile.bio}</p>
-
-              <div className="grid grid-cols-3 divide-x divide-[#232B36] rounded-lg border border-[#232B36] bg-[#0B0E11] py-3.5 text-center">
-                <div className="px-2">
-                  <div className="font-mono text-base font-semibold tabular-nums text-[#F1F5F9]">
-                    {selectedProfile.metrics.completedCollabs}
-                  </div>
-                  <div className="mt-0.5 text-xs text-[#94A3B8]">Collaborations</div>
-                </div>
-                <div className="px-2">
-                  <div className="font-mono text-base font-semibold tabular-nums text-[#22D399]">
-                    {selectedProfile.metrics.reliabilityRate}%
-                  </div>
-                  <div className="mt-0.5 text-xs text-[#94A3B8]">Reliability</div>
-                </div>
-                <div className="px-2">
-                  <div className="font-mono text-base font-semibold tabular-nums text-[#38BDF8]">
-                    {selectedProfile.metrics.avgEngagementRate}
-                  </div>
-                  <div className="mt-0.5 text-xs text-[#94A3B8]">Avg engagement</div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
+          <div className="kz-card max-w-lg w-full p-6 space-y-4 max-h-[88vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <Avatar
+                  name={selectedProfile.name}
+                  initials={selectedProfile.initials}
+                  avatarUrl={selectedProfile.avatarUrl}
+                  size="lg"
+                />
+                <div>
+                  <h3 className="font-display text-lg font-semibold">{selectedProfile.name}</h3>
+                  <p className="text-xs font-semibold" style={{ color: 'var(--primary)' }}>
+                    {selectedProfile.headline}
+                  </p>
+                  <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>
+                    {selectedProfile.location} · {selectedProfile.experienceLevel}
+                  </p>
                 </div>
               </div>
-
-              <div className="space-y-4 border-t border-[#232B36] pt-4 text-sm">
-                <div>
-                  <div className="text-xs font-medium text-[#94A3B8]">Products or services</div>
-                  <div className="mt-1 text-[#F1F5F9]">
-                    {selectedProfile.productsOrServices.join(' · ')}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-[#94A3B8]">Core skills</div>
-                  <div className="mt-1 text-[#CBD5E1]">{selectedProfile.skills.join(' · ')}</div>
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-[#94A3B8]">Active social channels</div>
-                  <div className="mt-1 text-[#38BDF8]">{selectedProfile.platforms.join(' · ')}</div>
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-[#94A3B8]">
-                    Open collaboration terms
-                  </div>
-                  <div className="mt-1 text-[#CBD5E1]">
-                    {selectedProfile.collaborationInterests.join(' · ')}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-[#94A3B8]">Portfolio proof (Demo)</div>
-                  <div className="mt-1 text-[#E2E8F0]">{selectedProfile.portfolioHighlight}</div>
-                </div>
-                {selectedProfile.serviceRateNote && (
-                  <div>
-                    <div className="text-xs font-medium text-[#94A3B8]">Optional service rate (Demo)</div>
-                    <div className="mt-1 font-mono text-[#22D399]">{selectedProfile.serviceRateNote}</div>
-                  </div>
-                )}
-                <div>
-                  <div className="text-xs font-medium text-[#94A3B8]">What they are looking for</div>
-                  <p className="mt-1 leading-relaxed text-[#CBD5E1]">{selectedProfile.lookingFor}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 flex items-center gap-3 border-t border-[#232B36] pt-4">
-              {!selectedProfile.isCurrentUser && (
-                <button
-                  type="button"
-                  onClick={() => toggleConnectProfile(selectedProfile.id)}
-                  className={`flex-1 inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${
-                    selectedProfile.connected
-                      ? 'border border-[#22D399]/40 bg-[#10241E] text-[#22D399]'
-                      : 'bg-[#22D399] text-[#0B0E11] hover:bg-[#14B881]'
-                  }`}
-                >
-                  {selectedProfile.connected && <Check className="h-4 w-4" />}
-                  <span>
-                    {selectedProfile.connected ? 'Connected in Demo' : 'Connect to Collaborate'}
-                  </span>
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setSelectedProfileId(null)}
-                className="rounded-lg border border-[#2A3442] px-4 py-2.5 text-sm font-medium text-[#CBD5E1] hover:bg-[#171D25]"
+                aria-label="Close profile details"
+                className="kz-icon-btn h-8 w-8"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+              {selectedProfile.bio}
+            </p>
+
+            <div className="rounded-xl border p-3.5 text-xs space-y-1.5" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}>
+              <p>
+                <strong>Looking for: </strong>
+                <span style={{ color: 'var(--muted)' }}>{selectedProfile.lookingFor}</span>
+              </p>
+              <p>
+                <strong>Portfolio highlight: </strong>
+                <span style={{ color: 'var(--muted)' }}>{selectedProfile.portfolioHighlight}</span>
+              </p>
+              <p>
+                <strong>Verified outcomes (Demo): </strong>
+                <span style={{ color: 'var(--success)' }}>{selectedProfile.metrics.verifiedOutcomes}</span>
+              </p>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setSelectedProfileId(null)}
+                className="kz-btn kz-btn-ghost kz-btn-sm"
               >
                 Close
               </button>
+              <button
+                type="button"
+                onClick={() => toggleConnectProfile(selectedProfile.id)}
+                className="kz-btn kz-btn-sm"
+              >
+                {selectedProfile.connected ? 'Disconnect' : 'Save connection (Demo)'}
+              </button>
             </div>
-          </aside>
+          </div>
         </div>
       )}
     </div>

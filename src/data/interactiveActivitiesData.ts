@@ -4,7 +4,7 @@ import type {
   OnboardingProfile,
   SocialPlatform,
   UserFieldId,
-} from '../types/carbon';
+} from '../types/kuzavane';
 
 interface FieldScenarioContext {
   persona: string;

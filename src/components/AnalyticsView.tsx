@@ -1,28 +1,31 @@
 import { useMemo, useState } from 'react';
 import {
   AlertCircle,
-  BookOpen,
+  Award,
   ClipboardPlus,
+  Compass,
+  Globe,
   Info,
-  Link2,
+  Lock,
   RotateCcw,
   SlidersHorizontal,
+  Sparkles,
 } from 'lucide-react';
-import { useCarbon } from '../context/CarbonContext';
+import { useKuzavane } from '../context/KuzavaneContext';
 import { ALL_PLATFORMS } from '../data/monetizationData';
-import type { GrowthIndexWeights, SocialPlatform } from '../types/carbon';
+import type { GrowthIndexWeights, SocialPlatform } from '../types/kuzavane';
 
 export function AnalyticsView() {
   const {
     state,
     growthIndex,
     learningProgress,
+    totalXp,
     addManualOutcomeLog,
-    toggleDemoChannelConnection,
     updateGrowthWeight,
     resetGrowthWeights,
     setSimulateInsufficientData,
-  } = useCarbon();
+  } = useKuzavane();
 
   const connectedChannels = useMemo(
     () => state.channels.filter((c) => c.connectionState === 'Demo data'),
@@ -33,7 +36,6 @@ export function AnalyticsView() {
     connectedChannels[0]?.id ?? state.channels[0]?.id ?? ''
   );
 
-  // Manual Real-World Outcome Logger state
   const [logPlatform, setLogPlatform] = useState<SocialPlatform>(state.activePlatform);
   const [logNote, setLogNote] = useState('');
   const [logClicks, setLogClicks] = useState('0');
@@ -46,13 +48,18 @@ export function AnalyticsView() {
     connectedChannels[0] ??
     state.channels[0];
 
-  const maxWeeklyViews = Math.max(
-    1,
-    ...(activeChannel?.weeklyTrend.map((w) => w.views) ?? [1])
-  );
-  const maxWeeklyBusiness = Math.max(
-    1,
-    ...(activeChannel?.weeklyTrend.map((w) => w.businessActions) ?? [1])
+  const manualTotals = useMemo(
+    () =>
+      state.manualOutcomeLogs.reduce(
+        (acc, log) => ({
+          clicks: acc.clicks + log.linkClicks,
+          inquiries: acc.inquiries + log.inquiries,
+          leads: acc.leads + log.leads,
+          sales: acc.sales + log.sales,
+        }),
+        { clicks: 0, inquiries: 0, leads: 0, sales: 0 }
+      ),
+    [state.manualOutcomeLogs]
   );
 
   const handleLogOutcome = (e: React.FormEvent) => {
@@ -73,671 +80,452 @@ export function AnalyticsView() {
     setLogSales('0');
   };
 
+  const skillMeters = [
+    {
+      name: 'Platform literacy',
+      value: Math.min(100, Math.max(25, learningProgress.completionPct + 20)),
+    },
+    {
+      name: 'Audience & niche strategy',
+      value: state.onboarding.selectedNiche ? Math.min(100, 45 + learningProgress.completedAssignments * 12) : 25,
+    },
+    {
+      name: 'Interactive decision practice',
+      value: Math.min(100, state.completedActivityIds.length * 18 + 10),
+    },
+    {
+      name: 'Outcome measurement',
+      value: Math.min(100, state.manualOutcomeLogs.length * 25 + 20),
+    },
+  ];
+
+  const milestones = [
+    {
+      title: 'Platform fluent',
+      sub: 'Started country-aware path',
+      icon: Globe,
+      unlocked: state.onboarding.completed,
+    },
+    {
+      title: 'Audience aware',
+      sub: 'Saved niche or Stage 2',
+      icon: Compass,
+      unlocked: Boolean(state.onboarding.selectedNiche) || state.completedActivityIds.length >= 2,
+    },
+    {
+      title: 'Momentum maker',
+      sub: 'Earned 100+ XP',
+      icon: Sparkles,
+      unlocked: totalXp >= 100,
+    },
+    {
+      title: 'Path builder',
+      sub: 'Complete all stages',
+      icon: Award,
+      unlocked: learningProgress.completionPct >= 100,
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <div className="space-y-8">
+      {/* Figma Editorial Intro */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#22D399]">
-            Learning Consistency &amp; Market Outcomes
-          </p>
-          <h1 className="mt-1 font-display text-2xl font-bold text-[#F1F5F9]">
-            Progress &amp; Analytics
+          <span className="kz-section-label">MY PROGRESS &amp; MARKET OUTCOMES</span>
+          <h1
+            className="mt-2 font-display font-medium tracking-[-0.045em]"
+            style={{ fontSize: 'clamp(30px, 3.8vw, 46px)', lineHeight: 1.08 }}
+          >
+            Proof of practice, not pressure
           </h1>
-          <p className="mt-1 text-sm text-[#94A3B8]">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
             Track your learning consistency, log real-world inquiries and sales manually, and
-            inspect separated Attention vs. Business metrics without naively summing followers
-            across platforms.
+            separate attention metrics from genuine business outcomes.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setSimulateInsufficientData(!state.simulateInsufficientData)}
-          className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium whitespace-nowrap self-start lg:self-auto transition-colors cursor-pointer ${
-            state.simulateInsufficientData
-              ? 'border-[#F59E0B]/50 bg-[#F59E0B]/10 text-[#FCD34D]'
-              : 'border-[#232B36] bg-[#12161C] text-[#CBD5E1] hover:bg-[#171D25]'
-          }`}
+          className="kz-btn kz-btn-ghost kz-btn-sm self-start lg:self-auto"
         >
-          <AlertCircle className="h-3.5 w-3.5" />
+          <AlertCircle className="h-4 w-4" />
           <span>
             {state.simulateInsufficientData
               ? 'Exit "Not enough data" preview'
-              : 'Preview "Not enough data yet" state'}
+              : 'Preview "Not enough data" state'}
           </span>
         </button>
       </div>
 
-      {/* Explicit Demonstration Data Disclosure */}
-      <div className="flex items-start gap-3 rounded-xl border border-[#232B36] bg-[#12161C] px-4 py-3.5 text-xs text-[#CBD5E1]">
-        <Info className="h-4 w-4 shrink-0 text-[#38BDF8] mt-0.5" />
-        <p className="leading-relaxed">
-          <span className="font-semibold text-[#F1F5F9]">Honest Analytics Disclosure: </span>
-          Your learning progress and manual business outcome logs below reflect your real actions in
-          this browser session. Channel metrics marked <span className="text-[#22D399]">Demo data</span>{' '}
-          are locally seeded sample metrics—no external social accounts are linked yet. Official
-          OAuth integrations are planned for Milestone 3 without scraping.
-        </p>
-      </div>
+      {/* FIGMA DARK PROGRESS HERO */}
+      <section className="kz-dark-card p-6 sm:p-8 flex flex-col gap-6 md:flex-row md:items-center">
+        <div
+          className="grid h-28 w-28 shrink-0 place-items-center rounded-full border p-2.5"
+          style={{ borderColor: 'rgba(255,255,255,0.14)' }}
+        >
+          <div
+            className="flex h-full w-full flex-col items-center justify-center rounded-full border-[6px]"
+            style={{
+              borderColor: 'var(--lime)',
+              borderRightColor: 'rgba(255,255,255,0.2)',
+            }}
+          >
+            <strong className="font-display text-2xl font-bold text-white leading-none">
+              {learningProgress.currentLevel.levelNumber}
+            </strong>
+            <small className="mt-0.5 font-mono text-[9px] tracking-[0.14em] text-white/65">
+              STAGE
+            </small>
+          </div>
+        </div>
 
-      {/* Section 1: Learning Progress & Manual Business Outcome Logger */}
+        <div className="flex-1 space-y-2">
+          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-white/60">
+            {state.activePlatform.toUpperCase()} GROWTH TRACK
+          </span>
+          <h2 className="font-display text-xl sm:text-2xl font-medium text-white">
+            You&apos;re building strong foundations
+          </h2>
+          <p className="text-xs text-white/65">
+            {learningProgress.completedLessons} of {learningProgress.totalLessons} lessons ·{' '}
+            {state.completedActivityIds.length} challenges cleared ·{' '}
+            {learningProgress.completedAssignments} practical assignments saved.
+          </p>
+          <div className="mt-3 h-2 max-w-md overflow-hidden rounded-full bg-white/15">
+            <div
+              className="h-full rounded-full"
+              style={{
+                width: `${Math.max(8, learningProgress.completionPct)}%`,
+                background: 'var(--lime)',
+              }}
+            />
+          </div>
+        </div>
+
+        <div
+          className="md:border-l md:pl-8 flex md:flex-col items-center gap-3 md:gap-1 text-center"
+          style={{ borderColor: 'rgba(255,255,255,0.14)' }}
+        >
+          <Sparkles className="h-6 w-6" style={{ color: 'var(--lime)' }} />
+          <strong className="font-display text-2xl font-bold text-white tabular-nums">
+            {totalXp} XP
+          </strong>
+          <small className="text-xs text-white/60">Earned in Kuzavane</small>
+        </div>
+      </section>
+
+      {/* FIGMA 3-COLUMN METRIC ROW */}
+      <section className="kz-card grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x" style={{ borderColor: 'var(--line)' }}>
+        <div className="p-6 flex items-center gap-4" style={{ borderColor: 'var(--line)' }}>
+          <span className="font-display text-3xl font-medium tabular-nums" style={{ color: 'var(--primary)' }}>
+            {learningProgress.completedLessons}
+          </span>
+          <div>
+            <strong className="block text-sm font-semibold">Lessons complete</strong>
+            <small className="text-xs" style={{ color: 'var(--muted)' }}>
+              Across {state.onboarding.addedPlatforms.length} active platform(s)
+            </small>
+          </div>
+        </div>
+        <div className="p-6 flex items-center gap-4" style={{ borderColor: 'var(--line)' }}>
+          <span className="font-display text-3xl font-medium tabular-nums" style={{ color: 'var(--primary)' }}>
+            {manualTotals.inquiries + manualTotals.leads + manualTotals.sales}
+          </span>
+          <div>
+            <strong className="block text-sm font-semibold">Logged business outcomes</strong>
+            <small className="text-xs" style={{ color: 'var(--muted)' }}>
+              {manualTotals.clicks} clicks · {manualTotals.inquiries} inquiries · {manualTotals.sales} sales
+            </small>
+          </div>
+        </div>
+        <div className="p-6 flex items-center gap-4" style={{ borderColor: 'var(--line)' }}>
+          <span className="font-display text-3xl font-medium tabular-nums" style={{ color: 'var(--primary)' }}>
+            {milestones.filter((m) => m.unlocked).length}
+          </span>
+          <div>
+            <strong className="block text-sm font-semibold">Milestones unlocked</strong>
+            <small className="text-xs" style={{ color: 'var(--muted)' }}>
+              Based on real learning actions
+            </small>
+          </div>
+        </div>
+      </section>
+
+      {/* FIGMA SKILLS PROGRESS + MILESTONES */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Learning & Setup Progress */}
-        <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-5 space-y-4 lg:col-span-5">
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-[#22D399]" />
-            <h2 className="font-display text-base font-semibold text-[#F1F5F9]">
-              Learning &amp; Setup Consistency
+        <section className="kz-card p-6 lg:col-span-6 space-y-5">
+          <div>
+            <span className="kz-section-label">SKILL DEVELOPMENT</span>
+            <h2 className="mt-1 font-display text-xl font-semibold">
+              Skills you&apos;re actively building
             </h2>
           </div>
-
-          <div className="grid grid-cols-2 gap-3 border-t border-[#232B36] pt-4">
-            <div className="rounded-lg border border-[#232B36] bg-[#0B0E11] p-3">
-              <div className="text-[11px] text-[#94A3B8]">{state.activePlatform} Progress</div>
-              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#22D399]">
-                {learningProgress.completionPct}%
+          <div className="space-y-4">
+            {skillMeters.map((skill) => (
+              <div key={skill.name}>
+                <div className="flex items-center justify-between text-xs font-semibold">
+                  <span>{skill.name}</span>
+                  <span className="font-mono tabular-nums" style={{ color: 'var(--muted)' }}>
+                    {skill.value}%
+                  </span>
+                </div>
+                <div
+                  className="mt-2 h-1.5 w-full overflow-hidden rounded-full"
+                  style={{ background: 'var(--surface-2)' }}
+                >
+                  <div
+                    className="h-full rounded-full"
+                    style={{ width: `${skill.value}%`, background: 'var(--primary)' }}
+                  />
+                </div>
               </div>
-              <div className="mt-0.5 text-[11px] text-[#6B7280]">
-                Level {learningProgress.currentLevel.levelNumber} of {learningProgress.levels.length}
-              </div>
-            </div>
-            <div className="rounded-lg border border-[#232B36] bg-[#0B0E11] p-3">
-              <div className="text-[11px] text-[#94A3B8]">Assignments Saved</div>
-              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#38BDF8]">
-                {Object.values(state.assignmentResponses).filter((v) => v.trim().length >= 10).length}
-              </div>
-              <div className="mt-0.5 text-[11px] text-[#6B7280]">
-                {state.completedLessonIds.length} total lessons done
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-2 border-t border-[#232B36] pt-4 text-xs text-[#94A3B8]">
-            <div className="flex items-center justify-between">
-              <span>Checklist items completed</span>
-              <span className="font-mono tabular-nums text-[#F1F5F9]">
-                {state.completedChecklistIds.length}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span>Active niche direction defined</span>
-              <span className="font-medium text-[#22D399]">
-                {state.onboarding.selectedNiche ? 'Yes' : 'Not yet'}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span>Platforms in learning plan</span>
-              <span className="font-mono tabular-nums text-[#F1F5F9]">
-                {state.onboarding.addedPlatforms.length}
-              </span>
-            </div>
+            ))}
           </div>
         </section>
 
-        {/* Manual Real-World Business Outcome Logger */}
-        <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-5 space-y-4 lg:col-span-7">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <ClipboardPlus className="h-4 w-4 text-[#38BDF8]" />
-              <h2 className="font-display text-base font-semibold text-[#F1F5F9]">
-                Log Real-World Business Outcomes (Manual)
+        <section className="kz-card p-6 lg:col-span-6 space-y-5">
+          <div>
+            <span className="kz-section-label">MILESTONES</span>
+            <h2 className="mt-1 font-display text-xl font-semibold">Moments worth remembering</h2>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {milestones.map((m) => {
+              const Icon = m.unlocked ? m.icon : Lock;
+              return (
+                <article
+                  key={m.title}
+                  className={`rounded-xl border p-4 text-center ${m.unlocked ? '' : 'opacity-50'}`}
+                  style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
+                >
+                  <span
+                    className="mx-auto mb-2.5 grid h-11 w-11 place-items-center rounded-full"
+                    style={{ background: 'var(--primary-soft)', color: 'var(--primary)' }}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <strong className="block text-xs font-semibold">{m.title}</strong>
+                  <small className="mt-0.5 block text-[11px]" style={{ color: 'var(--muted)' }}>
+                    {m.sub}
+                  </small>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      {/* MANUAL REAL-WORLD BUSINESS OUTCOME LOGGER */}
+      <section className="kz-card p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <ClipboardPlus className="h-5 w-5" style={{ color: 'var(--primary)' }} />
+            <div>
+              <h2 className="font-display text-lg font-semibold">
+                Manual Business Outcome Logger
+              </h2>
+              <p className="text-xs" style={{ color: 'var(--muted)' }}>
+                Log real clicks, WhatsApp inquiries, leads, bookings, or sales—zero platform API required.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={handleLogOutcome} className="grid grid-cols-1 gap-3 md:grid-cols-12">
+          <select
+            value={logPlatform}
+            onChange={(e) => setLogPlatform(e.target.value as SocialPlatform)}
+            className="md:col-span-2 h-11 rounded-xl border px-3 text-xs font-medium"
+            style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
+          >
+            {ALL_PLATFORMS.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            value={logNote}
+            onChange={(e) => setLogNote(e.target.value)}
+            placeholder="What happened? e.g. 4 booking inquiries from acoustic reel"
+            className="md:col-span-4 h-11 rounded-xl border px-3 text-xs"
+            style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
+          />
+          <input
+            type="number"
+            min={0}
+            value={logClicks}
+            onChange={(e) => setLogClicks(e.target.value)}
+            aria-label="Link clicks"
+            placeholder="Clicks"
+            className="md:col-span-1 h-11 rounded-xl border px-2.5 text-xs"
+            style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
+          />
+          <input
+            type="number"
+            min={0}
+            value={logInquiries}
+            onChange={(e) => setLogInquiries(e.target.value)}
+            aria-label="Inquiries"
+            placeholder="Inquiries"
+            className="md:col-span-1 h-11 rounded-xl border px-2.5 text-xs"
+            style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
+          />
+          <input
+            type="number"
+            min={0}
+            value={logLeads}
+            onChange={(e) => setLogLeads(e.target.value)}
+            aria-label="Leads"
+            placeholder="Leads"
+            className="md:col-span-1 h-11 rounded-xl border px-2.5 text-xs"
+            style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
+          />
+          <input
+            type="number"
+            min={0}
+            value={logSales}
+            onChange={(e) => setLogSales(e.target.value)}
+            aria-label="Sales"
+            placeholder="Sales"
+            className="md:col-span-1 h-11 rounded-xl border px-2.5 text-xs"
+            style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
+          />
+          <button type="submit" disabled={!logNote.trim()} className="md:col-span-2 kz-btn kz-btn-sm">
+            Log outcome
+          </button>
+        </form>
+
+        <div className="divide-y border-t" style={{ borderColor: 'var(--line)' }}>
+          {state.manualOutcomeLogs.map((log) => (
+            <div
+              key={log.id}
+              className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs"
+              style={{ borderColor: 'var(--line)' }}
+            >
+              <div>
+                <span className="font-mono text-[11px] font-semibold" style={{ color: 'var(--primary)' }}>
+                  {log.date} · {log.platform}
+                </span>
+                <p className="mt-0.5 font-medium">{log.note}</p>
+              </div>
+              <div className="font-mono text-[11px] tabular-nums shrink-0" style={{ color: 'var(--muted)' }}>
+                {log.linkClicks} clicks · {log.inquiries} inquiries · {log.leads} leads · {log.sales} sales
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* PROVISIONAL KUZAVANE GROWTH INDEX + ATTENTION VS BUSINESS DEMO */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section className="kz-card p-6 lg:col-span-7 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="kz-section-label">PROVISIONAL GROWTH INDEX (35 / 25 / 20 / 20)</span>
+              <h2 className="mt-1 font-display text-lg font-semibold">
+                {growthIndex.hasEnoughData
+                  ? `${growthIndex.totalScore} / 100 — ${growthIndex.statusLabel}`
+                  : growthIndex.statusLabel}
               </h2>
             </div>
-            <span className="font-mono text-xs tabular-nums text-[#6B7280]">
-              {state.manualOutcomeLogs.length} entries
-            </span>
+            <button type="button" onClick={resetGrowthWeights} className="kz-btn kz-btn-ghost kz-btn-sm">
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Reset weights</span>
+            </button>
           </div>
 
-          <form onSubmit={handleLogOutcome} className="space-y-3 border-t border-[#232B36] pt-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <select
-                value={logPlatform}
-                onChange={(e) => setLogPlatform(e.target.value as SocialPlatform)}
-                aria-label="Platform for outcome log"
-                className="rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-xs text-[#F1F5F9] focus:border-[#22D399] focus:outline-none"
+          <div className="space-y-3">
+            {growthIndex.components.map((comp) => (
+              <div
+                key={comp.key}
+                className="rounded-xl border p-3.5 space-y-2"
+                style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
               >
-                {ALL_PLATFORMS.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="text"
-                value={logNote}
-                onChange={(e) => setLogNote(e.target.value)}
-                placeholder="What content or post drove this result? (e.g. Demo tutorial #1)"
-                className="sm:col-span-2 rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-xs text-[#F1F5F9] placeholder-[#6B7280] focus:border-[#22D399] focus:outline-none"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-              <div>
-                <label className="block text-[11px] text-[#94A3B8] mb-1">Link clicks</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={logClicks}
-                  onChange={(e) => setLogClicks(e.target.value)}
-                  className="w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-2.5 py-1.5 font-mono text-xs text-[#F1F5F9]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] text-[#94A3B8] mb-1">Inquiries</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={logInquiries}
-                  onChange={(e) => setLogInquiries(e.target.value)}
-                  className="w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-2.5 py-1.5 font-mono text-xs text-[#F1F5F9]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] text-[#94A3B8] mb-1">Leads</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={logLeads}
-                  onChange={(e) => setLogLeads(e.target.value)}
-                  className="w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-2.5 py-1.5 font-mono text-xs text-[#F1F5F9]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] text-[#94A3B8] mb-1">Sales</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={logSales}
-                  onChange={(e) => setLogSales(e.target.value)}
-                  className="w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-2.5 py-1.5 font-mono text-xs text-[#F1F5F9]"
-                />
-              </div>
-              <div className="flex items-end">
-                <button
-                  type="submit"
-                  disabled={!logNote.trim()}
-                  className="w-full rounded-lg bg-[#22D399] px-3 py-1.5 text-xs font-semibold text-[#0B0E11] hover:bg-[#1EC18B] disabled:opacity-40 cursor-pointer"
-                >
-                  Log result
-                </button>
-              </div>
-            </div>
-          </form>
-
-          {state.manualOutcomeLogs.length > 0 && (
-            <div className="divide-y divide-[#232B36] border-t border-[#232B36]">
-              {state.manualOutcomeLogs.slice(0, 4).map((entry) => (
-                <div
-                  key={entry.id}
-                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
-                >
-                  <div>
-                    <span className="font-semibold text-[#F1F5F9]">{entry.platform}</span>{' '}
-                    <span className="text-[#94A3B8]">· {entry.note}</span>
-                  </div>
-                  <div className="font-mono text-[11px] tabular-nums text-[#22D399]">
-                    {entry.linkClicks} clicks · {entry.inquiries} inquiries · {entry.leads} leads ·{' '}
-                    {entry.sales} sales ({entry.date})
-                  </div>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold">{comp.label}</span>
+                  <span className="font-mono tabular-nums" style={{ color: 'var(--primary)' }}>
+                    Score {comp.score} · Weight {comp.weight}%
+                  </span>
                 </div>
-              ))}
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={state.growthWeights[comp.key as keyof GrowthIndexWeights]}
+                  onChange={(e) =>
+                    updateGrowthWeight(comp.key as keyof GrowthIndexWeights, Number(e.target.value))
+                  }
+                  aria-label={`${comp.label} weight`}
+                  className="w-full accent-[#5664cb]"
+                />
+                <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                  {comp.evidence}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="kz-card p-6 lg:col-span-5 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4" style={{ color: 'var(--primary)' }} />
+              <h2 className="font-display text-base font-semibold">
+                Attention vs. Business (Demo Data)
+              </h2>
+            </div>
+          </div>
+
+          <select
+            value={activeChannel?.id ?? ''}
+            onChange={(e) => setSelectedChannelId(e.target.value)}
+            aria-label="Inspect demo channel metrics"
+            className="w-full h-10 rounded-xl border px-3 text-xs font-medium"
+            style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
+          >
+            {state.channels.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.platform} ({c.handle}) — {c.connectionState}
+              </option>
+            ))}
+          </select>
+
+          {activeChannel && (
+            <div className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-xl border p-3" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}>
+                  <span className="kz-section-label">Attention (Demo)</span>
+                  <p className="mt-1 font-display text-lg font-bold tabular-nums">
+                    {activeChannel.attention.views.toLocaleString()}
+                  </p>
+                  <p style={{ color: 'var(--muted)' }}>
+                    views · {activeChannel.attention.engagementRatePct}% engagement
+                  </p>
+                </div>
+                <div className="rounded-xl border p-3" style={{ borderColor: 'var(--primary)', background: 'var(--primary-soft)' }}>
+                  <span className="kz-section-label" style={{ color: 'var(--primary)' }}>Business (Demo)</span>
+                  <p className="mt-1 font-display text-lg font-bold tabular-nums">
+                    {activeChannel.business.linkClicks.toLocaleString()}
+                  </p>
+                  <p style={{ color: 'var(--muted)' }}>
+                    clicks · {activeChannel.business.inquiries} inquiries · {activeChannel.business.sales} sales
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2 rounded-xl border p-3" style={{ borderColor: 'var(--line)', background: 'var(--bg)', color: 'var(--muted)' }}>
+                <Info className="h-4 w-4 shrink-0 mt-0.5" style={{ color: 'var(--primary)' }} />
+                <span>
+                  Demo sample metrics only—no live social accounts connected. Official read-only
+                  OAuth integrations are planned in Milestone 3.
+                </span>
+              </div>
             </div>
           )}
         </section>
       </div>
-
-      {/* CARBON Growth Index — Transparent Provisional Calculation */}
-      <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-6 space-y-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between border-b border-[#232B36] pb-5">
-          <div className="max-w-2xl">
-            <div className="text-xs font-medium text-[#22D399]">
-              CARBON Growth Index · Provisional demonstration metric
-            </div>
-            <h2 className="mt-1 font-display text-xl font-bold text-[#F1F5F9]">
-              {growthIndex.hasEnoughData
-                ? `${growthIndex.totalScore} / 100 — ${growthIndex.statusLabel}`
-                : 'Not enough data yet'}
-            </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#94A3B8]">
-              Weights are provisional prototype defaults (35% business outcomes, 25% meaningful
-              engagement, 20% consistency &amp; delivery reliability, 20% consistent audience growth)
-              designed to be reviewed after pilot testing. A high score is never a guarantee of
-              income.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={resetGrowthWeights}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#232B36] bg-[#171D25] px-3 py-1.5 text-xs font-medium text-[#CBD5E1] hover:text-[#F1F5F9] whitespace-nowrap self-start cursor-pointer"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Restore 35/25/20/20 weights</span>
-          </button>
-        </div>
-
-        {!growthIndex.hasEnoughData ? (
-          <div className="rounded-lg border border-[#232B36] bg-[#0B0E11] p-6 text-center">
-            <div className="text-base font-semibold text-[#F1F5F9]">Not enough data yet</div>
-            <p className="mt-1.5 text-sm text-[#94A3B8] max-w-lg mx-auto">
-              CARBON does not fabricate certainty when channel snapshots or outcome records are
-              missing. Enable at least one Demo data channel below—or turn off the insufficient-data
-              preview above.
-            </p>
-            {state.simulateInsufficientData && (
-              <button
-                type="button"
-                onClick={() => setSimulateInsufficientData(false)}
-                className="mt-4 rounded-lg bg-[#22D399] px-4 py-2 text-xs font-semibold text-[#0B0E11] cursor-pointer"
-              >
-                Return to seeded demo metrics
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Formula Breakdown Table */}
-            <div className="lg:col-span-7 space-y-3">
-              <div className="text-xs font-medium text-[#94A3B8]">
-                Transparent component calculation
-              </div>
-              <div className="divide-y divide-[#232B36] rounded-lg border border-[#232B36] bg-[#0B0E11]">
-                {growthIndex.components.map((comp) => (
-                  <div key={comp.key} className="p-3.5">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-sm font-medium text-[#F1F5F9]">{comp.label}</span>
-                      <span className="font-mono text-xs tabular-nums text-[#22D399]">
-                        {comp.score} × {comp.weight}% = +{comp.weightedContribution} pts
-                      </span>
-                    </div>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#1C232D]">
-                      <div
-                        className="h-full rounded-full bg-[#22D399]"
-                        style={{ width: `${comp.score}%` }}
-                      />
-                    </div>
-                    <div className="mt-1.5 text-xs text-[#94A3B8]">{comp.evidence}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Interactive Weight Calibration Lab */}
-            <div className="lg:col-span-5 rounded-lg border border-[#232B36] bg-[#0B0E11] p-4 space-y-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#F1F5F9]">
-                <SlidersHorizontal className="h-4 w-4 text-[#38BDF8]" />
-                <span>Adjust provisional weights (total: 100%)</span>
-              </div>
-              <p className="text-xs text-[#94A3B8]">
-                Test how recalibrating weights changes the index—demonstrating configurability for
-                post-pilot research.
-              </p>
-
-              {(
-                [
-                  { key: 'businessOutcomes', label: 'Business outcomes' },
-                  { key: 'meaningfulEngagement', label: 'Meaningful engagement' },
-                  { key: 'collaborationReliability', label: 'Consistency & delivery reliability' },
-                  { key: 'consistentAudienceGrowth', label: 'Consistent audience growth' },
-                ] as { key: keyof GrowthIndexWeights; label: string }[]
-              ).map((item) => (
-                <div key={item.key}>
-                  <div className="flex items-center justify-between text-xs">
-                    <label htmlFor={`weight-${item.key}`} className="text-[#CBD5E1]">
-                      {item.label}
-                    </label>
-                    <span className="font-mono tabular-nums text-[#38BDF8]">
-                      {state.growthWeights[item.key]}%
-                    </span>
-                  </div>
-                  <input
-                    id={`weight-${item.key}`}
-                    type="range"
-                    min={0}
-                    max={70}
-                    value={state.growthWeights[item.key]}
-                    onChange={(e) => updateGrowthWeight(item.key, Number(e.target.value))}
-                    className="mt-1.5 w-full accent-[#22D399]"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* Channel Connections & Per-Platform Attention vs Business Split */}
-      <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-5 space-y-5">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-[#232B36] pb-4">
-          <div>
-            <h2 className="font-display text-base font-semibold text-[#F1F5F9]">
-              Social channel connections (Demo data vs. planned OAuth)
-            </h2>
-            <p className="text-xs text-[#94A3B8]">
-              Each platform uses distinct measurement mechanics. Select a channel below to inspect
-              its Attention vs. Business metrics separately.
-            </p>
-          </div>
-          <div className="font-mono text-xs tabular-nums text-[#94A3B8]">
-            {connectedChannels.length} of {state.channels.length} previewing Demo data
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-          {state.channels.map((ch) => {
-            const isSelected = activeChannel?.id === ch.id;
-            const isConnected = ch.connectionState === 'Demo data';
-            const isPlanned = ch.connectionState === 'Connection planned';
-
-            return (
-              <div
-                key={ch.id}
-                className={`rounded-lg border p-4 transition-colors ${
-                  isSelected
-                    ? 'border-[#22D399]/60 bg-[#171D25]'
-                    : 'border-[#232B36] bg-[#0B0E11]/70'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedChannelId(ch.id)}
-                    className="text-left cursor-pointer"
-                  >
-                    <div className="text-sm font-semibold text-[#F1F5F9]">{ch.platform}</div>
-                    <div className="text-xs text-[#94A3B8]">{ch.handle}</div>
-                  </button>
-                  <span
-                    className={`text-xs font-medium whitespace-nowrap ${
-                      isConnected
-                        ? 'text-[#22D399]'
-                        : isPlanned
-                          ? 'text-[#94A3B8]'
-                          : 'text-[#F59E0B]'
-                    }`}
-                  >
-                    {ch.connectionState}
-                  </span>
-                </div>
-
-                <div className="mt-3 flex items-center justify-between gap-2 text-xs">
-                  <span className="font-mono tabular-nums text-[#CBD5E1]">
-                    {isConnected
-                      ? `${ch.attention.followers.toLocaleString()} followers · ${ch.business.linkClicks} clicks`
-                      : isPlanned
-                        ? 'OAuth API planned (M3)'
-                        : 'No demo metrics active'}
-                  </span>
-                  {!isPlanned && (
-                    <button
-                      type="button"
-                      onClick={() => toggleDemoChannelConnection(ch.id)}
-                      className="inline-flex items-center gap-1 font-medium text-[#38BDF8] hover:underline whitespace-nowrap cursor-pointer"
-                    >
-                      <Link2 className="h-3 w-3" />
-                      <span>{isConnected ? 'Disconnect' : 'Preview Demo'}</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Selected Channel Detailed Split: Attention vs Business Metrics */}
-        {activeChannel && (
-          <div className="border-t border-[#232B36] pt-5 space-y-5">
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3 className="text-base font-semibold text-[#F1F5F9]">
-                  {activeChannel.platform} — Attention vs. Business Outcomes (Demo)
-                </h3>
-                <p className="text-xs text-[#94A3B8]">{activeChannel.platformMeasurementNote}</p>
-              </div>
-              <span className="text-xs font-mono text-[#38BDF8] shrink-0">
-                {activeChannel.connectionState}
-              </span>
-            </div>
-
-            {activeChannel.connectionState !== 'Demo data' || state.simulateInsufficientData ? (
-              <div className="rounded-lg border border-[#232B36] bg-[#0B0E11] p-6 text-center text-sm text-[#94A3B8]">
-                {activeChannel.connectionState === 'Connection planned'
-                  ? `${activeChannel.platform} official API integration is scheduled for Milestone 3. No metrics are fabricated.`
-                  : 'Not enough data yet — enable Demo data on this channel to inspect sample Attention vs. Business metrics.'}
-              </div>
-            ) : (
-              <>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                  {/* Attention Metrics */}
-                  <div className="rounded-lg border border-[#232B36] bg-[#0B0E11] p-4">
-                    <div className="flex items-center justify-between border-b border-[#232B36] pb-3">
-                      <span className="text-xs font-semibold text-[#38BDF8]">
-                        Attention metrics (Top-of-funnel visibility)
-                      </span>
-                      <span className="text-xs text-[#94A3B8]">Sample 30-day data</span>
-                    </div>
-                    <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                      <div>
-                        <div className="text-xs text-[#94A3B8]">Followers</div>
-                        <div className="mt-1 font-mono text-base font-semibold tabular-nums text-[#F1F5F9]">
-                          {activeChannel.attention.followers.toLocaleString()}
-                        </div>
-                        <div className="text-[11px] font-mono text-[#22D399]">
-                          +{activeChannel.attention.followerDeltaPct}%
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#94A3B8]">Views</div>
-                        <div className="mt-1 font-mono text-base font-semibold tabular-nums text-[#F1F5F9]">
-                          {activeChannel.attention.views.toLocaleString()}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#94A3B8]">Reach</div>
-                        <div className="mt-1 font-mono text-base font-semibold tabular-nums text-[#F1F5F9]">
-                          {activeChannel.attention.reach.toLocaleString()}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#94A3B8]">Engagement</div>
-                        <div className="mt-1 font-mono text-base font-semibold tabular-nums text-[#38BDF8]">
-                          {activeChannel.attention.engagementRatePct}%
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#94A3B8]">Likes</div>
-                        <div className="mt-1 font-mono text-sm tabular-nums text-[#CBD5E1]">
-                          {activeChannel.attention.likes.toLocaleString()}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#94A3B8]">Comments</div>
-                        <div className="mt-1 font-mono text-sm tabular-nums text-[#CBD5E1]">
-                          {activeChannel.attention.comments.toLocaleString()}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#94A3B8]">Shares</div>
-                        <div className="mt-1 font-mono text-sm tabular-nums text-[#CBD5E1]">
-                          {activeChannel.attention.shares.toLocaleString()}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#94A3B8]">Saves</div>
-                        <div className="mt-1 font-mono text-sm tabular-nums text-[#CBD5E1]">
-                          {activeChannel.attention.saves.toLocaleString()}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Business Outcomes */}
-                  <div className="rounded-lg border border-[#232B36] bg-[#0B0E11] p-4">
-                    <div className="flex items-center justify-between border-b border-[#232B36] pb-3">
-                      <span className="text-xs font-semibold text-[#22D399]">
-                        Business outcomes (Real market impact)
-                      </span>
-                      <span className="text-xs text-[#94A3B8]">Sample 30-day data</span>
-                    </div>
-                    <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                      <div>
-                        <div className="text-xs text-[#94A3B8]">Link clicks</div>
-                        <div className="mt-1 font-mono text-base font-semibold tabular-nums text-[#F1F5F9]">
-                          {activeChannel.business.linkClicks.toLocaleString()}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#94A3B8]">Inquiries</div>
-                        <div className="mt-1 font-mono text-base font-semibold tabular-nums text-[#F1F5F9]">
-                          {activeChannel.business.inquiries.toLocaleString()}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#94A3B8]">Qualified leads</div>
-                        <div className="mt-1 font-mono text-base font-semibold tabular-nums text-[#22D399]">
-                          {activeChannel.business.qualifiedLeads.toLocaleString()}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#94A3B8]">Registrations</div>
-                        <div className="mt-1 font-mono text-base font-semibold tabular-nums text-[#F1F5F9]">
-                          {activeChannel.business.registrations.toLocaleString()}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#94A3B8]">App downloads</div>
-                        <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#22D399]">
-                          {activeChannel.business.appDownloads.toLocaleString()}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#94A3B8]">Sales</div>
-                        <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#F1F5F9]">
-                          {activeChannel.business.sales.toLocaleString()}
-                        </div>
-                      </div>
-                      <div className="col-span-2">
-                        <div className="text-xs text-[#94A3B8]">Attributed revenue (Demo)</div>
-                        <div className="mt-1 font-mono text-base font-semibold tabular-nums text-[#22D399]">
-                          ${activeChannel.business.revenueUsd.toLocaleString()} USD
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Weekly Dual-Bar Comparison Chart */}
-                <div className="rounded-lg border border-[#232B36] bg-[#0B0E11] p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-4">
-                    <span className="font-medium text-[#F1F5F9]">
-                      4-Week Trend: Views (Attention) vs. Business Actions (Clicks + Inquiries + Conversions)
-                    </span>
-                    <div className="flex items-center gap-4">
-                      <span className="text-[#38BDF8]">Cyan: Weekly Views</span>
-                      <span className="text-[#22D399]">Mint: Weekly Business Actions</span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-4 gap-4 items-end h-40 pt-4">
-                    {activeChannel.weeklyTrend.map((point) => {
-                      const viewHeight = Math.max(8, Math.round((point.views / maxWeeklyViews) * 100));
-                      const bizHeight = Math.max(
-                        8,
-                        Math.round((point.businessActions / maxWeeklyBusiness) * 100)
-                      );
-                      return (
-                        <div key={point.week} className="flex flex-col items-center h-full justify-end">
-                          <div className="flex items-end gap-2 h-28 w-full justify-center">
-                            <div className="flex flex-col items-center justify-end h-full w-7">
-                              <span className="font-mono text-[10px] tabular-nums text-[#94A3B8] mb-1">
-                                {(point.views / 1000).toFixed(1)}k
-                              </span>
-                              <div
-                                className="w-full rounded-t bg-[#38BDF8]/80"
-                                style={{ height: `${viewHeight}%` }}
-                                title={`${point.week} views: ${point.views.toLocaleString()}`}
-                              />
-                            </div>
-                            <div className="flex flex-col items-center justify-end h-full w-7">
-                              <span className="font-mono text-[10px] tabular-nums text-[#22D399] mb-1">
-                                {point.businessActions}
-                              </span>
-                              <div
-                                className="w-full rounded-t bg-[#22D399]"
-                                style={{ height: `${bizHeight}%` }}
-                                title={`${point.week} business actions: ${point.businessActions}`}
-                              />
-                            </div>
-                          </div>
-                          <div className="mt-2 font-mono text-xs text-[#94A3B8]">{point.week}</div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* Per-Platform Comparison Matrix (Never sums raw followers across platforms) */}
-      <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-5">
-        <div className="pb-4 border-b border-[#232B36]">
-          <h2 className="font-display text-base font-semibold text-[#F1F5F9]">
-            Channel-by-channel breakdown (No naive follower summing)
-          </h2>
-          <p className="mt-0.5 text-xs text-[#94A3B8]">
-            Each platform is evaluated independently because 1,000 LinkedIn connections and 1,000
-            TikTok followers represent completely different discovery models.
-          </p>
-        </div>
-
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[680px] text-left text-xs">
-            <thead>
-              <tr className="border-b border-[#232B36] text-[#94A3B8]">
-                <th className="py-2.5 font-medium">Platform</th>
-                <th className="py-2.5 font-medium">State</th>
-                <th className="py-2.5 text-right font-medium">Followers (Local)</th>
-                <th className="py-2.5 text-right font-medium">Engagement</th>
-                <th className="py-2.5 text-right font-medium">Link Clicks</th>
-                <th className="py-2.5 text-right font-medium">Qualified Leads</th>
-                <th className="py-2.5 text-right font-medium">Downloads / Sales</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#1E2530]">
-              {state.channels.map((ch) => {
-                const active = ch.connectionState === 'Demo data' && !state.simulateInsufficientData;
-                return (
-                  <tr key={ch.id} className="hover:bg-[#171D25]/60">
-                    <td className="py-3 font-semibold text-[#F1F5F9]">{ch.platform}</td>
-                    <td className="py-3 text-[#94A3B8]">{ch.connectionState}</td>
-                    <td className="py-3 text-right font-mono tabular-nums text-[#CBD5E1]">
-                      {active ? ch.attention.followers.toLocaleString() : '—'}
-                    </td>
-                    <td className="py-3 text-right font-mono tabular-nums text-[#38BDF8]">
-                      {active ? `${ch.attention.engagementRatePct}%` : '—'}
-                    </td>
-                    <td className="py-3 text-right font-mono tabular-nums text-[#F1F5F9]">
-                      {active ? ch.business.linkClicks.toLocaleString() : '—'}
-                    </td>
-                    <td className="py-3 text-right font-mono tabular-nums text-[#22D399]">
-                      {active ? ch.business.qualifiedLeads.toLocaleString() : '—'}
-                    </td>
-                    <td className="py-3 text-right font-mono tabular-nums text-[#22D399]">
-                      {active
-                        ? `${ch.business.appDownloads} dl · ${ch.business.sales} sales`
-                        : '—'}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
     </div>
   );
 }

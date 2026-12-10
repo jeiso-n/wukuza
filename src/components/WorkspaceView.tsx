@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Calendar, Check, CheckSquare, Plus, Square } from 'lucide-react';
-import { useCarbon } from '../context/CarbonContext';
-import { computeCollaborationProgress } from '../lib/carbonEngine';
-import type { SocialPlatform } from '../types/carbon';
+import { useKuzavane } from '../context/KuzavaneContext';
+import { computeCollaborationProgress } from '../lib/kuzavaneEngine';
+import type { SocialPlatform } from '../types/kuzavane';
 import { Avatar } from './Avatar';
 
 interface WorkspaceViewProps {
@@ -10,7 +10,7 @@ interface WorkspaceViewProps {
 }
 
 export function WorkspaceView({ initialCollaborationId }: WorkspaceViewProps) {
-  const { state, toggleDeliverable, advanceWorkflowStep, addCampaignResult } = useCarbon();
+  const { state, toggleDeliverable, advanceWorkflowStep, addCampaignResult } = useKuzavane();
   const [selectedId, setSelectedId] = useState<string>(
     initialCollaborationId ?? state.collaborations[0]?.id ?? ''
   );

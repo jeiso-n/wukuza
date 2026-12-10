@@ -3,12 +3,55 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {generateKuzavaneAiReply, getAiConfigurationStatus} from './server/aiService';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'kuzavane-server-ai-middleware',
+        configureServer(server) {
+          server.middlewares.use('/api/ai/status', (req, res, next) => {
+            if (req.method !== 'GET') return next();
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify(getAiConfigurationStatus()));
+          });
+          server.middlewares.use('/api/ai/chat', (req, res, next) => {
+            if (req.method !== 'POST') return next();
+            let raw = '';
+            req.on('data', (chunk) => {
+              raw += chunk;
+              if (raw.length > 65536) {
+                req.destroy();
+              }
+            });
+            req.on('end', async () => {
+              res.setHeader('Content-Type', 'application/json');
+              try {
+                const parsed = raw ? JSON.parse(raw) : {};
+                const result = await generateKuzavaneAiReply(parsed);
+                if (!result.ok) {
+                  res.statusCode = result.status;
+                  res.end(JSON.stringify({error: result.code, message: result.message}));
+                  return;
+                }
+                res.statusCode = 200;
+                res.end(JSON.stringify(result));
+              } catch {
+                res.statusCode = 400;
+                res.end(
+                  JSON.stringify({
+                    error: 'INVALID_JSON',
+                    message: 'Request body must be valid JSON.',
+                  })
+                );
+              }
+            });
+          });
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Briefcase, FolderKanban, Network, ShieldCheck, Users } from 'lucide-react';
-import { useCarbon } from '../context/CarbonContext';
-import type { NavSection } from '../types/carbon';
+import { useKuzavane } from '../context/KuzavaneContext';
+import { getFieldById } from '../data/fieldsData';
+import type { ConnectionsSubTab, NavSection } from '../types/kuzavane';
+import { Avatar } from './Avatar';
 import { DiscoverView } from './DiscoverView';
 import { EcosystemNetwork } from './EcosystemNetwork';
 import { OpportunitiesView } from './OpportunitiesView';
@@ -12,69 +14,114 @@ interface FindExpertsViewProps {
   initialEntityId?: string;
 }
 
-type ExpertsTab = 'discover' | 'opportunities' | 'workspace' | 'network';
-
 export function FindExpertsView({ onNavigate, initialEntityId }: FindExpertsViewProps) {
-  const { state } = useCarbon();
-  const [activeTab, setActiveTab] = useState<ExpertsTab>('discover');
+  const { state } = useKuzavane();
+  const [activeTab, setActiveTab] = useState<ConnectionsSubTab>('experts');
   const [publishModalOpen, setPublishModalOpen] = useState(false);
 
+  const field = getFieldById(state.onboarding.selectedField);
+
+  useEffect(() => {
+    if (!initialEntityId) return;
+    if (initialEntityId.startsWith('collab-')) setActiveTab('workspace');
+    else if (initialEntityId.startsWith('opp-')) setActiveTab('opportunities');
+    else setActiveTab('experts');
+  }, [initialEntityId]);
+
   const handleNetworkNavigate = (section: NavSection, entityId?: string) => {
-    if (section === 'experts') {
-      if (entityId?.startsWith('collab-')) {
-        setActiveTab('workspace');
-      } else if (entityId?.startsWith('opp-')) {
-        setActiveTab('opportunities');
-      } else {
-        setActiveTab('discover');
-      }
+    if (section === 'connections') {
+      if (entityId?.startsWith('collab-')) setActiveTab('workspace');
+      else if (entityId?.startsWith('opp-')) setActiveTab('opportunities');
+      else setActiveTab('experts');
       return;
     }
     onNavigate(section, entityId);
   };
 
+  const initials = (state.onboarding.displayName || 'KL')
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
     <div className="space-y-6">
-      {/* Header & DIY-First Reassurance Banner */}
-      <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-6 space-y-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-2xl space-y-1.5">
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#38BDF8]">
-              Optional Support &amp; Collaboration
-            </p>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-[#F3F4F6]">
-              Find Experts &amp; Collaborators
-            </h1>
-            <p className="text-sm leading-relaxed text-[#9CA3AF]">
-              Need help editing videos, shooting product demos, designing thumbnails, or running a
-              campaign? Connect with skilled professionals or post a clear collaboration brief
-              whenever you are ready.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-start gap-2.5 rounded-lg border border-[#22D399]/30 bg-[#0B0E11] px-4 py-3 text-xs text-[#D1D5DB]">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#22D399]" />
-          <p>
-            <span className="font-semibold text-[#F3F4F6]">DIY always comes first:</span> You never
-            need to hire anyone to complete CARBON’s lessons or grow your channel. Learning the
-            basics yourself is always free and unblocked — hiring or collaborating is strictly
-            optional.
+      {/* Figma Editorial Connections Intro */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span className="kz-section-label">CONNECTIONS · OPTIONAL COLLABORATION</span>
+          <h1
+            className="mt-2 font-display font-medium tracking-[-0.045em]"
+            style={{ fontSize: 'clamp(30px, 3.8vw, 46px)', lineHeight: 1.08 }}
+          >
+            Find people with shared momentum
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+            Not a noisy feed—a purposeful network connecting skilled builders, entertainers, and
+            small businesses with editors, videographers, and creators.
           </p>
         </div>
 
-        {/* Clean Segmented Sub-Navigation */}
-        <div
-          role="tablist"
-          aria-label="Find Experts sections"
-          className="inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-[#232B36] bg-[#0B0E11] p-1"
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('opportunities');
+            setPublishModalOpen(true);
+          }}
+          className="kz-btn kz-btn-sm self-start sm:self-auto"
         >
+          <Briefcase className="h-4 w-4" />
+          <span>Post collaboration brief</span>
+        </button>
+      </div>
+
+      {/* Figma Indigo Connection Banner */}
+      <section className="kz-connection-banner p-6 sm:p-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div className="max-w-xl space-y-2">
+          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-white/70">
+            CURATED FOR {field.label.toUpperCase()}
+          </span>
+          <h2 className="font-display text-xl sm:text-2xl font-medium text-white">
+            People who could move your ideas forward
+          </h2>
+          <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
+            Learning DIY basics is always free and unblocked. Collaborate with editors, designers,
+            or creators whenever you want to scale faster or prefer not to film alone.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3 shrink-0">
+          <span
+            className="inline-grid h-14 w-14 place-items-center rounded-full border-2 border-white/40 font-display text-sm font-bold text-white"
+            style={{ background: 'rgba(255,255,255,0.16)' }}
+          >
+            {initials}
+          </span>
+          <span className="w-12 border-t border-dashed border-white/45" aria-hidden="true" />
+          <div className="flex -space-x-2.5">
+            {state.profiles.slice(1, 4).map((p) => (
+              <Avatar
+                key={p.id}
+                name={p.name}
+                initials={p.initials}
+                avatarUrl={p.avatarUrl}
+                size="sm"
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* DIY-First Reassurance + Segmented Tabs */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div role="tablist" aria-label="Connections sections" className="flex flex-wrap items-center gap-2">
           {(
             [
-              { id: 'discover', label: 'Discover Experts', icon: Users },
+              { id: 'experts', label: `People & Experts (${state.profiles.length})`, icon: Users },
               {
                 id: 'opportunities',
-                label: `Briefs & Opportunities (${state.opportunities.length})`,
+                label: `Opportunities (${state.opportunities.length})`,
                 icon: Briefcase,
               },
               {
@@ -82,7 +129,7 @@ export function FindExpertsView({ onNavigate, initialEntityId }: FindExpertsView
                 label: `Active Workspace (${state.collaborations.length})`,
                 icon: FolderKanban,
               },
-              { id: 'network', label: 'Ecosystem Network (Optional)', icon: Network },
+              { id: 'network', label: 'Ecosystem Network', icon: Network },
             ] as const
           ).map((tab) => {
             const Icon = tab.icon;
@@ -94,11 +141,12 @@ export function FindExpertsView({ onNavigate, initialEntityId }: FindExpertsView
                 type="button"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#22D399] text-[#0B0E11]'
-                    : 'text-[#9CA3AF] hover:text-[#F3F4F6]'
-                }`}
+                className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all cursor-pointer"
+                style={{
+                  borderColor: active ? 'var(--ink)' : 'var(--line)',
+                  background: active ? 'var(--ink)' : 'var(--surface)',
+                  color: active ? 'var(--bg)' : 'var(--muted)',
+                }}
               >
                 <Icon className="h-3.5 w-3.5" />
                 <span>{tab.label}</span>
@@ -106,10 +154,15 @@ export function FindExpertsView({ onNavigate, initialEntityId }: FindExpertsView
             );
           })}
         </div>
-      </section>
+
+        <div className="inline-flex items-center gap-1.5 text-xs" style={{ color: 'var(--muted)' }}>
+          <ShieldCheck className="h-4 w-4 shrink-0" style={{ color: 'var(--success)' }} />
+          <span>DIY always comes first · Hiring is optional</span>
+        </div>
+      </div>
 
       {/* Tab Content */}
-      {activeTab === 'discover' && (
+      {activeTab === 'experts' && (
         <DiscoverView
           initialProfileId={initialEntityId?.startsWith('prof-') ? initialEntityId : undefined}
         />

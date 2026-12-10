@@ -1,15 +1,15 @@
 import type {
-  CarbonState,
   ChannelAnalytics,
   CollaborationProject,
   CollaboratorProfile,
   EcosystemEdge,
   EcosystemNode,
+  KuzavaneState,
   ManualOutcomeLog,
   OnboardingProfile,
   Opportunity,
-} from '../types/carbon';
-import { DEFAULT_GROWTH_WEIGHTS } from '../lib/carbonEngine';
+} from '../types/kuzavane';
+import { DEFAULT_GROWTH_WEIGHTS } from '../lib/kuzavaneEngine';
 
 export const SEED_PROFILES: CollaboratorProfile[] = [
   {
@@ -441,7 +441,7 @@ export const SEED_CHANNELS: ChannelAnalytics[] = [
     handle: '@KatoTechUganda (Demo)',
     connectionState: 'Demo data',
     oauthPermissionsSummary:
-      'Planned official YouTube Data API v3 & YouTube Analytics API read-only scopes (yt-analytics.readonly, youtube.readonly). CARBON never requests your password or posting rights without separate approval.',
+      'Planned official YouTube Data API v3 & YouTube Analytics API read-only scopes (yt-analytics.readonly, youtube.readonly). Kuzavane never requests your password or posting rights without separate approval.',
     apiLimitationsNote:
       'Official API provides views, watch time, and retention; off-platform inquiries, client bookings, and sales require tracked links or manual progress entries.',
     platformMeasurementNote:
@@ -483,7 +483,7 @@ export const SEED_CHANNELS: ChannelAnalytics[] = [
     oauthPermissionsSummary:
       'Planned official LinkedIn OAuth 2.0 basic profile & organization analytics scopes. Access tokens stay strictly server-side in Milestone 2.',
     apiLimitationsNote:
-      'Personal profile DM leads and job interviews are private to LinkedIn—record them honestly via CARBON manual progress tracking.',
+      'Personal profile DM leads and job interviews are private to LinkedIn—record them honestly via Kuzavane manual progress tracking.',
     platformMeasurementNote:
       'LinkedIn has smaller reach numbers than video feeds but higher value per qualified B2B or career inquiry.',
     attention: { followers: 520, followerDeltaPct: 9.6, views: 4920, reach: 3880, likes: 284, comments: 64, shares: 48, saves: 112, engagementRatePct: 5.8 },
@@ -522,7 +522,7 @@ export const SEED_CHANNELS: ChannelAnalytics[] = [
     oauthPermissionsSummary:
       'Official Meta Graph API Page insights scope (pages_read_engagement, read_insights). Never requests personal password.',
     apiLimitationsNote:
-      'WhatsApp sales closed offline require manual outcome logging in CARBON.',
+      'WhatsApp sales closed offline require manual outcome logging in Kuzavane.',
     platformMeasurementNote: 'Strong regional community and WhatsApp inquiry conversion channel.',
     attention: { followers: 410, followerDeltaPct: 8.1, views: 3420, reach: 2890, likes: 196, comments: 51, shares: 68, saves: 44, engagementRatePct: 4.9 },
     business: { linkClicks: 164, inquiries: 29, qualifiedLeads: 18, registrations: 24, appDownloads: 31, sales: 6, revenueUsd: 108 },
@@ -573,20 +573,20 @@ export const SEED_CHANNELS: ChannelAnalytics[] = [
 
 export const ECOSYSTEM_NODES: EcosystemNode[] = [
   {
-    id: 'node-carbon',
-    label: 'CARBON',
-    subtitle: 'Learning & Growth Core',
+    id: 'node-kuzavane',
+    label: 'KUZAVANE',
+    subtitle: 'Grow with Direction',
     category: 'hub',
     x: 450,
     y: 235,
     description:
-      'Education-first ecosystem helping ordinary people master social media monetization, build practical skills, and optionally connect with experts.',
+      'Education-first ecosystem helping ordinary people master social media monetization, build practical skills, and connect with relevant collaborators.',
     highlights: [
       'Personalized country & platform learning paths',
       'Optional expert hiring & fair collaborations',
       'Separates attention vanity from real business outcomes',
     ],
-    linkedSection: 'my_growth',
+    linkedSection: 'home',
   },
   {
     id: 'node-dev-kato',
@@ -598,7 +598,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     description:
       'Ugandan software developer learning YouTube & LinkedIn marketing while optionally collaborating with local videographers.',
     highlights: ['Product: DukaLedger App', 'Primary path: YouTube (Uganda)', '184 demo downloads tracked'],
-    linkedSection: 'experts',
+    linkedSection: 'connections',
     linkedEntityId: 'prof-kato',
   },
   {
@@ -610,7 +610,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     y: 80,
     description: 'Offline-first shop inventory app solving daily stock losses for small retail businesses.',
     highlights: ['Indirect monetization via software demos', 'Clear educational tutorials'],
-    linkedSection: 'experts',
+    linkedSection: 'connections',
     linkedEntityId: 'opp-dukaledger',
   },
   {
@@ -622,7 +622,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     y: 345,
     description: 'Emerging Kampala videographer available for transparent demo collaborations and paid clips.',
     highlights: ['100% milestone reliability (Demo)', 'Real-shop smartphone & mirrorless demos'],
-    linkedSection: 'experts',
+    linkedSection: 'connections',
     linkedEntityId: 'prof-amina',
   },
   {
@@ -634,7 +634,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     y: 390,
     description: 'Joint 4-week campaign showing how DIY learners can optionally bring in a videographer.',
     highlights: ['Stage 6 of 8 completed', '117 demo beta downloads logged'],
-    linkedSection: 'experts',
+    linkedSection: 'connections',
     linkedEntityId: 'collab-dukaledger',
   },
   {
@@ -646,7 +646,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     y: 112,
     description: 'Specialty coffee roastery using Instagram, Facebook, and LinkedIn to book wholesale café orders.',
     highlights: ['Indirect wholesale monetization', 'Transparent fixed-budget briefs'],
-    linkedSection: 'experts',
+    linkedSection: 'connections',
     linkedEntityId: 'prof-grace',
   },
   {
@@ -658,7 +658,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     y: 255,
     description: 'Optional expert strategist helping channels refine scripts, retention, and conversion links.',
     highlights: ['Transparent audit pricing', 'B2B & tutorial focus'],
-    linkedSection: 'experts',
+    linkedSection: 'connections',
     linkedEntityId: 'prof-tunde',
   },
   {
@@ -670,7 +670,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     y: 368,
     description: 'High-intent channels for searchable tutorials, Partner Program monetization, and client trust.',
     highlights: ['YPP officially available in Uganda', 'LinkedIn indirect career/B2B value'],
-    linkedSection: 'platforms',
+    linkedSection: 'discover',
   },
   {
     id: 'node-platform-short',
@@ -681,7 +681,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     y: 235,
     description: 'Organic discovery channels driving local inquiries and visual trust even without direct view payouts.',
     highlights: ['Start with a smartphone', 'Indirect local customer acquisition'],
-    linkedSection: 'platforms',
+    linkedSection: 'discover',
   },
   {
     id: 'node-audience-smes',
@@ -692,16 +692,16 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     y: 78,
     description: 'Real people discovering helpful skills, services, and products through trustworthy social content.',
     highlights: ['Verified leads, bookings & sales', 'Sustainable non-vanity growth'],
-    linkedSection: 'analytics',
+    linkedSection: 'progress',
   },
 ];
 
 export const ECOSYSTEM_EDGES: EcosystemEdge[] = [
-  { id: 'e-1', from: 'node-carbon', to: 'node-dev-kato', relationship: 'Personalizes learning', accent: 'mint' },
-  { id: 'e-2', from: 'node-carbon', to: 'node-creator-amina', relationship: 'Lists optional experts', accent: 'cyan' },
-  { id: 'e-3', from: 'node-carbon', to: 'node-biz-grace', relationship: 'Guides business growth', accent: 'mint' },
-  { id: 'e-4', from: 'node-carbon', to: 'node-creator-tunde', relationship: 'Optional strategy support', accent: 'cyan' },
-  { id: 'e-5', from: 'node-carbon', to: 'node-campaign-launch', relationship: 'Tracks milestones', accent: 'mint' },
+  { id: 'e-1', from: 'node-kuzavane', to: 'node-dev-kato', relationship: 'Personalizes learning', accent: 'mint' },
+  { id: 'e-2', from: 'node-kuzavane', to: 'node-creator-amina', relationship: 'Lists optional experts', accent: 'cyan' },
+  { id: 'e-3', from: 'node-kuzavane', to: 'node-biz-grace', relationship: 'Guides business growth', accent: 'mint' },
+  { id: 'e-4', from: 'node-kuzavane', to: 'node-creator-tunde', relationship: 'Optional strategy support', accent: 'cyan' },
+  { id: 'e-5', from: 'node-kuzavane', to: 'node-campaign-launch', relationship: 'Tracks milestones', accent: 'mint' },
   { id: 'e-6', from: 'node-dev-kato', to: 'node-product-duka', relationship: 'Builds & demonstrates', accent: 'mint' },
   { id: 'e-7', from: 'node-creator-amina', to: 'node-campaign-launch', relationship: 'Produces videos', accent: 'cyan' },
   { id: 'e-8', from: 'node-dev-kato', to: 'node-campaign-launch', relationship: 'Collaborates optionally', accent: 'mint' },
@@ -760,7 +760,7 @@ const SEED_MANUAL_OUTCOMES: ManualOutcomeLog[] = [
   },
 ];
 
-export function createInitialCarbonState(options?: { onboardingCompleted?: boolean }): CarbonState {
+export function createInitialKuzavaneState(options?: { onboardingCompleted?: boolean }): KuzavaneState {
   const completed = options?.onboardingCompleted ?? false;
   return {
     onboarding: {
@@ -769,6 +769,7 @@ export function createInitialCarbonState(options?: { onboardingCompleted?: boole
     },
     activePlatform: 'YouTube',
     activePerspective: 'owner',
+    theme: 'light',
     completedLessonIds: ['yt-l1-1', 'yt-l1-2'],
     completedChecklistIds: ['yt-c1-1', 'yt-c1-2', 'yt-c1-3'],
     completedActivityIds: ['act-yt-lvl-1'],

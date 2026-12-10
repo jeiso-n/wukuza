@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { ECOSYSTEM_EDGES, ECOSYSTEM_NODES } from '../data/seedData';
-import type { EcosystemNode, EcosystemNodeCategory, NavSection } from '../types/carbon';
+import type { EcosystemNode, EcosystemNodeCategory, NavSection } from '../types/kuzavane';
 
 interface EcosystemNetworkProps {
   onNavigate: (section: NavSection, entityId?: string) => void;
@@ -109,7 +109,7 @@ export function EcosystemNetwork({
 
   return (
     <section
-      aria-label="CARBON Interactive Ecosystem Network"
+      aria-label="Kuzavane Interactive Ecosystem Network"
       className="rounded-xl border border-[#232B36] bg-[#12161C] overflow-hidden"
     >
       {/* Top toolbar */}
@@ -165,7 +165,7 @@ export function EcosystemNetwork({
               viewBox="0 0 900 470"
               className="w-full min-w-[640px] h-[360px] sm:h-[420px] select-none"
               role="img"
-              aria-label="Interactive graph connecting CARBON hub with developers, creators, businesses, products, campaigns, audiences, and social media channels"
+              aria-label="Interactive graph connecting Kuzavane hub with developers, creators, businesses, products, campaigns, audiences, and social media channels"
             >
               <defs>
                 <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
@@ -187,7 +187,7 @@ export function EcosystemNetwork({
 
               <rect width="900" height="470" fill="url(#dotGrid)" />
 
-              {/* Concentric subtle orbital guides around CARBON core */}
+              {/* Concentric subtle orbital guides around Kuzavane core */}
               <circle
                 cx="450"
                 cy="235"
@@ -321,7 +321,7 @@ export function EcosystemNetwork({
                         letterSpacing="0.12em"
                         fontFamily="Plus Jakarta Sans, sans-serif"
                       >
-                        CARBON
+                        KUZAVANE
                       </text>
                     ) : (
                       <circle r="4.5" fill={meta.stroke} />
@@ -438,24 +438,24 @@ export function EcosystemNetwork({
               </div>
             </div>
 
-            {selectedNode.linkedSection && selectedNode.linkedSection !== 'my_growth' && (
+            {selectedNode.linkedSection && selectedNode.linkedSection !== 'home' && (
               <div className="mt-6 pt-4 border-t border-[#232B36]">
                 <button
                   type="button"
                   onClick={() =>
                     onNavigate(selectedNode.linkedSection!, selectedNode.linkedEntityId)
                   }
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#22D399] px-4 py-2.5 text-sm font-semibold text-[#0B0E11] hover:bg-[#14B881] transition-colors whitespace-nowrap cursor-pointer"
+                  className="kz-btn kz-btn-sm w-full"
                 >
                   <span>
                     Open in{' '}
-                    {selectedNode.linkedSection === 'experts'
-                      ? 'Find Experts'
-                      : selectedNode.linkedSection === 'platforms'
-                        ? 'My Platforms'
+                    {selectedNode.linkedSection === 'connections'
+                      ? 'Connections'
+                      : selectedNode.linkedSection === 'discover'
+                        ? 'Discover'
                         : selectedNode.linkedSection === 'learn'
                           ? 'Learn'
-                          : 'Progress & Analytics'}
+                          : 'My Progress'}
                   </span>
                   <ArrowUpRight className="h-4 w-4" />
                 </button>

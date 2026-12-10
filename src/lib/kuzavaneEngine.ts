@@ -20,7 +20,7 @@ import type {
   UserFieldId,
   UserMainObjective,
   UserRoleType,
-} from '../types/carbon';
+} from '../types/kuzavane';
 
 export const DEFAULT_GROWTH_WEIGHTS: GrowthIndexWeights = {
   businessOutcomes: 35,
@@ -103,7 +103,8 @@ export function generateNicheSuggestions(input: {
   objective: UserMainObjective;
   preference: ContentProductionPreference;
 }): NicheSuggestion[] {
-  const combined = `${input.selectedSubfield ?? ''} ${input.skills} ${input.passions} ${input.askedForHelpWith} ${input.canTeach}`.toLowerCase();
+  const combined =
+    `${input.selectedSubfield ?? ''} ${input.skills} ${input.passions} ${input.askedForHelpWith} ${input.canTeach}`.toLowerCase();
   const formatHint =
     input.preference === 'faceless'
       ? 'Faceless screen recordings, overhead hands-on demos, or narrated slides'
@@ -147,7 +148,11 @@ export function generateNicheSuggestions(input: {
           'Combine tight gameplay highlights with beginner guides, commentary, or tournament breakdowns.',
         audience: 'Mobile and PC gamers looking for skill tips and entertaining commentary',
         formatFit: 'Faceless screen gameplay + clear voice commentary',
-        earningPaths: ['YouTube ad revenue & memberships', 'Tournament & brand sponsorships', 'Coaching or digital guides'],
+        earningPaths: [
+          'YouTube ad revenue & memberships',
+          'Tournament & brand sponsorships',
+          'Coaching or digital guides',
+        ],
         evaluationNotes: ['Zero studio camera required—strong commentary and editing win'],
       });
     } else {
@@ -158,7 +163,11 @@ export function generateNicheSuggestions(input: {
           'Show how you write a song, direct a skit, organize an event, or choreograph a routine so fans invest in your journey.',
         audience: 'Core fans, fellow artists, and prospective collaborators',
         formatFit: formatHint,
-        earningPaths: ['Paid features, production/MC services', 'Merch & ticket launches', 'Creator collaborations'],
+        earningPaths: [
+          'Paid features, production/MC services',
+          'Merch & ticket launches',
+          'Creator collaborations',
+        ],
         evaluationNotes: ['Builds deeper trust than posting finished releases alone'],
       });
     }
@@ -168,11 +177,19 @@ export function generateNicheSuggestions(input: {
     suggestions.push({
       id: 'niche-tech-tutorials',
       title: 'Practical Software & Tech Tutorials',
-      angle: 'Show beginners and small businesses how to solve real everyday problems using software tools.',
+      angle:
+        'Show beginners and small businesses how to solve real everyday problems using software tools.',
       audience: 'Students, junior developers, and small business owners',
       formatFit: formatHint,
-      earningPaths: ['YouTube Partner Program (where eligible)', 'Freelance dev/consulting clients', 'Digital templates & software demos'],
-      evaluationNotes: ['Strong global & local search demand', 'Works exceptionally well faceless via screen recording'],
+      earningPaths: [
+        'YouTube Partner Program (where eligible)',
+        'Freelance dev/consulting clients',
+        'Digital templates & software demos',
+      ],
+      evaluationNotes: [
+        'Strong global & local search demand',
+        'Works exceptionally well faceless via screen recording',
+      ],
     });
   }
 
@@ -180,11 +197,19 @@ export function generateNicheSuggestions(input: {
     suggestions.push({
       id: 'niche-agribusiness',
       title: 'Modern Agribusiness & Practical Farming',
-      angle: 'Document real crop/livestock techniques, cost breakdowns, and seasonal lessons from the field.',
+      angle:
+        'Document real crop/livestock techniques, cost breakdowns, and seasonal lessons from the field.',
       audience: 'Youth farmers, diaspora investors, and rural agribusiness owners',
       formatFit: formatHint,
-      earningPaths: ['Farm inputs & seedling sales', 'Paid farm visits/advisory', 'YouTube ad revenue & agribusiness sponsors'],
-      evaluationNotes: ['High regional interest in East Africa', 'Clear local context creates natural differentiation'],
+      earningPaths: [
+        'Farm inputs & seedling sales',
+        'Paid farm visits/advisory',
+        'YouTube ad revenue & agribusiness sponsors',
+      ],
+      evaluationNotes: [
+        'High regional interest in East Africa',
+        'Clear local context creates natural differentiation',
+      ],
     });
   }
 
@@ -192,11 +217,19 @@ export function generateNicheSuggestions(input: {
     suggestions.push({
       id: 'niche-cooking',
       title: 'Accessible Everyday Cooking & Food Skills',
-      angle: 'Teach affordable, repeatable home or small-catering recipes with clear overhead filming.',
+      angle:
+        'Teach affordable, repeatable home or small-catering recipes with clear overhead filming.',
       audience: 'Busy families, students, and aspiring food entrepreneurs',
       formatFit: formatHint,
-      earningPaths: ['Catering or packaged food orders', 'Digital recipe guides', 'Kitchen brand sponsorships & YPP'],
-      evaluationNotes: ['Works smoothly with just a smartphone overhead setup', 'Easy to produce weekly without running out of topics'],
+      earningPaths: [
+        'Catering or packaged food orders',
+        'Digital recipe guides',
+        'Kitchen brand sponsorships & YPP',
+      ],
+      evaluationNotes: [
+        'Works smoothly with just a smartphone overhead setup',
+        'Easy to produce weekly without running out of topics',
+      ],
     });
   }
 
@@ -204,10 +237,15 @@ export function generateNicheSuggestions(input: {
     suggestions.push({
       id: 'niche-creative-craft',
       title: 'Visual Craft, Editing & Design Breakdowns',
-      angle: 'Show before-and-after transformations and practical mobile/desktop workflow tips.',
+      angle:
+        'Show before-and-after transformations and practical mobile/desktop workflow tips.',
       audience: 'Small businesses needing media help and aspiring creatives',
       formatFit: formatHint,
-      earningPaths: ['Direct client shoots, editing, or design retainers', 'Template packs', 'Creator tool affiliates'],
+      earningPaths: [
+        'Direct client shoots, editing, or design retainers',
+        'Template packs',
+        'Creator tool affiliates',
+      ],
       evaluationNotes: ['Every video doubles as your living client portfolio'],
     });
   }
@@ -216,17 +254,24 @@ export function generateNicheSuggestions(input: {
     suggestions.push({
       id: 'niche-practical-education',
       title: 'Clear Practical Education & Business Literacy',
-      angle: 'Break down confusing school, personal finance, or small-business concepts into 5-minute plain-language lessons.',
+      angle:
+        'Break down confusing school, personal finance, or small-business concepts into 5-minute plain-language lessons.',
       audience: 'Learners, young professionals, and small business founders',
       formatFit: formatHint,
-      earningPaths: ['Online tutoring or paid cohorts', 'Consulting & bookkeeping services', 'Search-driven YouTube tutorials'],
+      earningPaths: [
+        'Online tutoring or paid cohorts',
+        'Consulting & bookkeeping services',
+        'Search-driven YouTube tutorials',
+      ],
       evaluationNotes: ['High search longevity—good lessons get watched for years'],
     });
   }
 
-  // Always ensure at least 3 concrete directions based on user's actual written inputs
   const customTopic =
-    input.canTeach.trim() || input.skills.trim() || input.askedForHelpWith.trim() || input.passions.trim();
+    input.canTeach.trim() ||
+    input.skills.trim() ||
+    input.askedForHelpWith.trim() ||
+    input.passions.trim();
 
   if (customTopic && suggestions.length < 3) {
     suggestions.push({
@@ -235,7 +280,11 @@ export function generateNicheSuggestions(input: {
       angle: `Turn what people already ask you about (${customTopic.slice(0, 80)}) into step-by-step beginner explainers.`,
       audience: 'Beginners and local buyers searching for trustworthy guidance',
       formatFit: formatHint,
-      earningPaths: ['1-on-1 services or mentoring', 'Starter digital checklist/guide', 'Long-term audience growth'],
+      earningPaths: [
+        '1-on-1 services or mentoring',
+        'Starter digital checklist/guide',
+        'Long-term audience growth',
+      ],
       evaluationNotes: ['Grounded directly in knowledge you already hold—no fake persona required'],
     });
   }
@@ -244,10 +293,15 @@ export function generateNicheSuggestions(input: {
     suggestions.push({
       id: 'niche-local-problem-solver',
       title: 'Local Problem-Solving & Career Skills',
-      angle: 'Document honest step-by-step solutions to everyday work, study, or small-business obstacles in your community.',
+      angle:
+        'Document honest step-by-step solutions to everyday work, study, or small-business obstacles in your community.',
       audience: 'Students, job seekers, and everyday problem solvers',
       formatFit: formatHint,
-      earningPaths: ['Professional reputation & job opportunities', 'Workshop invitations', 'Affiliate tools & brand partnerships'],
+      earningPaths: [
+        'Professional reputation & job opportunities',
+        'Workshop invitations',
+        'Affiliate tools & brand partnerships',
+      ],
       evaluationNotes: ['Sustainable because every real problem you solve becomes a new lesson'],
     });
   }
@@ -256,7 +310,8 @@ export function generateNicheSuggestions(input: {
     suggestions.push({
       id: 'niche-document-journey',
       title: 'Learning & Building in Public',
-      angle: 'Share honest weekly progress as you learn a craft, build a product, or grow a small venture from scratch.',
+      angle:
+        'Share honest weekly progress as you learn a craft, build a product, or grow a small venture from scratch.',
       audience: 'Peers starting from zero who relate to realistic progress',
       formatFit: formatHint,
       earningPaths: ['Early product/service customers', 'Peer collaborations & brand tools', 'Portfolio proof'],
@@ -361,7 +416,6 @@ export function getMatchedSuccessStories(
   );
 
   if (exactVerifiedLocal.length > 0) {
-    // Prioritize diverse examples (featured image-led stories first, then distinct categories)
     const prioritized = [...exactVerifiedLocal].sort((a, b) => {
       if (a.imageUrl && !b.imageUrl) return -1;
       if (!a.imageUrl && b.imageUrl) return 1;

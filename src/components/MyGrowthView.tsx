@@ -2,33 +2,48 @@ import { useState } from 'react';
 import {
   ArrowRight,
   Award,
-  BookOpen,
-  CheckCircle2,
+  Bookmark,
+  Briefcase,
+  Check,
   Compass,
   ExternalLink,
   Globe,
-  Link2,
+  Play,
   Plus,
-  ShieldCheck,
   Sparkles,
-  Target,
-  TrendingUp,
   Users,
 } from 'lucide-react';
-import { useCarbon } from '../context/CarbonContext';
+import { useKuzavane } from '../context/KuzavaneContext';
 import { getFieldById } from '../data/fieldsData';
-import { ALL_PLATFORMS, getCountryByCode, getCountryPlatformMonetization } from '../data/monetizationData';
-import { getRecommendedSuccessStories } from '../lib/carbonEngine';
-import type { NavSection, SocialPlatform } from '../types/carbon';
+import {
+  ALL_PLATFORMS,
+  getCountryByCode,
+  getCountryPlatformMonetization,
+} from '../data/monetizationData';
+import { getRecommendedSuccessStories } from '../lib/kuzavaneEngine';
+import type { DiscoverSubTab, NavSection } from '../types/kuzavane';
+import { Avatar } from './Avatar';
 import { PlatformIcon } from './PlatformIcon';
 
 interface MyGrowthViewProps {
-  onNavigate: (section: NavSection) => void;
+  onNavigate: (section: NavSection, entityId?: string, discoverTab?: DiscoverSubTab) => void;
   onContinueLearning: (levelId?: string, lessonId?: string) => void;
+  onOpenAiCoach: (prompt?: string) => void;
 }
 
-export function MyGrowthView({ onNavigate, onContinueLearning }: MyGrowthViewProps) {
-  const { state, learningProgress, setActivePlatform, addSecondaryPlatform } = useCarbon();
+export function MyGrowthView({
+  onNavigate,
+  onContinueLearning,
+  onOpenAiCoach,
+}: MyGrowthViewProps) {
+  const {
+    state,
+    learningProgress,
+    totalXp,
+    setActivePlatform,
+    addSecondaryPlatform,
+    toggleConnectProfile,
+  } = useKuzavane();
   const [showAddPlatform, setShowAddPlatform] = useState(false);
 
   const country = getCountryByCode(state.onboarding.countryCode);
@@ -43,493 +58,519 @@ export function MyGrowthView({ onNavigate, onContinueLearning }: MyGrowthViewPro
     state.onboarding.selectedField
   ).slice(0, 2);
 
-  const activeChannel = state.channels.find((c) => c.platform === state.activePlatform);
   const remainingPlatforms = ALL_PLATFORMS.filter(
     (p) => !state.onboarding.addedPlatforms.includes(p)
   );
 
-  const manualTotals = state.manualOutcomeLogs.reduce(
-    (acc, log) => ({
-      clicks: acc.clicks + log.linkClicks,
-      inquiries: acc.inquiries + log.inquiries,
-      leads: acc.leads + log.leads,
-      sales: acc.sales + log.sales,
-    }),
-    { clicks: 0, inquiries: 0, leads: 0, sales: 0 }
-  );
-
-  const availabilityColor =
-    monetization.directAvailability === 'Officially available'
-      ? 'text-[#22D399]'
-      : monetization.directAvailability === 'Limited features' ||
-          monetization.directAvailability === 'Indirect business model'
-        ? 'text-[#38BDF8]'
-        : 'text-[#F59E0B]';
-
   const nextLessonTarget = learningProgress.nextLesson;
-  const currentAssignment = learningProgress.currentLevel.practicalAssignment;
-  const currentAssignmentSaved =
-    (state.assignmentResponses[currentAssignment.id] ?? '').trim().length >= 10;
+  const currentLevel = learningProgress.currentLevel;
+
+  const firstName = (state.onboarding.displayName || 'Learner').split(' ')[0];
+  const recommendedPeople = state.profiles.filter((p) => !p.isCurrentUser).slice(0, 3);
+  const journeyDots = learningProgress.levels.slice(0, 5);
 
   return (
-    <div className="space-y-6">
-      {/* Personalized Hero & Platform Switcher */}
-      <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-6">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#22D399]">
-              {country.name} · {state.activePlatform} · {field.shortLabel}
-            </p>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-[#F3F4F6] sm:text-3xl">
-              Welcome back, {state.onboarding.displayName || 'Learner'}
-            </h1>
-            <p className="text-sm leading-relaxed text-[#9CA3AF]">
-              Goal: <span className="text-[#F3F4F6]">{state.onboarding.mainObjective}</span>.
-              Complete your next interactive roadmap stage to turn your skills into visibility and
-              real opportunities.
-            </p>
-          </div>
+    <div className="space-y-8">
+      {/* Figma Editorial Page Intro */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span className="kz-section-label">
+            {country.name} · {state.activePlatform} · {field.shortLabel}
+          </span>
+          <h1
+            className="mt-2 font-display font-medium tracking-[-0.045em]"
+            style={{ fontSize: 'clamp(32px, 4vw, 48px)', lineHeight: 1.08 }}
+          >
+            Welcome back, {firstName}{' '}
+            <span style={{ color: 'var(--primary)' }}>—</span>
+          </h1>
+          <p className="mt-2 max-w-xl text-sm sm:text-[15px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+            Goal: <strong style={{ color: 'var(--ink)' }}>{state.onboarding.mainObjective}</strong>.
+            Learn, connect, grow, and turn your real skills into sustainable opportunity.
+          </p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => onOpenAiCoach()}
+            className="kz-btn kz-btn-ghost kz-btn-sm"
+          >
+            <Sparkles className="h-4 w-4" style={{ color: 'var(--primary)' }} />
+            <span>Ask AI Coach</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('learn')}
+            className="kz-btn kz-btn-sm"
+          >
+            <span>Open roadmap</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* FIGMA SIGNATURE DARK FOCUS CARD */}
+      <section className="kz-dark-card overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="kz-focus-art lg:col-span-4 min-h-[190px] flex flex-col items-center justify-center p-8 text-white">
+          <div className="kz-focus-rings" aria-hidden="true" />
+          <span
+            className="relative z-10 inline-grid h-16 w-16 place-items-center rounded-full"
+            style={{ background: 'var(--lime)', color: 'var(--lime-ink)' }}
+          >
+            <Compass className="h-7 w-7" />
+          </span>
+          <small className="relative z-10 mt-4 font-mono text-[10px] tracking-[0.18em] uppercase text-white/90">
+            STAGE {currentLevel.levelNumber} OF {learningProgress.levels.length}
+          </small>
+        </div>
+
+        <div className="lg:col-span-8 p-7 sm:p-10 flex flex-col justify-center">
+          <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-white/65">
+            CONTINUE LEARNING · {nextLessonTarget?.lesson.durationMinutes ?? 8} MIN · {totalXp} XP
+          </span>
+          <h2 className="mt-2.5 font-display text-2xl sm:text-3xl font-medium tracking-[-0.03em] text-white max-w-xl">
+            {nextLessonTarget?.lesson.title ?? currentLevel.title}
+          </h2>
+          <p className="mt-2.5 text-sm leading-relaxed text-white/65 max-w-xl">
+            {nextLessonTarget?.lesson.summary ?? currentLevel.focusSummary}
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={() =>
                 onContinueLearning(
-                  nextLessonTarget?.level.id ?? learningProgress.currentLevel.id,
+                  nextLessonTarget?.level.id ?? currentLevel.id,
                   nextLessonTarget?.lesson.id
                 )
               }
-              className="inline-flex items-center gap-2 rounded-lg bg-[#22D399] px-5 py-2.5 text-sm font-semibold text-[#0B0E11] transition-colors hover:bg-[#1EC18B] cursor-pointer"
+              className="kz-btn kz-btn-light"
             >
-              <BookOpen className="h-4 w-4" />
-              Continue learning
-              <ArrowRight className="h-4 w-4" />
+              <Play className="h-4 w-4 fill-current" />
+              <span>Continue stage</span>
             </button>
+            <span className="text-xs font-mono text-white/55">
+              {learningProgress.completedLessons} of {learningProgress.totalLessons} lessons ·{' '}
+              {learningProgress.completionPct}% complete
+            </span>
           </div>
         </div>
+      </section>
 
-        {/* Multi-platform switcher */}
-        <div className="mt-6 border-t border-[#232B36] pt-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium uppercase tracking-[0.12em] text-[#6B7280] mr-1">
-                Your platforms:
-              </span>
-              {state.onboarding.addedPlatforms.map((platform) => {
-                const isActive = platform === state.activePlatform;
-                return (
-                  <button
-                    key={platform}
-                    type="button"
-                    onClick={() => setActivePlatform(platform)}
-                    className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                      isActive
-                        ? 'border-[#22D399] bg-[#22D399]/10 text-[#22D399]'
-                        : 'border-[#232B36] bg-[#171C23] text-[#9CA3AF] hover:border-[#374151] hover:text-[#F3F4F6]'
-                    }`}
-                  >
-                    <PlatformIcon platform={platform} className="h-3.5 w-3.5" />
-                    {platform}
-                    {platform === state.onboarding.primaryPlatform && (
-                      <span className="text-[10px] opacity-75">· Primary</span>
-                    )}
-                  </button>
-                );
-              })}
-
-              {remainingPlatforms.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setShowAddPlatform((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-[#374151] px-3 py-1.5 text-xs font-medium text-[#9CA3AF] transition-colors hover:border-[#38BDF8] hover:text-[#38BDF8] cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Add another platform
-                </button>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onNavigate('settings')}
-              className="text-xs font-medium text-[#9CA3AF] hover:text-[#F3F4F6] cursor-pointer"
-            >
-              Change country or equipment →
-            </button>
-          </div>
-
-          {showAddPlatform && remainingPlatforms.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-[#232B36] bg-[#0B0E11] p-3">
-              <span className="text-xs text-[#9CA3AF] mr-1">
-                Add a platform (your existing {state.activePlatform} progress is preserved):
-              </span>
-              {remainingPlatforms.map((platform) => (
+      {/* Multi-Platform Switcher Strip */}
+      <section className="kz-card p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="kz-section-label mr-1">Your platforms:</span>
+            {state.onboarding.addedPlatforms.map((platform) => {
+              const isActive = platform === state.activePlatform;
+              return (
                 <button
                   key={platform}
                   type="button"
-                  onClick={() => {
-                    addSecondaryPlatform(platform);
-                    setShowAddPlatform(false);
+                  onClick={() => setActivePlatform(platform)}
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer"
+                  style={{
+                    borderColor: isActive ? 'var(--primary)' : 'var(--line)',
+                    background: isActive ? 'var(--primary-soft)' : 'var(--bg)',
+                    color: isActive ? 'var(--primary)' : 'var(--muted)',
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#232B36] bg-[#171C23] px-2.5 py-1 text-xs font-medium text-[#F3F4F6] hover:border-[#22D399] hover:text-[#22D399] cursor-pointer"
                 >
                   <PlatformIcon platform={platform} className="h-3.5 w-3.5" />
-                  {platform}
+                  <span>{platform}</span>
                 </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+              );
+            })}
 
-      {/* Top KPI Summary Strip — 4 Equal Columns */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-[#232B36] bg-[#12161C] p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-[#9CA3AF]">
-            <span>{state.activePlatform} Path Progress</span>
-            <BookOpen className="h-4 w-4 text-[#22D399]" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-mono text-2xl font-bold tabular-nums text-[#F3F4F6]">
-              {learningProgress.completionPct}%
-            </span>
-            <span className="text-xs text-[#9CA3AF]">
-              Level {learningProgress.currentLevel.levelNumber} of {learningProgress.levels.length}
-            </span>
-          </div>
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#232B36]">
-            <div
-              className="h-full rounded-full bg-[#22D399] transition-all"
-              style={{ width: `${learningProgress.completionPct}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-[#232B36] bg-[#12161C] p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-[#9CA3AF]">
-            <span>Direct Monetization ({country.code})</span>
-            <Globe className="h-4 w-4 text-[#38BDF8]" />
-          </div>
-          <div className={`mt-2 text-base font-semibold ${availabilityColor}`}>
-            {monetization.directAvailability}
-          </div>
-          <p className="mt-1.5 text-xs text-[#9CA3AF]">
-            {monetization.verificationStatus} · {monetization.lastVerifiedDate}
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-[#232B36] bg-[#12161C] p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-[#9CA3AF]">
-            <span>Account Link Status</span>
-            <Link2 className="h-4 w-4 text-[#9CA3AF]" />
-          </div>
-          <div className="mt-2 text-base font-semibold text-[#F3F4F6]">
-            {activeChannel?.connectionState ?? 'Not connected'}
-          </div>
-          <p className="mt-1.5 text-xs text-[#9CA3AF]">
-            {activeChannel?.connectionState === 'Demo data'
-              ? 'Previewing sample metrics (no live OAuth)'
-              : 'Optional — learning works fully without linking'}
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-[#232B36] bg-[#12161C] p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-[#9CA3AF]">
-            <span>Logged Business Outcomes</span>
-            <TrendingUp className="h-4 w-4 text-[#22D399]" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-mono text-2xl font-bold tabular-nums text-[#F3F4F6]">
-              {manualTotals.inquiries + manualTotals.leads + manualTotals.sales}
-            </span>
-            <span className="text-xs text-[#9CA3AF]">real actions logged</span>
-          </div>
-          <p className="mt-1.5 text-xs text-[#9CA3AF]">
-            {manualTotals.clicks} clicks · {manualTotals.inquiries} inquiries · {manualTotals.sales}{' '}
-            sales
-          </p>
-        </div>
-      </section>
-
-      {/* Main 2-Column Workspace Grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Primary Column (7 cols): Next Lesson + Current Assignment + Monetization Reality */}
-        <div className="space-y-6 lg:col-span-7">
-          {/* Next Recommended Lesson & Practical Assignment */}
-          <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-5">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#22D399]">
-                  Up Next · Level {learningProgress.currentLevel.levelNumber}
-                </p>
-                <h2 className="mt-1 font-display text-lg font-semibold text-[#F3F4F6]">
-                  {learningProgress.currentLevel.title}
-                </h2>
-              </div>
-              <span className="font-mono text-xs tabular-nums text-[#9CA3AF]">
-                {learningProgress.completedLessons}/{learningProgress.totalLessons} lessons ·{' '}
-                {learningProgress.completedAssignments}/{learningProgress.levels.length} assignments
-              </span>
-            </div>
-
-            {nextLessonTarget ? (
-              <div className="mt-4 border-t border-[#232B36] pt-4">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="space-y-1">
-                    <div className="text-sm font-semibold text-[#F3F4F6]">
-                      {nextLessonTarget.lesson.title}
-                    </div>
-                    <p className="text-xs leading-relaxed text-[#9CA3AF]">
-                      {nextLessonTarget.lesson.summary}
-                    </p>
-                    <p className="text-xs text-[#6B7280]">
-                      Est. {nextLessonTarget.lesson.durationMinutes} min ·{' '}
-                      {nextLessonTarget.lesson.checklist.length} action checklist items
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onContinueLearning(nextLessonTarget.level.id, nextLessonTarget.lesson.id)
-                    }
-                    className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[#22D399] px-4 py-2 text-xs font-semibold text-[#0B0E11] hover:bg-[#1EC18B] cursor-pointer"
-                  >
-                    Open lesson
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="mt-4 flex items-center gap-2 border-t border-[#232B36] pt-4 text-sm text-[#22D399]">
-                <CheckCircle2 className="h-4 w-4" />
-                You completed all lessons in your {state.activePlatform} path!
-              </div>
-            )}
-
-            {/* Current Practical Assignment */}
-            <div className="mt-4 border-t border-[#232B36] pt-4">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-xs font-medium text-[#38BDF8]">
-                    Practical Assignment · {currentAssignmentSaved ? 'Saved' : 'Action needed'}
-                  </p>
-                  <p className="mt-0.5 text-sm font-medium text-[#F3F4F6]">
-                    {currentAssignment.title}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#9CA3AF]">{currentAssignment.prompt}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onContinueLearning(learningProgress.currentLevel.id)}
-                  className="shrink-0 text-xs font-medium text-[#38BDF8] hover:underline cursor-pointer"
-                >
-                  {currentAssignmentSaved ? 'Review submission →' : 'Complete assignment →'}
-                </button>
-              </div>
-            </div>
-          </section>
-
-          {/* Country-Specific Monetization Reality */}
-          <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#22D399]" />
-                <h2 className="font-display text-base font-semibold text-[#F3F4F6]">
-                  How {state.activePlatform} Monetization Works in {country.name}
-                </h2>
-              </div>
+            {remainingPlatforms.length > 0 && (
               <button
                 type="button"
-                onClick={() => onNavigate('platforms')}
-                className="text-xs font-medium text-[#38BDF8] hover:underline cursor-pointer"
+                onClick={() => setShowAddPlatform((prev) => !prev)}
+                className="inline-flex items-center gap-1 rounded-full border border-dashed px-3 py-1.5 text-xs font-medium cursor-pointer"
+                style={{ borderColor: 'var(--line-strong)', color: 'var(--muted)' }}
               >
-                Compare all 7 platforms →
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add platform</span>
               </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('discover', undefined, 'platforms')}
+            className="text-xs font-semibold hover:underline cursor-pointer"
+            style={{ color: 'var(--primary)' }}
+          >
+            Compare {country.name} rules →
+          </button>
+        </div>
+
+        {showAddPlatform && remainingPlatforms.length > 0 && (
+          <div
+            className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border p-3"
+            style={{ background: 'var(--bg)', borderColor: 'var(--line)' }}
+          >
+            <span className="text-xs mr-1" style={{ color: 'var(--muted)' }}>
+              Add platform (progress preserved):
+            </span>
+            {remainingPlatforms.map((platform) => (
+              <button
+                key={platform}
+                type="button"
+                onClick={() => {
+                  addSecondaryPlatform(platform);
+                  setShowAddPlatform(false);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium cursor-pointer"
+                style={{ borderColor: 'var(--line)', background: 'var(--surface)' }}
+              >
+                <PlatformIcon platform={platform} className="h-3.5 w-3.5" />
+                <span>{platform}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* FIGMA DASHBOARD GRID: JOURNEY LINE + NEXT BEST ACTION */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Current Journey Stepper */}
+        <section className="kz-card p-6 lg:col-span-7 flex flex-col justify-between">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="kz-section-label">CURRENT JOURNEY</span>
+              <h3 className="mt-1.5 font-display text-xl font-semibold">
+                {state.activePlatform} Growth Path
+              </h3>
             </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('learn')}
+              className="inline-flex items-center gap-1 text-xs font-bold cursor-pointer"
+              style={{ color: 'var(--primary)' }}
+            >
+              <span>Open roadmap</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="border-t border-[#232B36] pt-3">
-                <p className="text-xs font-medium uppercase tracking-[0.1em] text-[#9CA3AF]">
-                  Direct Platform Payouts
-                </p>
-                <p className={`mt-1 text-sm font-semibold ${availabilityColor}`}>
-                  {monetization.directAvailability}
-                </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#9CA3AF]">
-                  {monetization.directSummary}
-                </p>
-              </div>
-
-              <div className="border-t border-[#232B36] pt-3">
-                <p className="text-xs font-medium uppercase tracking-[0.1em] text-[#9CA3AF]">
-                  Indirect Income Paths (Available Worldwide)
-                </p>
-                <ul className="mt-2 space-y-1.5 text-xs text-[#D1D5DB]">
-                  {monetization.indirectMethods.slice(0, 3).map((method) => (
-                    <li key={method} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#22D399]" />
-                      <span>{method}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+          <div className="my-6">
+            <div className="flex items-center">
+              {journeyDots.map((lvl, idx) => {
+                const done = lvl.lessons.every((l) => state.completedLessonIds.includes(l.id));
+                const isNow = lvl.id === currentLevel.id && !done;
+                return (
+                  <div key={lvl.id} className="flex flex-1 items-center last:flex-none">
+                    <button
+                      type="button"
+                      onClick={() => onContinueLearning(lvl.id)}
+                      title={`Stage ${lvl.levelNumber}: ${lvl.title}`}
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full border text-xs font-bold transition-all cursor-pointer"
+                      style={{
+                        background: done ? 'var(--primary)' : 'var(--surface)',
+                        borderColor: done || isNow ? 'var(--primary)' : 'var(--line-strong)',
+                        color: done ? '#fff' : isNow ? 'var(--primary)' : 'var(--muted)',
+                        boxShadow: isNow ? '0 0 0 5px var(--primary-soft)' : 'none',
+                      }}
+                    >
+                      {done ? <Check className="h-3.5 w-3.5" /> : lvl.levelNumber}
+                    </button>
+                    {idx < journeyDots.length - 1 && (
+                      <div
+                        className="h-[2px] flex-1"
+                        style={{ background: done ? 'var(--primary)' : 'var(--line)' }}
+                      />
+                    )}
+                  </div>
+                );
+              })}
             </div>
+            <div className="mt-2.5 hidden sm:flex justify-between text-[10px]" style={{ color: 'var(--muted)' }}>
+              {journeyDots.map((lvl) => (
+                <span
+                  key={lvl.id}
+                  className="w-1/5 truncate text-center font-medium"
+                  style={{
+                    color: lvl.id === currentLevel.id ? 'var(--primary)' : 'var(--muted)',
+                  }}
+                >
+                  {lvl.title.split(' ').slice(0, 2).join(' ')}
+                </span>
+              ))}
+            </div>
+          </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#232B36] pt-3 text-xs text-[#6B7280]">
-              <span>
-                Status: {monetization.verificationStatus} · Verified: {monetization.lastVerifiedDate}
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-xs"
+            style={{ borderColor: 'var(--line)' }}
+          >
+            <div>
+              <strong style={{ color: 'var(--primary)' }}>{learningProgress.completionPct}%</strong>{' '}
+              complete ·{' '}
+              <span style={{ color: 'var(--muted)' }}>
+                {learningProgress.completedLessons}/{learningProgress.totalLessons} lessons ·{' '}
+                {learningProgress.completedAssignments}/{learningProgress.levels.length} tasks saved
               </span>
-              {monetization.officialSources[0] && (
+            </div>
+            <span className="font-mono text-[11px]" style={{ color: 'var(--success)' }}>
+              {monetization.directAvailability} ({country.code})
+            </span>
+          </div>
+        </section>
+
+        {/* Next Best Action + Niche / AI Shortcut */}
+        <section className="kz-card p-6 lg:col-span-5 flex flex-col justify-between relative">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="kz-section-label">YOUR NICHE &amp; NEXT STEP</span>
+              <h3 className="mt-2 font-display text-lg font-semibold leading-snug">
+                {state.onboarding.selectedNiche?.title || 'Define your niche direction'}
+              </h3>
+            </div>
+            <span
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl"
+              style={{ background: 'var(--primary-soft)', color: 'var(--primary)' }}
+            >
+              <Sparkles className="h-5 w-5" />
+            </span>
+          </div>
+
+          <p className="mt-2.5 text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
+            {state.onboarding.selectedNiche?.angle ||
+              'Turn your real skills, trade, or passion into a focused topic people search for and trust.'}
+          </p>
+
+          <div className="mt-5 flex flex-wrap items-center gap-3 pt-4 border-t" style={{ borderColor: 'var(--line)' }}>
+            <button
+              type="button"
+              onClick={() => onNavigate('discover', undefined, 'niche')}
+              className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer"
+              style={{ color: 'var(--primary)' }}
+            >
+              <span>{state.onboarding.selectedNiche ? 'Refine niche' : 'Start niche workshop'}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+            <span style={{ color: 'var(--line-strong)' }}>·</span>
+            <button
+              type="button"
+              onClick={() =>
+                onOpenAiCoach(
+                  `Suggest 2 realistic content ideas for ${field.label} on ${state.activePlatform} in ${country.name}.`
+                )
+              }
+              className="inline-flex items-center gap-1 text-xs font-semibold cursor-pointer"
+              style={{ color: 'var(--muted)' }}
+            >
+              <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--primary)' }} />
+              <span>Brainstorm with AI</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      {/* REAL VERIFIED EXAMPLES & COUNTRY MONETIZATION ROW */}
+      <section className="space-y-4">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <span className="kz-section-label">REAL PROOF IN {country.name.toUpperCase()}</span>
+            <h2 className="mt-1 font-display text-2xl font-medium tracking-tight">
+              Verified examples matched to your path
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('discover', undefined, 'stories')}
+            className="inline-flex items-center gap-1 text-xs font-bold cursor-pointer"
+            style={{ color: 'var(--primary)' }}
+          >
+            <span>Browse all stories</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {recommendedStories.map((story) => (
+            <article key={story.id} className="kz-card p-5 flex flex-col justify-between gap-3">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
+                    <Award className="h-4 w-4" style={{ color: 'var(--primary)' }} />
+                    <span>{story.name}</span>
+                  </span>
+                  <span
+                    className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                    style={{
+                      background:
+                        story.verificationStatus === 'Verified Public Example'
+                          ? 'var(--success-soft)'
+                          : 'var(--warning-soft)',
+                      color:
+                        story.verificationStatus === 'Verified Public Example'
+                          ? 'var(--success)'
+                          : 'var(--warning)',
+                    }}
+                  >
+                    {story.verificationStatus}
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px]" style={{ color: 'var(--muted)' }}>
+                  {story.countryName} · {story.platform} · {story.niche}
+                </p>
+                <p className="mt-2.5 text-xs leading-relaxed">{story.beginnerLesson}</p>
+              </div>
+              <div className="flex items-center justify-between pt-2.5 border-t text-[11px]" style={{ borderColor: 'var(--line)' }}>
+                <span style={{ color: 'var(--muted)' }}>{story.sourceLabel}</span>
                 <a
-                  href={monetization.officialSources[0].url}
+                  href={story.publicUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[#9CA3AF] hover:text-[#F3F4F6]"
+                  className="inline-flex items-center gap-1 font-semibold hover:underline"
+                  style={{ color: 'var(--primary)' }}
                 >
-                  Official policy source
+                  <span>Inspect</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
-              )}
-            </div>
-          </section>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* FIGMA OPPORTUNITIES WORTH EXPLORING */}
+      <section className="space-y-4">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <span className="kz-section-label">MATCHED TO YOUR GOALS</span>
+            <h2 className="mt-1 font-display text-2xl font-medium tracking-tight">
+              Opportunities &amp; people to grow with
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('connections')}
+            className="inline-flex items-center gap-1 text-xs font-bold cursor-pointer"
+            style={{ color: 'var(--primary)' }}
+          >
+            <span>Explore network</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
         </div>
 
-        {/* Secondary Column (5 cols): Active Niche, Local Stories, Analytics & Optional Experts */}
-        <div className="space-y-6 lg:col-span-5">
-          {/* Active Niche Direction */}
-          <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Compass className="h-4 w-4 text-[#38BDF8]" />
-                <h2 className="font-display text-base font-semibold text-[#F3F4F6]">
-                  Your Niche Direction
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('niche')}
-                className="text-xs font-medium text-[#38BDF8] hover:underline cursor-pointer"
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {state.opportunities.slice(0, 2).map((opp, idx) => (
+            <button
+              key={opp.id}
+              type="button"
+              onClick={() => onNavigate('connections', opp.id)}
+              className="kz-card flex items-center gap-4 p-4 text-left transition-all hover:translate-x-0.5 cursor-pointer"
+            >
+              <span
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl"
+                style={{
+                  background: idx === 0 ? 'var(--coral-soft)' : 'var(--primary-soft)',
+                  color: idx === 0 ? 'var(--coral)' : 'var(--primary)',
+                }}
               >
-                {state.onboarding.selectedNiche ? 'Refine niche →' : 'Start workshop →'}
-              </button>
-            </div>
+                {idx === 0 ? <Users className="h-5 w-5" /> : <Briefcase className="h-5 w-5" />}
+              </span>
+              <div className="min-w-0 flex-1">
+                <small className="font-mono text-[10px] uppercase tracking-[0.1em]" style={{ color: 'var(--muted)' }}>
+                  {opp.compensationType} · {opp.ownerLocation}
+                </small>
+                <h3 className="mt-0.5 font-display text-sm font-semibold truncate">{opp.title}</h3>
+                <p className="mt-0.5 text-xs truncate" style={{ color: 'var(--muted)' }}>
+                  {opp.productOrService}
+                </p>
+              </div>
+              <Bookmark className="h-4 w-4 shrink-0" style={{ color: 'var(--muted)' }} />
+            </button>
+          ))}
+        </div>
 
-            {state.onboarding.selectedNiche ? (
-              <div className="mt-3 space-y-1.5 border-t border-[#232B36] pt-3">
-                <div className="text-sm font-semibold text-[#F3F4F6]">
-                  {state.onboarding.selectedNiche.title}
+        {/* Figma 3-Card People Preview */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {recommendedPeople.map((person) => (
+            <article key={person.id} className="kz-card p-5 flex flex-col justify-between">
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <Avatar
+                    name={person.name}
+                    initials={person.initials}
+                    avatarUrl={person.avatarUrl}
+                    size="md"
+                  />
+                  <span className="text-[11px] font-medium" style={{ color: 'var(--muted)' }}>
+                    {person.location}
+                  </span>
                 </div>
-                <p className="text-xs leading-relaxed text-[#9CA3AF]">
-                  {state.onboarding.selectedNiche.angle}
+                <h3 className="mt-3 font-display text-sm font-semibold">{person.name}</h3>
+                <p className="text-xs font-medium" style={{ color: 'var(--primary)' }}>
+                  {person.roleLabel}
                 </p>
-                <p className="text-xs text-[#6B7280]">
-                  Target audience: {state.onboarding.selectedNiche.audience}
+                <p className="mt-2 text-xs leading-relaxed line-clamp-2" style={{ color: 'var(--muted)' }}>
+                  {person.bio}
                 </p>
-              </div>
-            ) : (
-              <div className="mt-3 border-t border-[#232B36] pt-3">
-                <p className="text-xs leading-relaxed text-[#9CA3AF]">
-                  Not sure what to post yet? Use CARBON’s guided Niche Workshop to turn your real
-                  skills, work, or interests into a clear, realistic topic direction.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('niche')}
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#22D399] hover:underline cursor-pointer"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Discover your niche
-                </button>
-              </div>
-            )}
-          </section>
-
-          {/* Local & Relevant Success Stories */}
-          <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Award className="h-4 w-4 text-[#22D399]" />
-                <h2 className="font-display text-base font-semibold text-[#F3F4F6]">
-                  Real Examples to Learn From
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('stories')}
-                className="text-xs font-medium text-[#38BDF8] hover:underline cursor-pointer"
-              >
-                Browse all →
-              </button>
-            </div>
-
-            <div className="mt-3 divide-y divide-[#232B36] border-t border-[#232B36]">
-              {recommendedStories.map((story) => (
-                <div key={story.id} className="py-3 first:pt-3 last:pb-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-[#F3F4F6]">{story.name}</span>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {person.skills.slice(0, 2).map((skill) => (
                     <span
-                      className={`text-[11px] font-medium ${
-                        story.verificationStatus === 'Verified Public Example'
-                          ? 'text-[#22D399]'
-                          : 'text-[#F59E0B]'
-                      }`}
+                      key={skill}
+                      className="rounded-full border px-2.5 py-0.5 text-[10px]"
+                      style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}
                     >
-                      {story.verificationStatus}
+                      {skill}
                     </span>
-                  </div>
-                  <p className="mt-0.5 text-xs text-[#6B7280]">
-                    {story.countryName} · {story.platform} · {story.niche}
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#9CA3AF]">
-                    Takeaway: {story.beginnerLesson}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Attention vs. Business Snapshot + Optional Expert Support */}
-          <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Target className="h-4 w-4 text-[#38BDF8]" />
-                <h2 className="font-display text-base font-semibold text-[#F3F4F6]">
-                  Attention vs. Business Focus
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('analytics')}
-                className="text-xs font-medium text-[#38BDF8] hover:underline cursor-pointer"
-              >
-                Log outcomes →
-              </button>
-            </div>
-
-            <p className="text-xs leading-relaxed text-[#9CA3AF]">
-              Views alone do not pay bills. Track your learning consistency alongside real-world
-              inquiries, leads, link clicks, and sales in Progress &amp; Analytics.
-            </p>
-
-            <div className="border-t border-[#232B36] pt-3 flex items-center justify-between gap-3">
-              <div className="flex items-start gap-2.5">
-                <Users className="mt-0.5 h-4 w-4 shrink-0 text-[#9CA3AF]" />
-                <div className="text-xs text-[#9CA3AF]">
-                  <span className="font-medium text-[#F3F4F6]">Need a video editor or designer later?</span>{' '}
-                  Learning DIY basics is always free; hiring or collaborating is completely optional.
+                  ))}
                 </div>
               </div>
+
               <button
                 type="button"
-                onClick={() => onNavigate('experts')}
-                className="shrink-0 text-xs font-medium text-[#9CA3AF] hover:text-[#F3F4F6] cursor-pointer"
+                onClick={() => toggleConnectProfile(person.id)}
+                className="mt-4 flex w-full items-center justify-center gap-1.5 border-t pt-3 text-xs font-bold cursor-pointer"
+                style={{
+                  borderColor: 'var(--line)',
+                  color: person.connected ? 'var(--success)' : 'var(--primary)',
+                }}
               >
-                Find Experts →
+                {person.connected ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Connected</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Connect</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </>
+                )}
               </button>
-            </div>
-          </section>
+            </article>
+          ))}
         </div>
-      </div>
+      </section>
+
+      {/* Honest Country Monetization Footer Banner */}
+      <section className="kz-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex items-start gap-3 text-xs">
+          <Globe className="h-4 w-4 shrink-0 mt-0.5" style={{ color: 'var(--primary)' }} />
+          <div>
+            <strong>
+              {country.name} · {state.activePlatform} Direct Monetization:{' '}
+              <span style={{ color: 'var(--primary)' }}>{monetization.directAvailability}</span>.
+            </strong>{' '}
+            <span style={{ color: 'var(--muted)' }}>{monetization.directSummary}</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => onNavigate('progress')}
+          className="shrink-0 text-xs font-bold hover:underline cursor-pointer"
+          style={{ color: 'var(--primary)' }}
+        >
+          Log business outcomes →
+        </button>
+      </section>
     </div>
   );
 }

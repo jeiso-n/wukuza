@@ -2,35 +2,40 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import type {
   ActiveRolePerspective,
   CampaignResultEntry,
-  CarbonState,
   GrowthIndexWeights,
+  KuzavaneState,
   ManualOutcomeLog,
   OnboardingProfile,
   Opportunity,
   OpportunityApplication,
   SocialPlatform,
-} from '../types/carbon';
-import { createInitialCarbonState } from '../data/seedData';
+  ThemeMode,
+} from '../types/kuzavane';
+import { createInitialKuzavaneState } from '../data/seedData';
 import {
   calculateGrowthIndex,
   computeLearningPathProgress,
   DEFAULT_GROWTH_WEIGHTS,
   normalizeWeights,
-} from '../lib/carbonEngine';
+} from '../lib/kuzavaneEngine';
 
-const STORAGE_KEY = 'carbon_prototype_state_v2';
+export const KUZAVANE_STORAGE_KEY = 'kuzavane_state_v1';
+export const LEGACY_CARBON_STORAGE_KEY = 'carbon_prototype_state_v2';
 
 interface ToastMessage {
   id: string;
   text: string;
 }
 
-interface CarbonContextValue {
-  state: CarbonState;
+interface KuzavaneContextValue {
+  state: KuzavaneState;
   growthIndex: ReturnType<typeof calculateGrowthIndex>;
   learningProgress: ReturnType<typeof computeLearningPathProgress>;
+  totalXp: number;
   toast: ToastMessage | null;
   dismissToast: () => void;
+  toggleTheme: () => void;
+  setTheme: (theme: ThemeMode) => void;
   completeOnboarding: (profile: OnboardingProfile) => void;
   skipToDemoProfile: () => void;
   restartOnboarding: () => void;
@@ -68,29 +73,38 @@ interface CarbonContextValue {
   resetDemoData: () => void;
 }
 
-const CarbonContext = createContext<CarbonContextValue | null>(null);
+const KuzavaneContext = createContext<KuzavaneContextValue | null>(null);
 
-function loadInitialState(): CarbonState {
-  if (typeof window === 'undefined') return createInitialCarbonState({ onboardingCompleted: false });
+/**
+ * Safely hydrates persisted Kuzavane state and migrates legacy
+ * `carbon_prototype_state_v2` data without losing user progress.
+ */
+export function hydrateStateFromStorage(raw: string | null): KuzavaneState {
+  const fallback = createInitialKuzavaneState({ onboardingCompleted: false });
+  if (!raw) return fallback;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createInitialCarbonState({ onboardingCompleted: false });
-    const parsed = JSON.parse(raw) as Partial<CarbonState>;
-    const fallback = createInitialCarbonState({ onboardingCompleted: false });
+    const parsed = JSON.parse(raw) as Partial<KuzavaneState>;
+    const theme: ThemeMode = parsed.theme === 'dark' ? 'dark' : 'light';
     return {
       ...fallback,
       ...parsed,
+      theme,
       onboarding: {
         ...fallback.onboarding,
         ...(parsed.onboarding ?? {}),
+        selectedField: parsed.onboarding?.selectedField ?? fallback.onboarding.selectedField,
         equipment: {
           ...fallback.onboarding.equipment,
           ...(parsed.onboarding?.equipment ?? {}),
         },
       },
       profiles: Array.isArray(parsed.profiles) ? parsed.profiles : fallback.profiles,
-      opportunities: Array.isArray(parsed.opportunities) ? parsed.opportunities : fallback.opportunities,
-      collaborations: Array.isArray(parsed.collaborations) ? parsed.collaborations : fallback.collaborations,
+      opportunities: Array.isArray(parsed.opportunities)
+        ? parsed.opportunities
+        : fallback.opportunities,
+      collaborations: Array.isArray(parsed.collaborations)
+        ? parsed.collaborations
+        : fallback.collaborations,
       completedLessonIds: Array.isArray(parsed.completedLessonIds)
         ? parsed.completedLessonIds
         : fallback.completedLessonIds,
@@ -108,19 +122,44 @@ function loadInitialState(): CarbonState {
       growthWeights: parsed.growthWeights ?? fallback.growthWeights,
     };
   } catch {
-    return createInitialCarbonState({ onboardingCompleted: false });
+    return fallback;
   }
 }
 
-export function CarbonProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<CarbonState>(loadInitialState);
+function loadInitialState(): KuzavaneState {
+  if (typeof window === 'undefined') {
+    return createInitialKuzavaneState({ onboardingCompleted: false });
+  }
+  try {
+    const currentRaw = window.localStorage.getItem(KUZAVANE_STORAGE_KEY);
+    if (currentRaw) return hydrateStateFromStorage(currentRaw);
+
+    // Safe migration from legacy CARBON localStorage key
+    const legacyRaw = window.localStorage.getItem(LEGACY_CARBON_STORAGE_KEY);
+    if (legacyRaw) {
+      const migrated = hydrateStateFromStorage(legacyRaw);
+      window.localStorage.setItem(KUZAVANE_STORAGE_KEY, JSON.stringify(migrated));
+      return migrated;
+    }
+    return createInitialKuzavaneState({ onboardingCompleted: false });
+  } catch {
+    return createInitialKuzavaneState({ onboardingCompleted: false });
+  }
+}
+
+export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<KuzavaneState>(loadInitialState);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   useEffect(() => {
+    document.documentElement.dataset.theme = state.theme;
+  }, [state.theme]);
+
+  useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.localStorage.setItem(KUZAVANE_STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // Ignore storage quota errors in sandboxed iframes
+      // Ignore storage quota errors in restricted frames
     }
   }, [state]);
 
@@ -153,12 +192,30 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
     [state.activePlatform, state.completedLessonIds, state.assignmentResponses]
   );
 
-  const value: CarbonContextValue = {
+  const totalXp = useMemo(() => {
+    const activityXp = state.completedActivityIds.length * 30;
+    const lessonXp = state.completedLessonIds.length * 15;
+    const assignmentXp =
+      Object.values(state.assignmentResponses).filter((v) => v.trim().length >= 10).length * 25;
+    return activityXp + lessonXp + assignmentXp;
+  }, [state.completedActivityIds, state.completedLessonIds, state.assignmentResponses]);
+
+  const value: KuzavaneContextValue = {
     state,
     growthIndex,
     learningProgress,
+    totalXp,
     toast,
     dismissToast: () => setToast(null),
+    toggleTheme: () => {
+      setState((prev) => ({
+        ...prev,
+        theme: prev.theme === 'dark' ? 'light' : 'dark',
+      }));
+    },
+    setTheme: (theme) => {
+      setState((prev) => ({ ...prev, theme }));
+    },
     completeOnboarding: (profile) => {
       const added = profile.addedPlatforms.includes(profile.primaryPlatform)
         ? profile.addedPlatforms
@@ -172,11 +229,13 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
         },
         activePlatform: profile.primaryPlatform,
       }));
-      showToast(`Personalized ${profile.primaryPlatform} learning path ready!`);
+      showToast(`Your ${profile.primaryPlatform} growth path in Kuzavane is ready!`);
     },
     skipToDemoProfile: () => {
-      const demo = createInitialCarbonState({ onboardingCompleted: true });
-      setState(demo);
+      setState((prev) => ({
+        ...createInitialKuzavaneState({ onboardingCompleted: true }),
+        theme: prev.theme,
+      }));
       showToast('Loaded Uganda YouTube learner demo profile');
     },
     restartOnboarding: () => {
@@ -241,7 +300,7 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
           [assignmentId]: response,
         },
       }));
-      showToast('Saved practical assignment response');
+      showToast('Saved practical reflection & assignment');
     },
     saveSelectedNiche: (niche) => {
       setState((prev) => ({
@@ -283,8 +342,8 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
       if (targetName) {
         showToast(
           nowConnected
-            ? `Saved ${targetName} to your expert contacts (Demo)`
-            : `Removed ${targetName} from contacts`
+            ? `Saved ${targetName} to your connections (Demo)`
+            : `Removed ${targetName} from connections`
         );
       }
     },
@@ -293,7 +352,7 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
         ...opp,
         id: `opp-${Date.now()}`,
         ownerId: 'prof-kato',
-        ownerName: state.onboarding.displayName || 'CARBON Learner',
+        ownerName: state.onboarding.displayName || 'Kuzavane Learner',
         ownerLocation: state.onboarding.countryCode,
         status: 'Open',
         createdAt: new Date().toISOString().slice(0, 10),
@@ -350,7 +409,11 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
                 ...collab,
                 workflow: collab.workflow.map((step) => {
                   if (step.stepNumber < stepNumber) {
-                    return { ...step, status: 'completed', completedDate: step.completedDate ?? 'Dec 06' };
+                    return {
+                      ...step,
+                      status: 'completed',
+                      completedDate: step.completedDate ?? 'Dec 10',
+                    };
                   }
                   if (step.stepNumber === stepNumber) {
                     return { ...step, status: 'active' };
@@ -366,7 +429,7 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
       const entry: CampaignResultEntry = {
         ...result,
         id: `res-${Date.now()}`,
-        date: 'Dec 06',
+        date: 'Dec 10',
       };
       setState((prev) => ({
         ...prev,
@@ -446,10 +509,13 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
       setState((prev) => ({ ...prev, simulateInsufficientData }));
     },
     resetDemoData: () => {
-      const fresh = createInitialCarbonState({ onboardingCompleted: true });
-      setState(fresh);
+      setState((prev) => ({
+        ...createInitialKuzavaneState({ onboardingCompleted: true }),
+        theme: prev.theme,
+      }));
       try {
-        window.localStorage.removeItem(STORAGE_KEY);
+        window.localStorage.removeItem(KUZAVANE_STORAGE_KEY);
+        window.localStorage.removeItem(LEGACY_CARBON_STORAGE_KEY);
       } catch {
         // Ignore
       }
@@ -457,11 +523,11 @@ export function CarbonProvider({ children }: { children: React.ReactNode }) {
     },
   };
 
-  return <CarbonContext.Provider value={value}>{children}</CarbonContext.Provider>;
+  return <KuzavaneContext.Provider value={value}>{children}</KuzavaneContext.Provider>;
 }
 
-export function useCarbon() {
-  const ctx = useContext(CarbonContext);
-  if (!ctx) throw new Error('useCarbon must be used within CarbonProvider');
+export function useKuzavane() {
+  const ctx = useContext(KuzavaneContext);
+  if (!ctx) throw new Error('useKuzavane must be used within KuzavaneProvider');
   return ctx;
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 interface AvatarProps {
   src?: string;
+  avatarUrl?: string;
   name: string;
   initials: string;
   size?: 'sm' | 'md' | 'lg';
@@ -9,21 +10,23 @@ interface AvatarProps {
 
 const SIZE_CLASSES: Record<NonNullable<AvatarProps['size']>, string> = {
   sm: 'h-9 w-9 text-xs',
-  md: 'h-11 w-11 text-sm',
+  md: 'h-12 w-12 text-sm',
   lg: 'h-16 w-16 text-lg',
 };
 
-export function Avatar({ src, name, initials, size = 'md' }: AvatarProps) {
+export function Avatar({ src, avatarUrl, name, initials, size = 'md' }: AvatarProps) {
   const [failed, setFailed] = useState(false);
+  const resolvedSrc = src ?? avatarUrl;
 
-  if (src && !failed) {
+  if (resolvedSrc && !failed) {
     return (
       <img
-        src={src}
+        src={resolvedSrc}
         alt={`${name} portrait`}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className={`${SIZE_CLASSES[size]} shrink-0 rounded-lg border border-[#232B36] object-cover bg-[#171D25]`}
+        className={`${SIZE_CLASSES[size]} shrink-0 rounded-full border-2 object-cover`}
+        style={{ borderColor: 'var(--surface)', background: 'var(--surface-2)' }}
       />
     );
   }
@@ -31,7 +34,8 @@ export function Avatar({ src, name, initials, size = 'md' }: AvatarProps) {
   return (
     <div
       aria-label={`${name} avatar`}
-      className={`${SIZE_CLASSES[size]} shrink-0 flex items-center justify-center rounded-lg border border-[#2A3442] bg-[#171D25] font-display font-semibold text-[#22D399]`}
+      className={`${SIZE_CLASSES[size]} shrink-0 flex items-center justify-center rounded-full border-2 font-display font-bold text-white`}
+      style={{ borderColor: 'var(--surface)', background: 'var(--primary)' }}
     >
       {initials}
     </div>

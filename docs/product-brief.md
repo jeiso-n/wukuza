@@ -1,27 +1,29 @@
-# CARBON — Product Brief (Education-First Reorientation)
+# KUZAVANE — Product Brief
 
-**Product Name:** CARBON  
-**Tagline:** *Build it. Show it. Grow it.*  
-**Category:** Social Media Education & Digital Business Growth Platform  
-**Competition:** Huawei ICT Competition
+**Product Name:** KUZAVANE *(formerly CARBON)*  
+**Brand Philosophy:** *Grow with Direction.*  
+**Tagline:** *Learn. Connect. Grow. Earn.*  
+**Etymology:** **KUZA** (Growth, development, progress) + **VANE** (Direction, guidance, navigation)  
+**Category:** Social Media Education, AI Growth Guidance & Purposeful Collaboration Platform  
+**Competition:** Huawei ICT Competition — Team ArkOn
 
 ---
 
 ## 1. Mission & Positioning
 
-CARBON teaches ordinary people how social media platforms work, how direct and indirect monetization operate in their specific country, and how to turn their existing skills, work, products, or interests into sustainable income.
+Kuzavane teaches ordinary skilled people how social media platforms actually work, how direct and indirect monetization operate in their specific country, and how to turn existing skills, services, entertainment, products, or knowledge into sustainable opportunities.
 
-- **What CARBON IS:** A guided, country-aware learning and business-growth ecosystem supporting both on-camera and faceless creators starting with everyday smartphones.
-- **What CARBON IS NOT:** Another social media network, a get-rich-quick scheme, or an influencer-only agency. It never promises overnight fame or guaranteed earnings.
+- **What Kuzavane IS:** An interactive, country-aware learning, AI coaching, and optional collaboration platform supporting both on-camera and faceless paths starting with everyday smartphones.
+- **What Kuzavane IS NOT:** Another social media network, a passive video course site, or a get-rich-quick scheme. It never promises overnight fame or guaranteed earnings.
 
-## 2. Core Learner Journey
+## 2. Core User Journey
 
-1. **First-Time Visitor Introduction (`WelcomeIntroView`):** Explains what CARBON is, why social media is more than scrolling across diverse real-world crafts (teaching, software, farming, animation, small business, students, photography), the 5-step CARBON growth method, and real local/global examples before asking for any personal details. Returning users bypass the introduction straight to `My Growth` and can revisit the introduction anytime from `Profile & Settings`.
-2. **Personalized 7-Step Onboarding (Uganda Default):** Country Selection → Primary Platform → **Country- & Platform-Matched Real Examples** (e.g., Kasuku & Rico Animations for Uganda + YouTube, Kenyan agricultural educators for Kenya + YouTube, or honest regional/illustrative fallbacks) → Country Monetization Reality → Goals & Skills → Face/Faceless & Smartphone-First Equipment → Personalized Learning Path Ready (with one-click *Skip to Demo Profile*).
-3. **Structured Multi-Platform Education:**
-   - **YouTube (Complete 8-Level Journey):** Fundamentals → Country Monetization → Niche Discovery → Channel Setup → Policy Green/Red Flags → Face vs. Faceless Production & Equipment-Matched Tools → Audience Growth & Retention → Sustainable Business Expansion.
-   - **TikTok, Instagram, Facebook, LinkedIn, X, Pinterest:** Structured 11-dimension platform orientation guides + starter levels and practical assignments.
-3. **Country-Honest Monetization Education:** Separates **Direct Platform Payouts** (verified for Uganda, Kenya, Rwanda, Nigeria, UK, US; honest `"Needs verification"` elsewhere) from **Indirect Income Paths** (services, products, clients, workshops, sponsorships) that work worldwide.
-4. **Guided Niche Discovery & Real Local Stories:** Helps learners derive topics from skills they already possess and study verified public Ugandan/regional/international channels alongside clearly labeled illustrative patterns.
-5. **Honest Measurement:** Tracks learning consistency and manual real-world outcomes (link clicks, inquiries, leads, sales) separately from top-of-funnel views/followers, using clear `Demo data` vs. `Not connected` vs. `Connection planned` labels.
-6. **Optional Expert Support (`Find Experts`):** Hiring video editors, videographers, designers, or collaborators—and exploring the interactive Ecosystem Network—are available as optional supporting features that never block free DIY learning.
+1. **Editorial Welcome Screen (`WelcomeIntroView`):** Introduces Kuzavane's KV brand identity, central message (*"Your skills deserve an audience — You have the skill. The world just hasn't discovered it yet."*), 3 growth pillars, and verified public examples (**Kasuku**, **Rico Animations**, **Omulimi Nomulunzi**, **Fireship**) before asking for personal details.
+2. **Country-Aware 7-Step Onboarding (`OnboardingFlow`, Uganda Default):** Country selection (20 searchable countries) → Primary platform (7 platforms) → Country- & platform-matched real examples → Direct vs. Indirect country monetization reality → Unified field (8 fields including **Entertainment** + subfields), goal & skills → Face/faceless & smartphone-first equipment → Personalized learning path ready (plus one-click *Skip to Demo*).
+3. **Interactive Learning Roadmap (`LearnView`):** 8-stage YouTube curriculum + guides for TikTok, Instagram, Facebook, LinkedIn, X, and Pinterest, combining connected progression nodes, milestones, XP, 6 field-personalized interactive challenge types, practical reflections, Level 5 Green/Red flags, and Level 6 equipment-matched tools.
+4. **Kuzavane AI Coach (`AiCoachView`):** Secure server-side Google Gemini integration offering three modes — **AI Coach**, **Personalized Skill & Niche Guidance**, and **Contextual Lesson Support** — using strictly non-PII profile context with honest unconfigured/error handling.
+5. **Unified Discover, Connections & Progress Hubs:**
+   - **Discover:** Platforms & country monetization comparator, guided Niche Workshop, and Verified Public vs. Illustrative Success Stories.
+   - **Connections:** DIY-first optional expert directory (with Entertainment and field filters), collaboration briefs, 8-stage workspace, and interactive Ecosystem Network.
+   - **My Progress:** Level/XP hero, skill meters, milestones, Manual Business Outcome Logger, separated Attention vs. Business analytics (`Demo data`), and provisional Growth Index (`35/25/20/20`).
+   - **Profile:** Figma-styled profile hero, editable country/field/platform/gear preferences, light/dark mode toggle, KV logo download, and session controls.

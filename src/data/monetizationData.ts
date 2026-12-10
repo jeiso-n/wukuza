@@ -2,7 +2,7 @@ import type {
   CountryPlatformMonetization,
   CountryRecord,
   SocialPlatform,
-} from '../types/carbon';
+} from '../types/kuzavane';
 
 export const LAST_VERIFIED_DATE = '2026-12-05';
 
@@ -778,13 +778,13 @@ export function getCountryPlatformMonetization(
     countryName: country.name,
     platform,
     directAvailability: 'Needs verification',
-    directSummary: `Direct ${platform} creator payout availability for ${country.name} has not yet been verified in CARBON’s database. Check ${platform}’s official country eligibility documentation before relying on direct platform payouts. Indirect monetization (services, products, clients, sponsorships) remains viable anywhere.`,
+    directSummary: `Direct ${platform} creator payout availability for ${country.name} has not yet been verified in Kuzavane’s database. Check ${platform}’s official country eligibility documentation before relying on direct platform payouts. Indirect monetization (services, products, clients, sponsorships) remains viable anywhere.`,
     supportedFeatures: ['Needs verification — check official platform eligibility portal'],
     eligibilityRequirements: [
       `Needs verification for ${country.name}. Never assume direct payout availability without checking official ${platform} documentation inside your account dashboard.`,
     ],
     adRevenueExplanation:
-      'Direct platform payout availability varies by country and payment processor coverage. CARBON displays "Needs verification" rather than guessing.',
+      'Direct platform payout availability varies by country and payment processor coverage. Kuzavane displays "Needs verification" rather than guessing.',
     indirectMethods: COMMON_INDIRECT_METHODS[platform],
     officialSources:
       platform === 'YouTube'

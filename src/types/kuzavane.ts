@@ -1,12 +1,16 @@
 export type NavSection =
-  | 'my_growth'
+  | 'home'
   | 'learn'
-  | 'niche'
-  | 'stories'
-  | 'platforms'
-  | 'analytics'
-  | 'experts'
-  | 'settings';
+  | 'discover'
+  | 'connections'
+  | 'progress'
+  | 'ai_coach'
+  | 'profile';
+
+export type DiscoverSubTab = 'platforms' | 'niche' | 'stories';
+export type ConnectionsSubTab = 'experts' | 'opportunities' | 'workspace' | 'network';
+
+export type ThemeMode = 'light' | 'dark';
 
 export type ActiveRolePerspective = 'owner' | 'creator';
 
@@ -233,7 +237,6 @@ export interface ManualOutcomeLog {
   sales: number;
 }
 
-// Preserved supporting Collaboration & Expert Hiring Types
 export interface CollaboratorProfile {
   id: string;
   name: string;
@@ -490,10 +493,20 @@ export interface InteractiveActivity {
   takeaway: string;
 }
 
-export interface CarbonState {
+export interface AiChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;
+  mode?: 'coach' | 'niche_guidance' | 'lesson_help';
+  model?: string;
+}
+
+export interface KuzavaneState {
   onboarding: OnboardingProfile;
   activePlatform: SocialPlatform;
   activePerspective: ActiveRolePerspective;
+  theme: ThemeMode;
   completedLessonIds: string[];
   completedChecklistIds: string[];
   completedActivityIds: string[];

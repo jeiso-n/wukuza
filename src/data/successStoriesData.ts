@@ -1,4 +1,4 @@
-import type { SuccessStory } from '../types/carbon';
+import type { SuccessStory } from '../types/kuzavane';
 import { LAST_VERIFIED_DATE } from './monetizationData';
 
 export const SUCCESS_STORIES: SuccessStory[] = [
@@ -339,7 +339,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     alternativeApproach:
       'If you teach a skill instead of selling physical goods, share one 45-second tip per clip and invite learners to your classes or YouTube channel.',
     verificationStatus: 'Illustrative Sample',
-    sourceLabel: 'CARBON Educational Pattern (Illustrative — not a specific individual)',
+    sourceLabel: 'Kuzavane Educational Pattern (Illustrative — not a specific individual)',
     lastVerifiedDate: LAST_VERIFIED_DATE,
   },
   {
@@ -369,7 +369,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     alternativeApproach:
       'Still a student without client work? Document university projects, open-source builds, or structured summaries of what you are learning.',
     verificationStatus: 'Illustrative Sample',
-    sourceLabel: 'CARBON Educational Pattern (Illustrative — not a specific individual)',
+    sourceLabel: 'Kuzavane Educational Pattern (Illustrative — not a specific individual)',
     lastVerifiedDate: LAST_VERIFIED_DATE,
   },
   {
@@ -399,7 +399,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     alternativeApproach:
       'Not selling visuals? Use simple educational carousels made in Canva to teach finance, health literacy, or tech tips.',
     verificationStatus: 'Illustrative Sample',
-    sourceLabel: 'CARBON Educational Pattern (Illustrative — not a specific individual)',
+    sourceLabel: 'Kuzavane Educational Pattern (Illustrative — not a specific individual)',
     lastVerifiedDate: LAST_VERIFIED_DATE,
   },
   {
@@ -429,7 +429,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     alternativeApproach:
       'Build a focused educational Group around a shared craft or exam subject and host weekly Q&A threads.',
     verificationStatus: 'Illustrative Sample',
-    sourceLabel: 'CARBON Educational Pattern (Illustrative — not a specific individual)',
+    sourceLabel: 'Kuzavane Educational Pattern (Illustrative — not a specific individual)',
     lastVerifiedDate: LAST_VERIFIED_DATE,
   },
   {
@@ -459,7 +459,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     alternativeApproach:
       'Prefer longer explanations? Draft concise threads on X and link to full walkthroughs on YouTube or a blog.',
     verificationStatus: 'Illustrative Sample',
-    sourceLabel: 'CARBON Educational Pattern (Illustrative — not a specific individual)',
+    sourceLabel: 'Kuzavane Educational Pattern (Illustrative — not a specific individual)',
     lastVerifiedDate: LAST_VERIFIED_DATE,
   },
   {
@@ -489,7 +489,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     alternativeApproach:
       'Pair Pinterest with YouTube or a simple website so visual searchers land on your deeper guides or offers.',
     verificationStatus: 'Illustrative Sample',
-    sourceLabel: 'CARBON Educational Pattern (Illustrative — not a specific individual)',
+    sourceLabel: 'Kuzavane Educational Pattern (Illustrative — not a specific individual)',
     lastVerifiedDate: LAST_VERIFIED_DATE,
   },
   {
@@ -519,7 +519,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     alternativeApproach:
       'Prefer staying behind the scenes? Collaborate with artists as a sound engineer, event videographer, beatmaker, or promoter.',
     verificationStatus: 'Illustrative Sample',
-    sourceLabel: 'CARBON Educational Pattern (Illustrative — not a specific individual)',
+    sourceLabel: 'Kuzavane Educational Pattern (Illustrative — not a specific individual)',
     lastVerifiedDate: LAST_VERIFIED_DATE,
   },
 ];

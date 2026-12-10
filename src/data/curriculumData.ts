@@ -3,7 +3,7 @@ import type {
   LearningLevelModule,
   PlatformGuideOverview,
   SocialPlatform,
-} from '../types/carbon';
+} from '../types/kuzavane';
 
 export const BEGINNER_TOOLS: BeginnerTool[] = [
   {
@@ -391,7 +391,7 @@ export const YOUTUBE_8_LEVEL_CURRICULUM: LearningLevelModule[] = [
         ],
         checklist: [
           { id: 'yt-c1-1', text: 'Identify whether your primary path is direct ad payouts, indirect business/client income, or both' },
-          { id: 'yt-c1-2', text: 'Review your country’s official YouTube Partner Program status inside CARBON' },
+          { id: 'yt-c1-2', text: 'Review your country’s official YouTube Partner Program status inside Kuzavane' },
         ],
         officialReference: {
           label: 'YouTube Partner Program overview',
@@ -443,7 +443,7 @@ export const YOUTUBE_8_LEVEL_CURRICULUM: LearningLevelModule[] = [
           'Ask yourself: What do friends or coworkers repeatedly ask me to explain? What skill could I demonstrate weekly for a year?',
         ],
         checklist: [
-          { id: 'yt-c2-1', text: 'Complete the interactive Discover Your Niche workshop in CARBON' },
+          { id: 'yt-c2-1', text: 'Complete the interactive Discover Your Niche workshop in Kuzavane' },
         ],
       },
       {
@@ -698,7 +698,7 @@ export const YOUTUBE_8_LEVEL_CURRICULUM: LearningLevelModule[] = [
           'Learn simple trimming first so you stay independent—and know that hiring an editor or designer is always optional, never required to begin.',
         keyPoints: [
           'Basic editing is mostly cutting pauses, balancing voice volume, and adding clear titles.',
-          'If you later want help scaling production, CARBON’s Find Experts section lets you optionally hire editors, designers, or scriptwriters with transparent rates.',
+          'If you later want help scaling production, Kuzavane’s Connections hub lets you optionally hire editors, designers, or scriptwriters with transparent rates.',
         ],
         checklist: [
           { id: 'yt-c6-3', text: 'Pick one free or freemium editing tool from your equipment-matched list below' },

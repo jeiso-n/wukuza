@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
 import { ExternalLink, Filter, Info } from 'lucide-react';
-import { useCarbon } from '../context/CarbonContext';
-import { CARBON_FIELDS } from '../data/fieldsData';
+import { useKuzavane } from '../context/KuzavaneContext';
+import { KUZAVANE_FIELDS } from '../data/fieldsData';
 import { ALL_PLATFORMS, COUNTRIES, getCountryByCode } from '../data/monetizationData';
-import { getRecommendedSuccessStories } from '../lib/carbonEngine';
-import type { SocialPlatform, SuccessStory, UserFieldId } from '../types/carbon';
+import { getRecommendedSuccessStories } from '../lib/kuzavaneEngine';
+import type { SocialPlatform, SuccessStory, UserFieldId } from '../types/kuzavane';
 import { StoryMediaHeader } from './StoryMediaHeader';
 
 export function SuccessStoriesView() {
-  const { state } = useCarbon();
+  const { state } = useKuzavane();
   const userCountry = getCountryByCode(state.onboarding.countryCode);
 
   const [countryFilter, setCountryFilter] = useState<string>('all');
@@ -54,62 +54,60 @@ export function SuccessStoriesView() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-2xl space-y-1.5">
-            <p className="text-xs font-medium text-[#22D399]">
-              Educational Examples · Prioritized for {userCountry.name} &amp; {state.activePlatform}
-            </p>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-[#F3F4F6]">
-              Success Stories &amp; Practical Routes
-            </h1>
-            <p className="text-sm leading-relaxed text-[#9CA3AF]">
-              Learn how educators, animators, farmers, developers, broadcasters, and small
-              businesses use different platforms. You never have to copy someone else&apos;s format
-              — study the principles and apply them to your own skills.
-            </p>
-          </div>
-
-          <div className="text-xs text-[#9CA3AF] space-y-1 shrink-0">
-            <p className="font-medium text-[#22D399]">
-              {verifiedCount} Verified Public Examples
-            </p>
-            <p className="text-[#F59E0B]">
-              {sampleCount} Illustrative Patterns (clearly labeled)
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-4 flex items-start gap-2.5 border-t border-[#232B36] pt-4 text-xs text-[#9CA3AF]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]" />
-          <p>
-            <span className="font-semibold text-[#F3F4F6]">Verification Standard:</span> CARBON
-            never fabricates people, subscriber numbers, or earnings. Publicly verifiable channels
-            carry direct links and verification dates; general workflows without a single named
-            individual are marked <span className="text-[#F59E0B]">Illustrative Sample</span>.
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-2xl">
+          <span className="kz-section-label">
+            PRIORITIZED FOR {userCountry.name.toUpperCase()} &amp; {state.activePlatform.toUpperCase()}
+          </span>
+          <h1
+            className="mt-2 font-display font-medium tracking-[-0.04em]"
+            style={{ fontSize: 'clamp(28px, 3.6vw, 42px)', lineHeight: 1.08 }}
+          >
+            Verified examples &amp; practical routes
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+            Study how Ugandan, regional, and global creators use journalism, animation, farming,
+            comedy, and software tutorials—then build around your own skill.
           </p>
         </div>
-      </section>
+
+        <div className="flex flex-wrap gap-2 text-xs font-semibold">
+          <span
+            className="rounded-full px-3 py-1"
+            style={{ background: 'var(--success-soft)', color: 'var(--success)' }}
+          >
+            {verifiedCount} Verified Public
+          </span>
+          <span
+            className="rounded-full px-3 py-1"
+            style={{ background: 'var(--warning-soft)', color: 'var(--warning)' }}
+          >
+            {sampleCount} Illustrative Samples
+          </span>
+        </div>
+      </div>
 
       {/* Filter Bar */}
-      <section className="flex flex-wrap items-center gap-3 rounded-xl border border-[#232B36] bg-[#12161C] p-4">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-[#9CA3AF]">
+      <section className="kz-card p-4 flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--muted)' }}>
           <Filter className="h-3.5 w-3.5" />
           <span>Filter:</span>
         </div>
 
-        <div className="inline-flex rounded-lg border border-[#232B36] bg-[#0B0E11] p-1">
+        <div
+          className="inline-flex rounded-full border p-1"
+          style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
+        >
           {(['all', 'Local', 'Regional', 'International'] as const).map((scope) => (
             <button
               key={scope}
               type="button"
               onClick={() => setScopeFilter(scope)}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                scopeFilter === scope
-                  ? 'bg-[#22D399] text-[#0B0E11]'
-                  : 'text-[#9CA3AF] hover:text-[#F3F4F6]'
-              }`}
+              className="rounded-full px-3 py-1 text-xs font-semibold cursor-pointer whitespace-nowrap"
+              style={{
+                background: scopeFilter === scope ? 'var(--ink)' : 'transparent',
+                color: scopeFilter === scope ? 'var(--bg)' : 'var(--muted)',
+              }}
             >
               {scope === 'all' ? 'All Scopes' : scope}
             </button>
@@ -120,9 +118,10 @@ export function SuccessStoriesView() {
           value={countryFilter}
           onChange={(e) => setCountryFilter(e.target.value)}
           aria-label="Filter by country"
-          className="rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-1.5 text-xs text-[#F3F4F6] focus:border-[#22D399] focus:outline-none"
+          className="h-9 rounded-full border px-3 text-xs"
+          style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
         >
-          <option value="all">All Countries ({COUNTRIES.length} supported)</option>
+          <option value="all">All Countries ({COUNTRIES.length})</option>
           {countriesPresent.map((c) => (
             <option key={c.code} value={c.code}>
               {c.name}
@@ -134,7 +133,8 @@ export function SuccessStoriesView() {
           value={platformFilter}
           onChange={(e) => setPlatformFilter(e.target.value as 'all' | SocialPlatform)}
           aria-label="Filter by platform"
-          className="rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-1.5 text-xs text-[#F3F4F6] focus:border-[#22D399] focus:outline-none"
+          className="h-9 rounded-full border px-3 text-xs"
+          style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
         >
           <option value="all">All Platforms</option>
           {ALL_PLATFORMS.map((p) => (
@@ -148,10 +148,11 @@ export function SuccessStoriesView() {
           value={fieldFilter}
           onChange={(e) => setFieldFilter(e.target.value as 'all' | UserFieldId)}
           aria-label="Filter by field"
-          className="rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-1.5 text-xs text-[#F3F4F6] focus:border-[#22D399] focus:outline-none"
+          className="h-9 rounded-full border px-3 text-xs"
+          style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
         >
           <option value="all">All Fields</option>
-          {CARBON_FIELDS.map((f) => (
+          {KUZAVANE_FIELDS.map((f) => (
             <option key={f.id} value={f.id}>
               {f.label}
             </option>
@@ -164,24 +165,24 @@ export function SuccessStoriesView() {
             setVerificationFilter(e.target.value as 'all' | SuccessStory['verificationStatus'])
           }
           aria-label="Filter by verification status"
-          className="rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-1.5 text-xs text-[#F3F4F6] focus:border-[#22D399] focus:outline-none"
+          className="h-9 rounded-full border px-3 text-xs"
+          style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
         >
           <option value="all">All Verification Types</option>
           <option value="Verified Public Example">Verified Public Example</option>
           <option value="Illustrative Sample">Illustrative Sample</option>
         </select>
 
-        <span className="ml-auto font-mono text-xs tabular-nums text-[#6B7280]">
+        <span className="ml-auto font-mono text-xs tabular-nums" style={{ color: 'var(--muted)' }}>
           Showing {filteredStories.length} of {prioritizedStories.length}
         </span>
       </section>
 
       {/* Stories Grid */}
       {filteredStories.length === 0 ? (
-        <div className="rounded-xl border border-[#232B36] bg-[#12161C] p-8 text-center">
-          <p className="text-sm text-[#9CA3AF]">
-            No examples match your current filters. Clear filters to view all verified and
-            illustrative stories.
+        <div className="kz-card p-8 text-center">
+          <p className="text-sm" style={{ color: 'var(--muted)' }}>
+            No examples match your current filters.
           </p>
           <button
             type="button"
@@ -192,7 +193,8 @@ export function SuccessStoriesView() {
               setFieldFilter('all');
               setVerificationFilter('all');
             }}
-            className="mt-3 text-xs font-semibold text-[#22D399] hover:underline cursor-pointer"
+            className="mt-3 text-xs font-bold underline cursor-pointer"
+            style={{ color: 'var(--primary)' }}
           >
             Clear all filters
           </button>
@@ -202,57 +204,41 @@ export function SuccessStoriesView() {
           {filteredStories.map((story) => {
             const isVerified = story.verificationStatus === 'Verified Public Example';
             return (
-              <article
-                key={story.id}
-                className="flex flex-col justify-between rounded-xl border border-[#232B36] bg-[#12161C] overflow-hidden"
-              >
+              <article key={story.id} className="kz-card flex flex-col justify-between overflow-hidden">
                 <div>
                   <StoryMediaHeader story={story} />
-
                   <div className="p-5 space-y-3.5">
-                    <div className="text-xs text-[#9CA3AF]">
+                    <div className="text-xs font-medium" style={{ color: 'var(--muted)' }}>
                       {story.niche} · {story.scope}
                     </div>
-
                     {story.headlinePrompt && (
-                      <p className="text-sm font-medium text-[#F3F4F6] leading-snug">
+                      <p className="text-sm font-semibold leading-snug">
                         &ldquo;{story.headlinePrompt}&rdquo;
                       </p>
                     )}
-
-                    <p className="text-xs leading-relaxed text-[#D1D5DB]">{story.knownFor}</p>
-
-                    <div className="grid grid-cols-1 gap-3 border-t border-[#232B36] pt-3 text-xs sm:grid-cols-2">
-                      <div>
-                        <span className="font-semibold text-[#9CA3AF]">Content &amp; Value</span>
-                        <p className="mt-0.5 text-[#D1D5DB]">{story.contentType}</p>
-                      </div>
-                      <div>
-                        <span className="font-semibold text-[#9CA3AF]">Skills Demonstrated</span>
-                        <ul className="mt-0.5 space-y-1 text-[#D1D5DB]">
-                          {story.skillsDemonstrated.slice(0, 2).map((skill) => (
-                            <li key={skill}>• {skill}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-
-                    <div className="border-t border-[#232B36] pt-3 space-y-2 text-xs">
-                      <div>
-                        <span className="font-semibold text-[#22D399]">Beginner Takeaway: </span>
-                        <span className="text-[#F3F4F6]">{story.beginnerLesson}</span>
-                      </div>
-                      <div>
-                        <span className="font-semibold text-[#38BDF8]">
-                          Different skill? Try this:{' '}
-                        </span>
-                        <span className="text-[#9CA3AF]">{story.alternativeApproach}</span>
-                      </div>
+                    <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
+                      {story.knownFor}
+                    </p>
+                    <div
+                      className="border-t pt-3 space-y-1.5 text-xs"
+                      style={{ borderColor: 'var(--line)' }}
+                    >
+                      <p>
+                        <strong style={{ color: 'var(--primary)' }}>Beginner takeaway: </strong>
+                        {story.beginnerLesson}
+                      </p>
+                      <p style={{ color: 'var(--muted)' }}>
+                        <strong style={{ color: 'var(--ink)' }}>Different skill? Try this: </strong>
+                        {story.alternativeApproach}
+                      </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#232B36] px-5 py-3 text-[11px] text-[#6B7280]">
+                <div
+                  className="flex flex-wrap items-center justify-between gap-2 border-t px-5 py-3 text-[11px]"
+                  style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}
+                >
                   <span>
                     {story.sourceLabel} · Verified {story.lastVerifiedDate}
                   </span>
@@ -260,9 +246,10 @@ export function SuccessStoriesView() {
                     href={story.publicUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-[#38BDF8] hover:underline"
+                    className="inline-flex items-center gap-1 font-semibold hover:underline"
+                    style={{ color: 'var(--primary)' }}
                   >
-                    {isVerified ? 'Open public channel' : 'Official platform hub'}
+                    <span>{isVerified ? 'Open public channel' : 'Official platform hub'}</span>
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
@@ -272,17 +259,16 @@ export function SuccessStoriesView() {
         </div>
       )}
 
-      {/* Anchoring Reminder */}
-      <section className="rounded-xl border border-[#22D399]/30 bg-[#12161C] p-5">
-        <h2 className="font-display text-base font-bold text-[#F3F4F6]">
-          You don&apos;t have to become the next Kasuku or Rico. You can become the first version of
-          yourself.
-        </h2>
-        <p className="mt-1 text-xs leading-relaxed text-[#9CA3AF]">
-          Learn from what others are doing, then build a direction around your own skills,
-          interests, and ideas.
+      {/* Verification Standard Disclosure */}
+      <div className="kz-card p-4 flex items-start gap-2.5 text-xs" style={{ color: 'var(--muted)' }}>
+        <Info className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--primary)' }} />
+        <p>
+          <strong style={{ color: 'var(--ink)' }}>Verification Standard:</strong> Kuzavane never
+          fabricates people, subscriber counts, or earnings. Publicly verifiable channels include
+          direct links and verification dates; pattern guides are clearly marked{' '}
+          <strong style={{ color: 'var(--warning)' }}>Illustrative Sample</strong>.
         </p>
-      </section>
+      </div>
     </div>
   );
 }

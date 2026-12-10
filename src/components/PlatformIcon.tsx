@@ -1,4 +1,4 @@
-import type { SocialPlatform } from '../types/carbon';
+import type { SocialPlatform } from '../types/kuzavane';
 
 interface PlatformIconProps {
   platform: SocialPlatform;

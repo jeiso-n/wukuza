@@ -1,25 +1,26 @@
-# CARBON — Implementation Plan & Milestone Status
+# KUZAVANE — Implementation Plan & Milestone Status
 
-## Milestone 1 (Completed) — Initial Prototype Foundation
-- Established React + TypeScript + Vite + Tailwind CSS v4 architecture and dark graphite/mint design system.
-- Delivered initial collaboration workflow, transparent CARBON Growth Index (`35/25/20/20`), interactive Ecosystem Network, and Huawei openGauss `001_initial_schema.sql`.
+## Milestone 1 (Completed) — Initial Prototype Foundation (formerly CARBON)
+- Established React + TypeScript + Vite + Tailwind CSS v4 architecture, collaboration workflow, transparent Growth Index (`35/25/20/20`), interactive Ecosystem Network, and Huawei openGauss `001_initial_schema.sql`.
 
-## Milestone 1.5 (Completed) — Education-First Product Reorientation
-1. **Types & Country Monetization Engine:**
-   - Expanded platform support to all 7 platforms (`YouTube`, `TikTok`, `Instagram`, `Facebook`, `LinkedIn`, `X`, `Pinterest`).
-   - Built verified policy-referenced country monetization dataset for Uganda (default), Kenya, Rwanda, Nigeria, UK, and US, plus honest `"Needs verification"` fallback for 14 additional searchable countries.
-2. **6-Step Progressive Onboarding:**
-   - Built `OnboardingFlow.tsx` with Uganda default, dynamic LinkedIn questions, face/faceless & phone-first equipment inventory, and Skip to Demo Profile.
-3. **Education-First 8-Section Application Shell:**
-   - Built `MyGrowthView`, `LearnView` (8-level YouTube curriculum + 6 other platform guides + Level 5 Green/Red flags + Level 6 Face/Faceless & equipment-matched tools + saved practical assignments), `NicheDiscoveryView`, `SuccessStoriesView`, `MyPlatformsView`, updated `AnalyticsView` (with manual real-world business outcome logger), `FindExpertsView` (repositioned DIY-first with optional Ecosystem Network tab), and `ProfileSettingsView`.
-   - Set **Continue learning** as the primary Top Bar CTA.
-4. **Huawei openGauss Expansion & Automated Tests:**
-   - Added non-destructive `database/opengauss/002_education_monetization_expansion.sql` and `ADR-002-education-first-reorientation.md`.
-   - Expanded unit tests in `src/lib/__tests__/carbonEngine.test.ts` covering country monetization honesty, tool recommendations, niche generation, 8-level progression, local story prioritization, and Growth Index logic.
+## Milestone 1.5–1.7 (Completed) — Education-First, Entertainment & Interactive Roadmap
+- Added 7-platform support, verified country monetization registry (UG default, KE, RW, NG, GB, US + honest `"Needs verification"` fallback), 7-step onboarding, verified local/global examples (Kasuku, Rico Animations, Omulimi, Fireship), unified 8-field system including **Entertainment**, game-like winding roadmap with 6 personalized interactive challenge types, and `002_education_monetization_expansion.sql`.
 
-## Milestone 2 (Next) — Huawei openGauss Backend & Auth API
-- Connect a Node.js/Express API service to a live Huawei openGauss instance running migrations `001` + `002`.
-- Implement real user authentication, server-persisted onboarding/lesson/assignment progress, and admin verification workflows for country monetization records.
+## Milestone 1.8 (Completed) — Huawei ICT Competition Presentation Package
+- Delivered Team ArkOn's editable 15-slide `.pptx`, native `.pdf`, and speaker notes in `presentation/`.
 
-## Milestone 3 (Planned) — Official OAuth Social Read-Only Integrations
-- Integrate official OAuth 2.0 read-only analytics scopes (starting with YouTube Data & Analytics API and LinkedIn) with user-revocable tokens and zero credential harvesting or scraping.
+## Milestone 2.0 (Completed) — Kuzavane Rebrand, Figma UI Integration & Server-Side AI Coach
+- Renamed project-wide from CARBON to **Kuzavane** (*Grow with Direction · Learn. Connect. Grow. Earn.*) with safe `localStorage` migration from `carbon_prototype_state_v2` → `kuzavane_state_v1`.
+- Derived crisp light/dark/favicon assets from `brand_logo.jpg` preserving exact original KV mark geometry.
+- Replaced the legacy dark-only UI with the Figma editorial light/dark interface across Welcome, 2-column Onboarding, Sidebar + Mobile Bottom Nav, Home Dashboard, Interactive Roadmap, Discover Hub, Connections Hub, My Progress, AI Coach, and Profile.
+- Implemented secure server-side **Kuzavane AI Coach** (`server/aiService.ts`, `server/index.ts`, Vite dev middleware, `AiCoachView.tsx`) using `@google/genai` with strict non-PII sanitization and honest HTTP `503` unconfigured handling.
+- Verified with `15/15` automated unit tests, `tsc --noEmit`, `vite build`, bundle secret scan, and full desktop + mobile browser QA.
+
+## Milestone 2.1 (Next) — Live Huawei openGauss Backend, Auth & Pilot User Validation
+- Provision a live **Huawei openGauss** database (`DBCOMPATIBILITY = 'PG'`) and execute migrations `001` + `002`.
+- Extend `server/index.ts` with authenticated user accounts and server-side persistence for onboarding profiles, roadmap XP, assignments, and manual outcome logs.
+- Configure production `GEMINI_API_KEY` on the server and run structured pilot testing with Ugandan students, small businesses, and creators.
+
+## Milestone 3 (Planned) — Official OAuth Analytics & MindSpore AI Recommendations
+- Integrate official read-only OAuth 2.0 analytics scopes (YouTube Data/Analytics API, LinkedIn) with zero scraping.
+- Train and deploy proposed Huawei MindSpore / ModelArts adaptive path and collaborator matching models.
