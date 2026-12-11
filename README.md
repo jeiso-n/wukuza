@@ -2,7 +2,7 @@
 
 **Learn. Connect. Grow. Earn.**
 
-**Kuzavane** *(formerly CARBON)* is an interactive, country-aware social media education, AI coaching, and purposeful collaboration platform built for the **Huawei ICT Competition** by **Team ArkOn**.
+**Kuzavane** *(formerly CARBON)* is an interactive, country-aware social media education, AI coaching, and collaboration platform built for the **Huawei ICT Competition** [collaboration] **Team ArkOn** Founder **Jeison Muganzi** with all rights.
 
 - **KUZA** = Growth, development, and progress.
 - **VANE** = Direction, guidance, and navigation.
