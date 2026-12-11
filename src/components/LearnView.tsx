@@ -492,7 +492,7 @@ export function LearnView({
                   className="kz-btn kz-btn-ghost kz-btn-sm"
                 >
                   <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--primary)' }} />
-                  <span>Ask AI Tutor</span>
+                  <span>Ask Viany</span>
                 </button>
                 <button
                   type="button"
@@ -635,7 +635,7 @@ export function LearnView({
                           className="rounded-full px-3 py-1 text-xs font-semibold cursor-pointer"
                           style={{
                             background: productionFilter === tab.id ? 'var(--primary)' : 'transparent',
-                            color: productionFilter === tab.id ? '#fff' : 'var(--muted)',
+                            color: productionFilter === tab.id ? 'var(--primary-ink)' : 'var(--muted)',
                           }}
                         >
                           {tab.label}
@@ -703,7 +703,7 @@ export function LearnView({
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleChecklistItem(item.id)}
-                          className="mt-0.5 h-4 w-4 rounded accent-[#5664cb]"
+                          className="mt-0.5 h-4 w-4 rounded"
                         />
                         <span
                           className={`text-xs ${checked ? 'line-through opacity-55' : ''}`}

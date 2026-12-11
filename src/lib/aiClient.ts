@@ -42,6 +42,7 @@ export function buildNonPiiLearnerContext(
     skills: onboarding.skills,
     interests: onboarding.passions,
     objective: onboarding.mainObjective,
+    participationPathway: onboarding.participationPathway || 'create',
     contentPreference: onboarding.contentPreference,
     hasComputer: onboarding.equipment.computer,
     hasSmartphone: onboarding.equipment.smartphone,
@@ -83,7 +84,7 @@ export async function requestKuzavaneAi(params: {
         message:
           typeof data.message === 'string'
             ? data.message
-            : 'Kuzavane AI Coach could not complete this request.',
+            : 'Viany could not complete this request right now.',
       };
     }
     return data as unknown as AiReplyResponse;

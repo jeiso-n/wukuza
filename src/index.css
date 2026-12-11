@@ -15,9 +15,12 @@
   --muted: #6c6d67;
   --line: #dedfd8;
   --line-strong: #c8c9c0;
-  --primary: #5664cb;
-  --primary-dark: #434fae;
-  --primary-soft: #e8ebfb;
+  --primary: #20221d;
+  --primary-dark: #2f332b;
+  --primary-active: #151613;
+  --primary-ink: #ffffff;
+  --primary-soft: #ecece6;
+  --accent: #20221d;
   --lime: #c9ed72;
   --lime-ink: #1b2213;
   --coral: #f18a65;
@@ -43,9 +46,12 @@
   --muted: #a1a39a;
   --line: #30322d;
   --line-strong: #43463f;
-  --primary: #7180ea;
-  --primary-dark: #5b6ad4;
-  --primary-soft: rgba(113, 128, 234, 0.16);
+  --primary: #f2f3ed;
+  --primary-dark: #c9ed72;
+  --primary-active: #b8dc62;
+  --primary-ink: #151613;
+  --primary-soft: rgba(201, 237, 114, 0.12);
+  --accent: #c9ed72;
   --lime: #c9ed72;
   --lime-ink: #151811;
   --coral: #f18a65;
@@ -108,6 +114,11 @@
     outline-color: var(--primary);
   }
 
+  input[type="checkbox"],
+  input[type="range"] {
+    accent-color: var(--primary);
+  }
+
   ::selection {
     background: var(--lime);
     color: #151613;
@@ -163,7 +174,7 @@
   min-height: 44px;
   border: 1px solid var(--primary);
   background: var(--primary);
-  color: #ffffff;
+  color: var(--primary-ink);
   border-radius: 999px;
   padding: 0 22px;
   display: inline-flex;
@@ -172,7 +183,7 @@
   gap: 8px;
   font-weight: 600;
   font-size: 13.5px;
-  transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -180,7 +191,14 @@
 .kz-btn:hover:not(:disabled) {
   background: var(--primary-dark);
   border-color: var(--primary-dark);
+  color: var(--primary-ink);
   transform: translateY(-1px);
+}
+
+.kz-btn:active:not(:disabled) {
+  background: var(--primary-active);
+  border-color: var(--primary-active);
+  transform: translateY(0);
 }
 
 .kz-btn:disabled {
@@ -256,13 +274,13 @@
   width: 520px;
   height: 520px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(86, 100, 203, 0.16), transparent 68%);
+  background: radial-gradient(circle, rgba(201, 237, 114, 0.18), transparent 68%);
   pointer-events: none;
 }
 
 .kz-focus-art {
   position: relative;
-  background: linear-gradient(140deg, #5b69c9, #3f4ba6);
+  background: linear-gradient(145deg, #20221d, #2d3228);
   overflow: hidden;
 }
 
@@ -296,13 +314,13 @@
 }
 
 .kz-connection-banner {
-  background: linear-gradient(120deg, #4e5abe, #6975d4);
+  background: linear-gradient(125deg, #20221d, #2c3127);
   color: #ffffff;
   border-radius: 18px;
 }
 
 .kz-profile-cover {
-  background: linear-gradient(125deg, #353b79, #6874ce 55%, #bddc75);
+  background: linear-gradient(125deg, #1b1d18, #2b3026 60%, #445036);
   position: relative;
   overflow: hidden;
 }

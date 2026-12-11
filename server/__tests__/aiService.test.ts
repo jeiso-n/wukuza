@@ -22,6 +22,7 @@ describe('Kuzavane Server-Side AI Service', () => {
         countryName: 'Uganda',
         platform: 'YouTube',
         fieldLabel: 'Entertainment',
+        participationPathway: 'commission',
         skills: 'Acoustic guitar and live vocals',
         // Attempting to sneak PII — must not survive sanitization
         email: 'user@example.com',
@@ -31,11 +32,13 @@ describe('Kuzavane Server-Side AI Service', () => {
     assert.equal(valid.valid, true);
     if (valid.valid) {
       assert.equal(valid.payload.context?.countryName, 'Uganda');
+      assert.equal(valid.payload.context?.participationPathway, 'commission');
       assert.equal('email' in (valid.payload.context ?? {}), false);
       assert.equal('displayName' in (valid.payload.context ?? {}), false);
 
       const prompt = buildSystemInstruction(valid.payload);
-      assert.ok(prompt.includes('Kuzavane AI Coach'));
+      assert.ok(prompt.includes('Viany'));
+      assert.ok(prompt.includes('Work with a creator'));
       assert.ok(prompt.includes('NEVER promise guaranteed income'));
       assert.ok(prompt.includes('Uganda'));
       assert.ok(!prompt.includes('user@example.com'));

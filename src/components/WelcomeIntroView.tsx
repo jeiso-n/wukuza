@@ -2,6 +2,7 @@ import {
   ArrowRight,
   Compass,
   ExternalLink,
+  Globe,
   GraduationCap,
   Moon,
   Play,
@@ -100,7 +101,7 @@ export function WelcomeIntroView({
                   className="hidden sm:inline-flex px-3 py-2 text-sm font-semibold transition-opacity hover:opacity-75 cursor-pointer"
                   style={{ color: 'var(--ink)' }}
                 >
-                  Uganda demo
+                  Skip to Demo
                 </button>
                 <button
                   type="button"
@@ -173,7 +174,7 @@ export function WelcomeIntroView({
                 className="underline underline-offset-4 font-medium cursor-pointer"
                 style={{ color: 'var(--primary)' }}
               >
-                Skip to Uganda demo profile
+                Skip to Demo
               </button>
             )}
           </p>
@@ -189,14 +190,14 @@ export function WelcomeIntroView({
           >
             <span
               className="inline-grid h-9 w-9 place-items-center rounded-full text-xs font-bold text-white"
-              style={{ background: '#ee7d52' }}
+              style={{ background: '#20221d' }}
             >
-              UG
+              <Globe className="h-4 w-4" style={{ color: 'var(--lime)' }} />
             </span>
             <div>
               <strong className="block text-xs font-semibold">Country-aware rules</strong>
               <small className="block text-[11px]" style={{ color: 'var(--muted)' }}>
-                Uganda, Kenya, Rwanda &amp; global
+                Local monetization &amp; strategy worldwide
               </small>
             </div>
             <span className="ml-1 text-xs font-bold" style={{ color: 'var(--success)' }}>
@@ -219,9 +220,9 @@ export function WelcomeIntroView({
               <Sparkles className="h-4 w-4" />
             </span>
             <div>
-              <strong className="block text-xs font-semibold">Kuzavane AI Coach</strong>
+              <strong className="block text-xs font-semibold">Viany · AI Coach</strong>
               <small className="block text-[11px]" style={{ color: 'var(--muted)' }}>
-                Personalized niche &amp; lesson help
+                Personalized pathway &amp; lesson help
               </small>
             </div>
           </div>
@@ -236,7 +237,7 @@ export function WelcomeIntroView({
           >
             <div className="flex -space-x-2">
               {[
-                { init: 'KS', bg: '#5664cb' },
+                { init: 'KS', bg: '#20221d' },
                 { init: 'AN', bg: '#237c5b' },
                 { init: 'JW', bg: '#ee7d52' },
               ].map((a) => (
@@ -305,9 +306,9 @@ export function WelcomeIntroView({
                   Content can entertain, educate, and open doors at the same time.
                 </h2>
                 <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
-                  You do not need to become a famous influencer. Study how Ugandan and global
-                  builders use journalism, animation, farming, and faceless software tutorials—then
-                  apply the principles to your own skill.
+                  You do not need to become a famous influencer. Study how real creators and
+                  professionals use journalism, animation, farming, and faceless software
+                  tutorials—then apply the principles to your own goals.
                 </p>
               </div>
               <button type="button" onClick={onStartJourney} className="kz-btn kz-btn-sm self-start sm:self-auto">
@@ -378,8 +379,8 @@ export function WelcomeIntroView({
             <div className="kz-dark-card p-6 sm:p-8 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl space-y-1.5">
                 <h3 className="font-display text-lg sm:text-xl font-semibold text-white">
-                  You don&apos;t have to become the next Kasuku or Rico. You can become the first
-                  version of yourself.
+                  You don&apos;t have to copy anyone else&apos;s model. Build a path around your own
+                  skills and goals.
                 </h3>
                 <p className="text-sm text-white/70">
                   Start with your phone, your real skills, and honest guidance built for your

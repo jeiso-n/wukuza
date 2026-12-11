@@ -34,8 +34,8 @@ export function Avatar({ src, avatarUrl, name, initials, size = 'md' }: AvatarPr
   return (
     <div
       aria-label={`${name} avatar`}
-      className={`${SIZE_CLASSES[size]} shrink-0 flex items-center justify-center rounded-full border-2 font-display font-bold text-white`}
-      style={{ borderColor: 'var(--surface)', background: 'var(--primary)' }}
+      className={`${SIZE_CLASSES[size]} shrink-0 flex items-center justify-center rounded-full border-2 font-display font-bold`}
+      style={{ borderColor: 'var(--surface)', background: 'var(--primary)', color: 'var(--primary-ink)' }}
     >
       {initials}
     </div>

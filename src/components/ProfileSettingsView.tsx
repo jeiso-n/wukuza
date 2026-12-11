@@ -16,6 +16,7 @@ import { ALL_PLATFORMS, COUNTRIES, getCountryByCode } from '../data/monetization
 import type {
   ContentProductionPreference,
   EquipmentInventory,
+  ParticipationPathway,
   SocialPlatform,
   UserFieldId,
   UserMainObjective,
@@ -81,6 +82,9 @@ export function ProfileSettingsView({
   const [mainObjective, setMainObjective] = useState<UserMainObjective>(
     state.onboarding.mainObjective
   );
+  const [participationPathway, setParticipationPathway] = useState<ParticipationPathway>(
+    state.onboarding.participationPathway || 'create'
+  );
   const [contentPreference, setContentPreference] = useState<ContentProductionPreference>(
     state.onboarding.contentPreference
   );
@@ -88,12 +92,16 @@ export function ProfileSettingsView({
 
   const country = getCountryByCode(countryCode);
   const field = getFieldById(selectedField);
-  const initials = (displayName || 'KL')
-    .split(' ')
-    .map((p) => p[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const trimmedName = displayName.trim();
+  const initials = trimmedName
+    ? trimmedName
+        .split(' ')
+        .filter(Boolean)
+        .map((p) => p[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
+    : 'ME';
 
   const skillTags = (state.onboarding.skills || field.label)
     .split(',')
@@ -113,13 +121,14 @@ export function ProfileSettingsView({
       ? addedPlatforms
       : [primaryPlatform, ...addedPlatforms];
     updateOnboardingProfile({
-      displayName: displayName.trim() || 'Kuzavane Learner',
+      displayName: displayName.trim(),
       countryCode,
       primaryPlatform,
       addedPlatforms: mergedAdded,
       selectedField,
       selectedSubfield,
       mainObjective,
+      participationPathway,
       contentPreference,
       equipment,
     });
@@ -133,14 +142,18 @@ export function ProfileSettingsView({
         <div className="px-6 pb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col sm:flex-row sm:items-end gap-4">
             <span
-              className="-mt-10 inline-grid h-20 w-20 shrink-0 place-items-center rounded-full border-4 font-display text-2xl font-bold text-white"
-              style={{ background: 'var(--primary)', borderColor: 'var(--surface)' }}
+              className="-mt-10 inline-grid h-20 w-20 shrink-0 place-items-center rounded-full border-4 font-display text-2xl font-bold"
+              style={{
+                background: 'var(--primary)',
+                color: 'var(--primary-ink)',
+                borderColor: 'var(--surface)',
+              }}
             >
               {initials}
             </span>
             <div className="space-y-1">
               <h1 className="font-display text-2xl font-semibold">
-                {displayName || 'Kuzavane Learner'}
+                {trimmedName || 'My Profile'}
               </h1>
               <p className="text-xs" style={{ color: 'var(--muted)' }}>
                 {field.label} · {selectedSubfield} · {mainObjective}
@@ -356,23 +369,22 @@ export function ProfileSettingsView({
 
           <div>
             <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--muted)' }}>
-              Face vs. Faceless Production Preference
+              Participation Pathway
             </label>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {(
                 [
-                  { id: 'face', label: 'On-camera' },
-                  { id: 'faceless', label: 'Faceless' },
-                  { id: 'both', label: 'Mix of both' },
-                  { id: 'unsure', label: 'Deciding' },
+                  { id: 'create', label: 'Create yourself' },
+                  { id: 'commission', label: 'Work with a creator' },
+                  { id: 'coordinate', label: 'Manage & coordinate creators' },
                 ] as const
               ).map((opt) => {
-                const active = contentPreference === opt.id;
+                const active = participationPathway === opt.id;
                 return (
                   <button
                     key={opt.id}
                     type="button"
-                    onClick={() => setContentPreference(opt.id)}
+                    onClick={() => setParticipationPathway(opt.id)}
                     className="rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
                     style={{
                       borderColor: active ? 'var(--primary)' : 'var(--line)',
@@ -386,6 +398,41 @@ export function ProfileSettingsView({
               })}
             </div>
           </div>
+
+          {participationPathway === 'create' && (
+            <div>
+              <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--muted)' }}>
+                Face vs. Faceless Production Preference
+              </label>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {(
+                  [
+                    { id: 'face', label: 'On-camera' },
+                    { id: 'faceless', label: 'Faceless' },
+                    { id: 'both', label: 'Mix of both' },
+                    { id: 'unsure', label: 'Deciding' },
+                  ] as const
+                ).map((opt) => {
+                  const active = contentPreference === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setContentPreference(opt.id)}
+                      className="rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
+                      style={{
+                        borderColor: active ? 'var(--primary)' : 'var(--line)',
+                        background: active ? 'var(--primary-soft)' : 'var(--bg)',
+                        color: active ? 'var(--primary)' : 'var(--muted)',
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Right: Equipment & Prototype Controls */}
@@ -409,7 +456,7 @@ export function ProfileSettingsView({
                     onChange={(e) =>
                       setEquipment((prev) => ({ ...prev, [item.key]: e.target.checked }))
                     }
-                    className="mt-0.5 h-4 w-4 rounded accent-[#5664cb]"
+                    className="mt-0.5 h-4 w-4 rounded"
                   />
                   <div>
                     <p className="text-xs font-semibold">{item.label}</p>
@@ -444,7 +491,7 @@ export function ProfileSettingsView({
                 <span>Restart onboarding</span>
               </button>
               <button type="button" onClick={resetDemoData} className="kz-btn kz-btn-ghost kz-btn-sm">
-                Reset Uganda demo
+                Reset demo data
               </button>
               <a
                 href="/kuzavane-logo.jpg"

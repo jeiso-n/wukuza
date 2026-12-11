@@ -26,7 +26,7 @@ export const KUZAVANE_NAV_ITEMS: { id: NavSection; label: string; shortLabel: st
   { id: 'discover', label: 'Discover', shortLabel: 'Discover', icon: Compass },
   { id: 'connections', label: 'Connections', shortLabel: 'People', icon: Users },
   { id: 'progress', label: 'My Progress', shortLabel: 'Progress', icon: BarChart3 },
-  { id: 'ai_coach', label: 'AI Coach', shortLabel: 'AI Coach', icon: Sparkles },
+  { id: 'ai_coach', label: 'Viany', shortLabel: 'Viany', icon: Sparkles },
   { id: 'profile', label: 'Profile', shortLabel: 'Profile', icon: User },
 ];
 
@@ -38,12 +38,16 @@ export function Sidebar({
 }: SidebarProps) {
   const { state, learningProgress, totalXp } = useKuzavane();
 
-  const initials = (state.onboarding.displayName || 'KL')
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const trimmedName = state.onboarding.displayName.trim();
+  const initials = trimmedName
+    ? trimmedName
+        .split(' ')
+        .filter(Boolean)
+        .map((part) => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
+    : 'ME';
 
   const connectedCount = state.profiles.filter((p) => p.connected).length;
 
@@ -103,8 +107,8 @@ export function Sidebar({
               <span className="truncate">{item.label}</span>
               {item.id === 'connections' && connectedCount > 0 && (
                 <span
-                  className="ml-auto inline-grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] font-bold text-white"
-                  style={{ background: 'var(--primary)' }}
+                  className="ml-auto inline-grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] font-bold"
+                  style={{ background: 'var(--primary)', color: 'var(--primary-ink)' }}
                 >
                   {connectedCount}
                 </span>
@@ -161,14 +165,14 @@ export function Sidebar({
         className="mt-4 flex items-center gap-2.5 px-1 pt-2 text-left cursor-pointer"
       >
         <span
-          className="inline-grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold text-white"
-          style={{ background: 'var(--primary)' }}
+          className="inline-grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold"
+          style={{ background: 'var(--primary)', color: 'var(--primary-ink)' }}
         >
           {initials}
         </span>
         <span className="min-w-0 flex-1">
           <strong className="block text-xs font-semibold truncate">
-            {state.onboarding.displayName || 'Kuzavane Learner'}
+            {trimmedName || 'My Profile'}
           </strong>
           <small className="block text-[10px]" style={{ color: 'var(--muted)' }}>
             Stage {learningProgress.currentLevel.levelNumber} · {learningProgress.completionPct}%

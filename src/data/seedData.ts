@@ -711,6 +711,39 @@ export const ECOSYSTEM_EDGES: EcosystemEdge[] = [
   { id: 'e-12', from: 'node-biz-grace', to: 'node-audience-smes', relationship: 'Fulfills café orders', accent: 'mint' },
 ];
 
+export const EMPTY_ONBOARDING_DRAFT: OnboardingProfile = {
+  completed: false,
+  displayName: '',
+  countryCode: '',
+  primaryPlatform: 'YouTube',
+  addedPlatforms: ['YouTube'],
+  hasUsedPlatform: false,
+  hasExistingAccount: false,
+  hasExistingAudience: false,
+  platformInterestNote: '',
+  selectedField: 'business',
+  selectedSubfield: '',
+  skills: '',
+  passions: '',
+  askedForHelpWith: '',
+  canTeach: '',
+  mainObjective: 'Explore opportunities before deciding',
+  linkedinGoals: [],
+  participationPathway: 'create',
+  contentPreference: 'unsure',
+  equipment: {
+    smartphone: true,
+    camera: false,
+    microphone: false,
+    lighting: false,
+    canEditVideos: false,
+    canDesignGraphics: false,
+    computer: false,
+    uploadInternet: true,
+  },
+  selectedNiche: null,
+};
+
 export const DEFAULT_DEMO_ONBOARDING: OnboardingProfile = {
   completed: false,
   displayName: 'Kato Ssemwogerere',
@@ -729,6 +762,7 @@ export const DEFAULT_DEMO_ONBOARDING: OnboardingProfile = {
   canTeach: 'How small shops can track daily stock and cashflow cleanly',
   mainObjective: 'Attract customers to an existing business',
   linkedinGoals: ['Find clients for my skills or services', 'Build a professional reputation'],
+  participationPathway: 'create',
   contentPreference: 'faceless',
   equipment: {
     smartphone: true,
@@ -763,10 +797,15 @@ const SEED_MANUAL_OUTCOMES: ManualOutcomeLog[] = [
 export function createInitialKuzavaneState(options?: { onboardingCompleted?: boolean }): KuzavaneState {
   const completed = options?.onboardingCompleted ?? false;
   return {
-    onboarding: {
-      ...DEFAULT_DEMO_ONBOARDING,
-      completed,
-    },
+    onboarding: completed
+      ? {
+          ...DEFAULT_DEMO_ONBOARDING,
+          completed: true,
+        }
+      : {
+          ...EMPTY_ONBOARDING_DRAFT,
+          completed: false,
+        },
     activePlatform: 'YouTube',
     activePerspective: 'owner',
     theme: 'light',

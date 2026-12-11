@@ -32,6 +32,9 @@ export const SUCCESS_STORIES: SuccessStory[] = [
       'Consistency and a recognizable point of view matter more than trying to imitate foreign formats—yet you never have to become a podcaster or talk-show host to succeed.',
     alternativeApproach:
       'Prefer not to host talk shows or discuss news? Teach a practical trade, review tools, or showcase hands-on craft instead.',
+    shortWho: 'Ugandan broadcaster and entertainment journalist hosting interviews and commentary.',
+    shortDiff: 'Built an independent digital media channel using speaking skills and consistent local coverage.',
+    shortLesson: 'A clear point of view and consistency matter more than copying foreign formats.',
     verificationStatus: 'Verified Public Example',
     sourceLabel: 'Public YouTube Channel (@Kasukuliveyoutube)',
     lastVerifiedDate: LAST_VERIFIED_DATE,
@@ -65,6 +68,9 @@ export const SUCCESS_STORIES: SuccessStory[] = [
       'Social media is not limited to podcasts or talking-head videos. Visual craft, animation, and faceless storytelling can stand out on their own.',
     alternativeApproach:
       'Not an animator? You can apply the same faceless principle using screen recordings, whiteboard lessons, product photography, or overhead craft demos.',
+    shortWho: 'Ugandan 2D animator creating original character sketches and visual stories.',
+    shortDiff: 'Reaches audiences across borders completely faceless—no podcast or camera required.',
+    shortLesson: 'Creative and technical skills can stand on their own without appearing on camera.',
     verificationStatus: 'Verified Public Example',
     sourceLabel: 'Public YouTube Channel (@ricoanimations0)',
     lastVerifiedDate: LAST_VERIFIED_DATE,
@@ -98,6 +104,9 @@ export const SUCCESS_STORIES: SuccessStory[] = [
       'Ordinary practical knowledge—like farming, mechanics, tailoring, or bookkeeping—can attract a focused, respectful audience without entertainment stunts.',
     alternativeApproach:
       'Work in another trade (solar installation, baking, carpentry, or tutoring)? Document one useful tip from your work each week.',
+    shortWho: 'Ugandan agricultural educator sharing practical farming and agribusiness walkthroughs.',
+    shortDiff: 'Films real fieldwork instead of a studio to serve farmers and agribusiness learners.',
+    shortLesson: 'Everyday practical expertise can attract a focused audience without entertainment stunts.',
     verificationStatus: 'Verified Public Example',
     sourceLabel: 'Public YouTube Channel (@omulimiuganda)',
     lastVerifiedDate: LAST_VERIFIED_DATE,

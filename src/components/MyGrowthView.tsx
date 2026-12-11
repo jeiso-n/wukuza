@@ -65,7 +65,14 @@ export function MyGrowthView({
   const nextLessonTarget = learningProgress.nextLesson;
   const currentLevel = learningProgress.currentLevel;
 
-  const firstName = (state.onboarding.displayName || 'Learner').split(' ')[0];
+  const trimmedName = state.onboarding.displayName.trim();
+  const firstName = trimmedName ? trimmedName.split(' ')[0] : '';
+  const pathwayLabel =
+    state.onboarding.participationPathway === 'commission'
+      ? 'Work with a creator'
+      : state.onboarding.participationPathway === 'coordinate'
+        ? 'Manage & coordinate creators'
+        : 'Create yourself';
   const recommendedPeople = state.profiles.filter((p) => !p.isCurrentUser).slice(0, 3);
   const journeyDots = learningProgress.levels.slice(0, 5);
 
@@ -75,13 +82,13 @@ export function MyGrowthView({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="kz-section-label">
-            {country.name} · {state.activePlatform} · {field.shortLabel}
+            {country.name} · {state.activePlatform} · {field.shortLabel} · {pathwayLabel}
           </span>
           <h1
             className="mt-2 font-display font-medium tracking-[-0.045em]"
             style={{ fontSize: 'clamp(32px, 4vw, 48px)', lineHeight: 1.08 }}
           >
-            Welcome back, {firstName}{' '}
+            {firstName ? `Welcome back, ${firstName}` : 'Welcome back'}{' '}
             <span style={{ color: 'var(--primary)' }}>—</span>
           </h1>
           <p className="mt-2 max-w-xl text-sm sm:text-[15px] leading-relaxed" style={{ color: 'var(--muted)' }}>
@@ -97,7 +104,7 @@ export function MyGrowthView({
             className="kz-btn kz-btn-ghost kz-btn-sm"
           >
             <Sparkles className="h-4 w-4" style={{ color: 'var(--primary)' }} />
-            <span>Ask AI Coach</span>
+            <span>Ask Viany</span>
           </button>
           <button
             type="button"
@@ -270,7 +277,7 @@ export function MyGrowthView({
                       style={{
                         background: done ? 'var(--primary)' : 'var(--surface)',
                         borderColor: done || isNow ? 'var(--primary)' : 'var(--line-strong)',
-                        color: done ? '#fff' : isNow ? 'var(--primary)' : 'var(--muted)',
+                        color: done ? 'var(--primary-ink)' : isNow ? 'var(--primary)' : 'var(--muted)',
                         boxShadow: isNow ? '0 0 0 5px var(--primary-soft)' : 'none',
                       }}
                     >

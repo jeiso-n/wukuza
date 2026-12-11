@@ -458,7 +458,7 @@ export function AnalyticsView() {
                     updateGrowthWeight(comp.key as keyof GrowthIndexWeights, Number(e.target.value))
                   }
                   aria-label={`${comp.label} weight`}
-                  className="w-full accent-[#5664cb]"
+                  className="w-full"
                 />
                 <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
                   {comp.evidence}

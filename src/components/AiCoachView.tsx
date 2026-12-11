@@ -36,8 +36,8 @@ interface AiCoachViewProps {
 const MODE_META: { id: AiRequestMode; label: string; desc: string; icon: typeof Sparkles }[] = [
   {
     id: 'coach',
-    label: 'AI Coach',
-    desc: 'Platform strategy, monetization & next steps',
+    label: 'Strategy Coach',
+    desc: 'Platform strategy, pathways & next steps',
     icon: Sparkles,
   },
   {
@@ -101,19 +101,40 @@ export function AiCoachView({
     listEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages, loading]);
 
+  const pathway = state.onboarding.participationPathway || 'create';
+  const pathwayLabel =
+    pathway === 'commission'
+      ? 'Work with a creator'
+      : pathway === 'coordinate'
+        ? 'Manage & coordinate creators'
+        : 'Create yourself';
+
   const quickPrompts: Record<AiRequestMode, string[]> = {
-    coach: [
-      `How can I use ${state.activePlatform} in ${country.name} to attract real clients or bookings in ${field.shortLabel}?`,
-      `Explain direct vs. indirect monetization on ${state.activePlatform} in ${country.name}.`,
-      `Should I create content myself on my phone or collaborate with a creator?`,
-    ],
+    coach:
+      pathway === 'commission'
+        ? [
+            `How do I write a clear creative brief for a ${state.activePlatform} creator in ${country.name} for ${field.shortLabel}?`,
+            `What should I look for before commissioning a creator to promote my business on ${state.activePlatform}?`,
+            `How should I measure business results on ${state.activePlatform} instead of just views?`,
+          ]
+        : pathway === 'coordinate'
+          ? [
+              `How do I organize a weekly ${state.activePlatform} workflow when coordinating creators for a client in ${country.name}?`,
+              `What deliverables and metrics should a creator coordinator track on ${state.activePlatform}?`,
+              `How can I start offering creator coordination for small businesses in ${field.shortLabel}?`,
+            ]
+          : [
+              `How can I use ${state.activePlatform} in ${country.name} to reach my goal (${state.onboarding.mainObjective}) in ${field.shortLabel}?`,
+              `Explain direct vs. indirect income on ${state.activePlatform} in ${country.name}.`,
+              `Should I create content myself on my phone or collaborate with a creator?`,
+            ],
     niche_guidance: [
-      `Review my skills (${state.onboarding.skills || field.label}) and suggest 3 realistic niche angles for ${state.activePlatform} in ${country.name}.`,
-      `How can I stand out in ${field.label} (${state.onboarding.selectedSubfield || field.shortLabel}) using a ${state.onboarding.contentPreference} style?`,
+      `Suggest 3 realistic ${state.activePlatform} angles for ${field.label} in ${country.name} that fit my "${pathwayLabel}" pathway.`,
+      `How can I stand out in ${field.label} (${state.onboarding.selectedSubfield || field.shortLabel}) without copying generic trends?`,
     ],
     lesson_help: [
       `Explain "${effectiveLessonContext.lessonTitle}" in simple terms with one example for ${field.shortLabel}.`,
-      `Give me a 5-minute practical exercise for "${effectiveLessonContext.lessonTitle}" I can do on my phone today.`,
+      `Give me a 5-minute practical exercise for "${effectiveLessonContext.lessonTitle}" I can try today.`,
     ],
   };
 
@@ -175,20 +196,20 @@ export function AiCoachView({
       {/* Editorial Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="kz-section-label">KUZAVANE INTELLIGENCE · GOOGLE GENAI SERVER API</span>
+          <span className="kz-section-label">VIANY · KUZAVANE AI COACH</span>
           <h1
             className="mt-2 font-display font-medium tracking-[-0.045em]"
             style={{ fontSize: 'clamp(30px, 3.8vw, 46px)', lineHeight: 1.08 }}
           >
-            Kuzavane{' '}
-            <em className="not-italic" style={{ color: 'var(--primary)' }}>
+            Viany{' '}
+            <em className="not-italic" style={{ color: 'var(--muted)' }}>
               AI Coach
             </em>
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
-            Personalized guidance grounded in your country ({country.name}), active platform (
-            {state.activePlatform}), field ({field.shortLabel}), and current roadmap stage—with zero
-            false income promises.
+            Practical guidance grounded in your country ({country.name}), platform (
+            {state.activePlatform}), field ({field.shortLabel}), and pathway ({pathwayLabel})—with
+            zero false income promises.
           </p>
         </div>
 
@@ -296,15 +317,15 @@ export function AiCoachView({
                 <dd className="font-semibold text-right">{field.shortLabel}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt style={{ color: 'var(--muted)' }}>Format</dt>
-                <dd className="font-semibold text-right capitalize">{state.onboarding.contentPreference}</dd>
+                <dt style={{ color: 'var(--muted)' }}>Pathway</dt>
+                <dd className="font-semibold text-right">{pathwayLabel}</dd>
               </div>
-              <div className="flex justify-between gap-2">
-                <dt style={{ color: 'var(--muted)' }}>Gear</dt>
-                <dd className="font-semibold text-right">
-                  {state.onboarding.equipment.computer ? 'Phone + Computer' : 'Smartphone-first'}
-                </dd>
-              </div>
+              {pathway === 'create' && (
+                <div className="flex justify-between gap-2">
+                  <dt style={{ color: 'var(--muted)' }}>Format</dt>
+                  <dd className="font-semibold text-right capitalize">{state.onboarding.contentPreference}</dd>
+                </div>
+              )}
             </dl>
 
             {mode === 'lesson_help' && effectiveLessonContext.lessonTitle && (
@@ -390,11 +411,11 @@ export function AiCoachView({
                   <Sparkles className="h-6 w-6" />
                 </span>
                 <h2 className="font-display text-lg font-semibold">
-                  Ask anything about growing your skill online
+                  Ask Viany about your next step
                 </h2>
                 <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
-                  Choose a suggested prompt on the left or type your own question below. Responses are
-                  tailored to your {country.name} context and clearly marked as AI-generated guidance.
+                  Choose a suggested prompt on the left or type your own question below. Responses
+                  adapt to {country.name} and your {pathwayLabel.toLowerCase()} pathway.
                 </p>
               </div>
             ) : (
@@ -410,7 +431,7 @@ export function AiCoachView({
                         ? {
                             background: 'var(--primary)',
                             borderColor: 'var(--primary)',
-                            color: '#ffffff',
+                            color: 'var(--primary-ink)',
                           }
                         : {
                             background: 'var(--bg)',
@@ -431,7 +452,7 @@ export function AiCoachView({
                     {msg.content}
                   </div>
                   <span className="mt-1 px-1 text-[10px]" style={{ color: 'var(--muted)' }}>
-                    {msg.role === 'user' ? 'You' : 'Kuzavane AI Coach'} · {msg.timestamp}
+                    {msg.role === 'user' ? 'You' : 'Viany'} · {msg.timestamp}
                   </span>
                 </div>
               ))
@@ -440,7 +461,7 @@ export function AiCoachView({
             {loading && (
               <div className="flex items-center gap-2.5 text-xs font-medium" style={{ color: 'var(--primary)' }}>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Kuzavane AI Coach is thinking...</span>
+                <span>Viany is thinking...</span>
               </div>
             )}
 
@@ -475,8 +496,8 @@ export function AiCoachView({
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={`Ask Kuzavane AI Coach about ${state.activePlatform}, ${field.shortLabel}, or ${country.name}...`}
-                aria-label="Ask Kuzavane AI Coach"
+                placeholder={`Ask Viany about ${state.activePlatform}, ${field.shortLabel}, or ${country.name}...`}
+                aria-label="Ask Viany"
                 maxLength={1200}
                 className="h-11 flex-1 rounded-xl border px-3.5 text-sm"
                 style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}

@@ -45,8 +45,8 @@ const PAGE_TITLES: Record<NavSection, { title: string; subtitle: string }> = {
     subtitle: 'XP milestones, real business outcomes, and transparent attention-vs-outcome tracking.',
   },
   ai_coach: {
-    title: 'Kuzavane AI Coach',
-    subtitle: 'Contextual platform, niche, and lesson guidance grounded in your country and skills.',
+    title: 'Viany · AI Coach',
+    subtitle: 'Contextual platform, pathway, niche, and lesson guidance grounded in your country and goals.',
   },
   profile: {
     title: 'Profile & Settings',
@@ -254,7 +254,7 @@ function KuzavaneShell() {
                 }}
               >
                 <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--primary)' }} />
-                Ask AI Coach
+                Ask Viany
               </button>
             )}
 

@@ -93,6 +93,8 @@ export function hydrateStateFromStorage(raw: string | null): KuzavaneState {
         ...fallback.onboarding,
         ...(parsed.onboarding ?? {}),
         selectedField: parsed.onboarding?.selectedField ?? fallback.onboarding.selectedField,
+        participationPathway:
+          parsed.onboarding?.participationPathway ?? fallback.onboarding.participationPathway,
         equipment: {
           ...fallback.onboarding.equipment,
           ...(parsed.onboarding?.equipment ?? {}),
@@ -236,7 +238,7 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
         ...createInitialKuzavaneState({ onboardingCompleted: true }),
         theme: prev.theme,
       }));
-      showToast('Loaded Uganda YouTube learner demo profile');
+      showToast('Demo profile loaded');
     },
     restartOnboarding: () => {
       setState((prev) => ({
@@ -519,7 +521,7 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // Ignore
       }
-      showToast('Reset to seeded Uganda demo profile');
+      showToast('Demo data reset');
     },
   };
 

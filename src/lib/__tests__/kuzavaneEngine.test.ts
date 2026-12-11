@@ -286,5 +286,34 @@ describe('Kuzavane Education-First, Rebrand & Growth Engine', () => {
     assert.deepEqual(migrated.completedLessonIds, ['yt-l1-1', 'tiktok-l1-1']);
     assert.equal(migrated.theme, 'light');
     assert.ok(migrated.onboarding.selectedField);
+    assert.equal(migrated.onboarding.participationPathway, 'create');
+  });
+
+  it('keeps fresh onboarding blank and separates demo state and participation pathways', () => {
+    const fresh = createInitialKuzavaneState({ onboardingCompleted: false });
+    assert.equal(fresh.onboarding.completed, false);
+    assert.equal(fresh.onboarding.displayName, '');
+    assert.equal(fresh.onboarding.countryCode, '');
+    assert.equal(fresh.onboarding.participationPathway, 'create');
+
+    const demo = createInitialKuzavaneState({ onboardingCompleted: true });
+    assert.equal(demo.onboarding.completed, true);
+    assert.equal(demo.onboarding.countryCode, 'UG');
+    assert.ok(demo.onboarding.displayName.length > 0);
+
+    const hydratedCommission = hydrateStateFromStorage(
+      JSON.stringify({
+        onboarding: {
+          completed: true,
+          displayName: '',
+          countryCode: 'KE',
+          primaryPlatform: 'YouTube',
+          participationPathway: 'commission',
+        },
+      })
+    );
+    assert.equal(hydratedCommission.onboarding.displayName, '');
+    assert.equal(hydratedCommission.onboarding.countryCode, 'KE');
+    assert.equal(hydratedCommission.onboarding.participationPathway, 'commission');
   });
 });

@@ -70,6 +70,8 @@ export type VerificationStatus = 'Verified' | 'Needs verification';
 
 export type ContentProductionPreference = 'face' | 'faceless' | 'both' | 'unsure';
 
+export type ParticipationPathway = 'create' | 'commission' | 'coordinate';
+
 export type UserMainObjective =
   | 'Earn directly from content'
   | 'Attract customers to an existing business'
@@ -109,6 +111,7 @@ export interface OnboardingProfile {
   canTeach: string;
   mainObjective: UserMainObjective;
   linkedinGoals: string[];
+  participationPathway: ParticipationPathway;
   contentPreference: ContentProductionPreference;
   equipment: EquipmentInventory;
   selectedNiche: {
@@ -221,6 +224,9 @@ export interface SuccessStory {
   publicUrl: string;
   beginnerLesson: string;
   alternativeApproach: string;
+  shortWho?: string;
+  shortDiff?: string;
+  shortLesson?: string;
   verificationStatus: 'Verified Public Example' | 'Illustrative Sample';
   sourceLabel: string;
   lastVerifiedDate: string;
