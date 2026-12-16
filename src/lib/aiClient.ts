@@ -92,7 +92,7 @@ export async function requestKuzavaneAi(params: {
     return {
       ok: false,
       code: 'NETWORK_ERROR',
-      message: 'Could not reach the Kuzavane AI endpoint. Ensure the local server is running.',
+      message: 'Could not reach the WUKUZA AI endpoint. Ensure the local server is running.',
     };
   }
 }

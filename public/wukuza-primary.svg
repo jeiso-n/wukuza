@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340" role="img" aria-label="WUKUZA Primary Logo">
+  <rect width="640" height="340" fill="#20221D"/>
+  <!-- WUKUZA Three-Facet Ascending Geometric W Mark -->
+  <g transform="translate(244, 52)">
+    <!-- Facet 1: Left foundational diagonal -->
+    <polygon points="8,30 34,30 48,54 35,76" fill="#F2F3ED"/>
+    <!-- Facet 2: Center rising geometric pillar -->
+    <polygon points="62,16 88,16 48,108 35,85" fill="#F2F3ED"/>
+    <!-- Facet 3: Elevated right progression pillar (Accent Lime) -->
+    <polygon points="104,0 130,0 84,108 71,85" fill="#C9ED72"/>
+  </g>
+  <!-- Exact Uppercase Wordmark -->
+  <text x="320" y="252" text-anchor="middle" fill="#F2F3ED"
+        font-family="Manrope, 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
+        font-size="48" font-weight="700" letter-spacing="14">WUKUZA</text>
+</svg>

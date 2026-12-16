@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useKuzavane } from '../context/KuzavaneContext';
 import type { NavSection } from '../types/kuzavane';
-import { KuzavaneLogo } from './KuzavaneLogo';
+import { WukuzaLogo } from './WukuzaLogo';
 
 interface SidebarProps {
   activeSection: NavSection;
@@ -66,7 +66,7 @@ export function Sidebar({
           }}
           className="cursor-pointer focus:outline-none"
         >
-          <KuzavaneLogo size={32} theme={state.theme} showWordmark />
+          <WukuzaLogo size={32} showWordmark />
         </button>
 
         <button

@@ -1,0 +1,23 @@
+{
+  "name": "WUKUZA",
+  "short_name": "WUKUZA",
+  "description": "Grow with Direction. Learn how social media platforms work, choose your pathway, and turn real skills into sustainable opportunities.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#20221D",
+  "theme_color": "#20221D",
+  "icons": [
+    {
+      "src": "/wukuza-favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/wukuza-symbol.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

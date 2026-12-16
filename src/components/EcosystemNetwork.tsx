@@ -109,7 +109,7 @@ export function EcosystemNetwork({
 
   return (
     <section
-      aria-label="Kuzavane Interactive Ecosystem Network"
+      aria-label="WUKUZA Interactive Ecosystem Network"
       className="rounded-xl border border-[#232B36] bg-[#12161C] overflow-hidden"
     >
       {/* Top toolbar */}
@@ -165,7 +165,7 @@ export function EcosystemNetwork({
               viewBox="0 0 900 470"
               className="w-full min-w-[640px] h-[360px] sm:h-[420px] select-none"
               role="img"
-              aria-label="Interactive graph connecting Kuzavane hub with developers, creators, businesses, products, campaigns, audiences, and social media channels"
+              aria-label="Interactive graph connecting WUKUZA hub with developers, creators, businesses, products, campaigns, audiences, and social media channels"
             >
               <defs>
                 <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
@@ -187,7 +187,7 @@ export function EcosystemNetwork({
 
               <rect width="900" height="470" fill="url(#dotGrid)" />
 
-              {/* Concentric subtle orbital guides around Kuzavane core */}
+              {/* Concentric subtle orbital guides around WUKUZA core */}
               <circle
                 cx="450"
                 cy="235"
@@ -321,7 +321,7 @@ export function EcosystemNetwork({
                         letterSpacing="0.12em"
                         fontFamily="Plus Jakarta Sans, sans-serif"
                       >
-                        KUZAVANE
+                        WUKUZA
                       </text>
                     ) : (
                       <circle r="4.5" fill={meta.stroke} />

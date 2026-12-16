@@ -441,7 +441,7 @@ export const SEED_CHANNELS: ChannelAnalytics[] = [
     handle: '@KatoTechUganda (Demo)',
     connectionState: 'Demo data',
     oauthPermissionsSummary:
-      'Planned official YouTube Data API v3 & YouTube Analytics API read-only scopes (yt-analytics.readonly, youtube.readonly). Kuzavane never requests your password or posting rights without separate approval.',
+      'Planned official YouTube Data API v3 & YouTube Analytics API read-only scopes (yt-analytics.readonly, youtube.readonly). WUKUZA never requests your password or posting rights without separate approval.',
     apiLimitationsNote:
       'Official API provides views, watch time, and retention; off-platform inquiries, client bookings, and sales require tracked links or manual progress entries.',
     platformMeasurementNote:
@@ -483,7 +483,7 @@ export const SEED_CHANNELS: ChannelAnalytics[] = [
     oauthPermissionsSummary:
       'Planned official LinkedIn OAuth 2.0 basic profile & organization analytics scopes. Access tokens stay strictly server-side in Milestone 2.',
     apiLimitationsNote:
-      'Personal profile DM leads and job interviews are private to LinkedIn—record them honestly via Kuzavane manual progress tracking.',
+      'Personal profile DM leads and job interviews are private to LinkedIn—record them honestly via WUKUZA manual progress tracking.',
     platformMeasurementNote:
       'LinkedIn has smaller reach numbers than video feeds but higher value per qualified B2B or career inquiry.',
     attention: { followers: 520, followerDeltaPct: 9.6, views: 4920, reach: 3880, likes: 284, comments: 64, shares: 48, saves: 112, engagementRatePct: 5.8 },
@@ -522,7 +522,7 @@ export const SEED_CHANNELS: ChannelAnalytics[] = [
     oauthPermissionsSummary:
       'Official Meta Graph API Page insights scope (pages_read_engagement, read_insights). Never requests personal password.',
     apiLimitationsNote:
-      'WhatsApp sales closed offline require manual outcome logging in Kuzavane.',
+      'WhatsApp sales closed offline require manual outcome logging in WUKUZA.',
     platformMeasurementNote: 'Strong regional community and WhatsApp inquiry conversion channel.',
     attention: { followers: 410, followerDeltaPct: 8.1, views: 3420, reach: 2890, likes: 196, comments: 51, shares: 68, saves: 44, engagementRatePct: 4.9 },
     business: { linkClicks: 164, inquiries: 29, qualifiedLeads: 18, registrations: 24, appDownloads: 31, sales: 6, revenueUsd: 108 },
@@ -574,7 +574,7 @@ export const SEED_CHANNELS: ChannelAnalytics[] = [
 export const ECOSYSTEM_NODES: EcosystemNode[] = [
   {
     id: 'node-kuzavane',
-    label: 'KUZAVANE',
+    label: 'WUKUZA',
     subtitle: 'Grow with Direction',
     category: 'hub',
     x: 450,
@@ -808,7 +808,6 @@ export function createInitialKuzavaneState(options?: { onboardingCompleted?: boo
         },
     activePlatform: 'YouTube',
     activePerspective: 'owner',
-    theme: 'light',
     completedLessonIds: ['yt-l1-1', 'yt-l1-2'],
     completedChecklistIds: ['yt-c1-1', 'yt-c1-2', 'yt-c1-3'],
     completedActivityIds: ['act-yt-lvl-1'],

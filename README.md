@@ -1,33 +1,28 @@
-# KUZAVANE — Grow with Direction
+# WUKUZA — Grow with Direction
 
 **Learn. Connect. Grow. Earn.**
 
-**Kuzavane** *(formerly CARBON)* is an interactive, country-aware social media education, AI coaching, and collaboration platform built for the **Huawei ICT Competition** [collaboration] **Team ArkOn** Founder **Jeison Muganzi** with all rights.
+**WUKUZA** *(formerly Kuzavane / CARBON)* is an interactive, country-aware social media education, AI coaching, and growth platform founded by **Jeison Muganzi** with all rights.
 
-- **KUZA** = Growth, development, and progress.
-- **VANE** = Direction, guidance, and navigation.
-
-Kuzavane helps everyday skilled people—developers, musicians, comedians, farmers, teachers, artisans, students, and small business owners—understand how platforms like YouTube, TikTok, Instagram, Facebook, LinkedIn, X, and Pinterest work in their specific country, and turn existing skills into visibility, connections, clients, bookings, and sustainable income.
+WUKUZA helps everyday skilled people—developers, animators, musicians, comedians, farmers, teachers, artisans, students, freelancers, and small business owners—understand how platforms like YouTube, TikTok, Instagram, Facebook, LinkedIn, X, and Pinterest work in their specific country, choose their participation pathway, and turn existing skills into sustainable opportunities.
 
 ---
 
 ## Core Capabilities
 
-1. **Figma Editorial Light/Dark UI & Official KV Brand System:**
-   - Warm alabaster light theme (`#f5f5f1` / `#5664cb` / `#c9ed72`) + toggleable dark mode (`#121310`), `Manrope` + `DM Sans` typography, and official **KV** brand mark derived from `brand_logo.jpg` across Welcome, Onboarding, Sidebar, Header, Mobile Bottom Nav, Favicon, and Open Graph metadata.
-2. **Country-Aware 7-Step Onboarding (Uganda Default + Skip to Demo):**
-   - Searchable country selector (20 countries; verified policy-referenced records for **Uganda, Kenya, Rwanda, Nigeria, United Kingdom, and United States**; honest `"Needs verification"` fallback elsewhere).
-   - 7 supported platforms (`YouTube`, `TikTok`, `Instagram`, `Facebook`, `LinkedIn`, `X`, `Pinterest`), matched local & global examples (including Kasuku, Rico Animations, Omulimi Nomulunzi, Fireship), Direct vs. Indirect monetization breakdown, 8 unified fields (including **Entertainment**), face/faceless preference, and smartphone-first equipment inventory.
+1. **Official WUKUZA Dark-Only Design System (`#20221D` + `#C9ED72`):**
+   - Purpose-built dark-only interface anchored on primary `#20221D` dark charcoal-olive, `#C9ED72` accent lime, `#F2F3ED` high-contrast typography (`Manrope` + `DM Sans`), and the official WUKUZA geometric brand mark across Welcome, Onboarding, Sidebar, Header, Favicon, PWA manifest, and Open Graph metadata.
+2. **Streamlined 7-Step Country-Aware Onboarding (`Skip to Demo` available):**
+   - Required country selection (no silent preselection; 20 searchable countries with verified policy-referenced records and honest `"Needs verification"` fallback) + optional name.
+   - 7 supported platforms, Field & Primary Goal with progressive subfield disclosure, concise country monetization reality, scannable real-world examples (Kasuku, Rico Animations, Omulimi Nomulunzi, Fireship), and **3 Participation Pathways** (*Create yourself*, *Work with a creator*, *Manage & coordinate creators*).
 3. **Interactive Learning Roadmap & Personalized Challenges (`Learn`):**
-   - Complete **8-stage YouTube curriculum** (with Level 5 Policy Green/Red Flags and Level 6 Face/Faceless equipment-matched tools) plus guides and paths for all 7 platforms.
-   - Connected vertical roadmap with Completed, Next Up, Available, and Locked stages, Milestones, XP tracking, and 6 field-personalized interactive activity types (Feature Match, Audience Match, Case Fix, Content Choice, Create vs. Collaborate, Order the Strategy).
-4. **Secure Server-Side Kuzavane AI Coach (`@google/genai`):**
-   - Three structured modes: **AI Coach**, **Skill & Niche Guidance**, and **Contextual Lesson Support**.
-   - Powered strictly by a server-side endpoint (`/api/ai/status`, `/api/ai/chat`) reading `GEMINI_API_KEY` from server environment variables—never exposed in frontend bundles.
-   - Never fakes AI responses: if `GEMINI_API_KEY` is unconfigured, returns an honest HTTP `503` setup notice while all other Kuzavane features continue working normally.
+   - Complete **8-stage YouTube curriculum** plus guides and paths for all 7 platforms, connected vertical roadmap, Milestones, XP tracking, and 6 field-personalized interactive activity types.
+4. **Viany — Server-Side AI Coach (`@google/genai`):**
+   - Three structured modes: **Strategy Coach**, **Skill & Niche Guidance**, and **Contextual Lesson Support**, aware of the learner's country, platform, field, and participation pathway (non-PII context only).
+   - Powered strictly by a server-side endpoint (`/api/ai/status`, `/api/ai/chat`) reading `GEMINI_API_KEY` from server environment variables—never exposed in frontend bundles and never fabricating responses when unconfigured.
 5. **Unified Discover, Connections & Progress Hubs:**
    - **Discover:** Platforms & Country Eligibility, Guided Niche Discovery Workshop, and Verified Public vs. Illustrative Success Stories.
-   - **Connections:** People & Experts (with Entertainment & field filters), Collaboration Briefs, Active 8-Stage Workspace, and Interactive Ecosystem Network.
+   - **Connections:** People & Experts, Collaboration Briefs, Active 8-Stage Workspace, and Interactive Ecosystem Network.
    - **My Progress:** Level/XP hero, Skill Development meters, Milestones, Manual Business Outcome Logger, separated Attention vs. Business metrics (`Demo data`), and provisional Growth Index (`35/25/20/20`).
 
 ---
@@ -36,8 +31,8 @@ Kuzavane helps everyday skilled people—developers, musicians, comedians, farme
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Lucide Icons.
 - **Server-Side AI Layer:** Express + Vite dev middleware + `@google/genai` (`server/aiService.ts`, `server/index.ts`).
-- **Local State & Migration:** `localStorage` (`kuzavane_state_v1`) with automatic non-destructive migration from legacy `carbon_prototype_state_v2`.
-- **Target Relational Database (Milestone 2):** **Huawei openGauss** (`DBCOMPATIBILITY = 'PG'`), 27 tables prepared in `database/opengauss/001_initial_schema.sql` and `002_education_monetization_expansion.sql` (*not yet connected to a live database instance*).
+- **Local State & Migration:** `localStorage` (`wukuza_state_v1`) with automatic non-destructive migration from legacy `kuzavane_state_v1` and `carbon_prototype_state_v2`.
+- **Target Relational Database:** **Huawei openGauss** (`DBCOMPATIBILITY = 'PG'`), 27 tables prepared in `database/opengauss/001_initial_schema.sql` and `002_education_monetization_expansion.sql` (*not yet connected to a live database instance*).
 
 ---
 
@@ -45,8 +40,8 @@ Kuzavane helps everyday skilled people—developers, musicians, comedians, farme
 
 ```bash
 npm install
-cp .env.example .env   # Optional: set GEMINI_API_KEY to activate live AI Coach
-npm test               # Automated domain engine + AI service tests (15/15)
+cp .env.example .env   # Optional: set GEMINI_API_KEY to activate live Viany AI Coach
+npm test               # Automated domain engine + AI service tests (16/16)
 npm run lint           # TypeScript strict check (tsc --noEmit)
 npm run build          # Production Vite bundle
 npm run dev            # Local dev server + /api/ai/* on http://localhost:3000
@@ -56,8 +51,8 @@ npm run start          # Production Express server serving dist/ + /api/ai/*
 ## Documentation
 
 - [`current report.md`](./current%20report.md) — Current implementation status, verification results, Git status, and next milestone.
-- [`docs/product-brief.md`](./docs/product-brief.md) — Kuzavane product mission, brand identity, and user journey.
-- [`docs/architecture.md`](./docs/architecture.md) — Frontend, server-side AI Coach, OAuth plan, and Huawei openGauss architecture.
+- [`docs/product-brief.md`](./docs/product-brief.md) — Product mission, brand identity, and user journey.
+- [`docs/architecture.md`](./docs/architecture.md) — Frontend, server-side Viany AI Coach, OAuth plan, and Huawei openGauss architecture.
 - [`docs/data-model.md`](./docs/data-model.md) — Huawei openGauss relational data model (`001` + `002`).
 - [`docs/implementation-plan.md`](./docs/implementation-plan.md) — Phased roadmap.
-- [`docs/decisions/ADR-003-kuzavane-rebrand-figma-ai.md`](./docs/decisions/ADR-003-kuzavane-rebrand-figma-ai.md) — Kuzavane rebrand, Figma UI integration, and server-side AI architecture decision.
+- [`docs/decisions/`](./docs/decisions/) — Historical Architecture Decision Records (ADR-001 through ADR-003).

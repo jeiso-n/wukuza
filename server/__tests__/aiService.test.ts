@@ -7,7 +7,7 @@ import {
   validateAiPayload,
 } from '../aiService';
 
-describe('Kuzavane Server-Side AI Service', () => {
+describe('WUKUZA Server-Side AI Service', () => {
   it('validates input payloads and strips non-whitelisted PII fields', () => {
     const invalidMode = validateAiPayload({ mode: 'unknown', message: 'Hello' });
     assert.equal(invalidMode.valid, false);
@@ -38,6 +38,7 @@ describe('Kuzavane Server-Side AI Service', () => {
 
       const prompt = buildSystemInstruction(valid.payload);
       assert.ok(prompt.includes('Viany'));
+      assert.ok(prompt.includes('WUKUZA'));
       assert.ok(prompt.includes('Work with a creator'));
       assert.ok(prompt.includes('NEVER promise guaranteed income'));
       assert.ok(prompt.includes('Uganda'));

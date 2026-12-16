@@ -211,7 +211,7 @@ export function AnalyticsView() {
           <strong className="font-display text-2xl font-bold text-white tabular-nums">
             {totalXp} XP
           </strong>
-          <small className="text-xs text-white/60">Earned in Kuzavane</small>
+          <small className="text-xs text-white/60">Earned in WUKUZA</small>
         </div>
       </section>
 
@@ -418,7 +418,7 @@ export function AnalyticsView() {
         </div>
       </section>
 
-      {/* PROVISIONAL KUZAVANE GROWTH INDEX + ATTENTION VS BUSINESS DEMO */}
+      {/* PROVISIONAL WUKUZA GROWTH INDEX + ATTENTION VS BUSINESS DEMO */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section className="kz-card p-6 lg:col-span-7 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">

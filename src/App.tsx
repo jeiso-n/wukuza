@@ -2,16 +2,14 @@ import { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   Menu,
-  Moon,
   Sparkles,
-  Sun,
   X,
 } from 'lucide-react';
 import { AiCoachView } from './components/AiCoachView';
 import { AnalyticsView } from './components/AnalyticsView';
 import { DiscoverHubView } from './components/DiscoverHubView';
 import { FindExpertsView } from './components/FindExpertsView';
-import { KuzavaneLogo } from './components/KuzavaneLogo';
+import { WukuzaLogo } from './components/WukuzaLogo';
 import { LearnView } from './components/LearnView';
 import { MyGrowthView } from './components/MyGrowthView';
 import { OnboardingFlow } from './components/OnboardingFlow';
@@ -50,7 +48,7 @@ const PAGE_TITLES: Record<NavSection, { title: string; subtitle: string }> = {
   },
   profile: {
     title: 'Profile & Settings',
-    subtitle: 'Update your country, field, active platforms, equipment, theme, and local session.',
+    subtitle: 'Update your country, field, active platforms, pathway, equipment, and local session.',
   },
 };
 
@@ -59,7 +57,6 @@ function KuzavaneShell() {
     state,
     toast,
     dismissToast,
-    toggleTheme,
     skipToDemoProfile,
   } = useKuzavane();
 
@@ -213,7 +210,7 @@ function KuzavaneShell() {
             </button>
 
             <div className="lg:hidden">
-              <KuzavaneLogo size={28} theme={state.theme} showWordmark={false} />
+              <WukuzaLogo size={28} showWordmark={false} />
             </div>
 
             <div className="min-w-0">
@@ -253,24 +250,10 @@ function KuzavaneShell() {
                   color: 'var(--ink)',
                 }}
               >
-                <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--primary)' }} />
+                <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
                 Ask Viany
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={`Switch to ${state.theme === 'dark' ? 'light' : 'dark'} theme`}
-              className="kz-icon-btn"
-              title={`Switch to ${state.theme === 'dark' ? 'light' : 'dark'} mode`}
-            >
-              {state.theme === 'dark' ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
-            </button>
           </div>
         </header>
 

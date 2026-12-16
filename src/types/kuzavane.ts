@@ -10,8 +10,6 @@ export type NavSection =
 export type DiscoverSubTab = 'platforms' | 'niche' | 'stories';
 export type ConnectionsSubTab = 'experts' | 'opportunities' | 'workspace' | 'network';
 
-export type ThemeMode = 'light' | 'dark';
-
 export type ActiveRolePerspective = 'owner' | 'creator';
 
 export type UserRoleType = 'product_owner' | 'content_creator' | 'dual_role';
@@ -512,7 +510,6 @@ export interface KuzavaneState {
   onboarding: OnboardingProfile;
   activePlatform: SocialPlatform;
   activePerspective: ActiveRolePerspective;
-  theme: ThemeMode;
   completedLessonIds: string[];
   completedChecklistIds: string[];
   completedActivityIds: string[];

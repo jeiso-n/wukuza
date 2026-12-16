@@ -3,11 +3,9 @@ import {
   CheckCircle2,
   Download,
   Globe,
-  Moon,
   RotateCcw,
   Save,
   SlidersHorizontal,
-  Sun,
   Wrench,
 } from 'lucide-react';
 import { useKuzavane } from '../context/KuzavaneContext';
@@ -21,7 +19,7 @@ import type {
   UserFieldId,
   UserMainObjective,
 } from '../types/kuzavane';
-import { KuzavaneLogo } from './KuzavaneLogo';
+import { WukuzaLogo } from './WukuzaLogo';
 import { PlatformIcon } from './PlatformIcon';
 
 const OBJECTIVES: UserMainObjective[] = [
@@ -59,7 +57,6 @@ export function ProfileSettingsView({
     state,
     learningProgress,
     totalXp,
-    toggleTheme,
     updateOnboardingProfile,
     restartOnboarding,
     resetDemoData,
@@ -174,10 +171,6 @@ export function ProfileSettingsView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={toggleTheme} className="kz-btn kz-btn-ghost kz-btn-sm">
-              {state.theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              <span>{state.theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
-            </button>
             <button type="button" onClick={handleSave} className="kz-btn kz-btn-sm">
               <Save className="h-4 w-4" />
               <span>Save profile</span>
@@ -475,7 +468,7 @@ export function ProfileSettingsView({
               <h2 className="font-display text-base font-semibold">Brand &amp; Session Controls</h2>
             </div>
             <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
-              Your progress persists locally in <code className="font-mono">kuzavane_state_v1</code>{' '}
+              Your progress persists locally in <code className="font-mono">wukuza_state_v1</code>{' '}
               (migrated safely from legacy storage). Replay onboarding or reset demo data anytime.
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
@@ -494,13 +487,13 @@ export function ProfileSettingsView({
                 Reset demo data
               </button>
               <a
-                href="/kuzavane-logo.jpg"
-                download="kuzavane-logo.jpg"
+                href="/wukuza-logo.jpg"
+                download="wukuza-logo.jpg"
                 className="kz-btn kz-btn-ghost kz-btn-sm"
               >
-                <KuzavaneLogo size={18} theme={state.theme} />
+                <WukuzaLogo size={18} />
                 <Download className="h-3.5 w-3.5" />
-                <span>Download KV Logo</span>
+                <span>Download WUKUZA Logo</span>
               </a>
             </div>
           </section>

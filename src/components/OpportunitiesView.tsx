@@ -158,7 +158,7 @@ export function OpportunitiesView({
         <ShieldCheck className="h-4 w-4 shrink-0 text-[#22D399] mt-0.5" />
         <p className="leading-relaxed">
           <span className="font-semibold text-[#F1F5F9]">Fair & transparent terms required: </span>
-          Unpaid work is never the default on Kuzavane. Every brief states whether it is a paid collaboration, revenue share, mutual skill exchange, or structured learning partnership before work begins.
+          Unpaid work is never the default on WUKUZA. Every brief states whether it is a paid collaboration, revenue share, mutual skill exchange, or structured learning partnership before work begins.
         </p>
       </div>
 

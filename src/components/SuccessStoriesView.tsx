@@ -263,7 +263,7 @@ export function SuccessStoriesView() {
       <div className="kz-card p-4 flex items-start gap-2.5 text-xs" style={{ color: 'var(--muted)' }}>
         <Info className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--primary)' }} />
         <p>
-          <strong style={{ color: 'var(--ink)' }}>Verification Standard:</strong> Kuzavane never
+          <strong style={{ color: 'var(--ink)' }}>Verification Standard:</strong> WUKUZA never
           fabricates people, subscriber counts, or earnings. Publicly verifiable channels include
           direct links and verification dates; pattern guides are clearly marked{' '}
           <strong style={{ color: 'var(--warning)' }}>Illustrative Sample</strong>.

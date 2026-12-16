@@ -21,7 +21,7 @@ import { KUZAVANE_FIELDS } from '../../data/fieldsData';
 import { getInteractiveActivityForLevel } from '../../data/interactiveActivitiesData';
 import { SUCCESS_STORIES } from '../../data/successStoriesData';
 
-describe('Kuzavane Education-First, Rebrand & Growth Engine', () => {
+describe('WUKUZA Education-First, Rebrand & Growth Engine', () => {
   it('returns verified country monetization reality for Uganda and honest fallback for unverified countries', () => {
     const ugYouTube = getCountryPlatformMonetization('UG', 'YouTube');
     assert.equal(ugYouTube.directAvailability, 'Officially available');
@@ -284,7 +284,6 @@ describe('Kuzavane Education-First, Rebrand & Growth Engine', () => {
     assert.equal(migrated.onboarding.countryCode, 'UG');
     assert.equal(migrated.activePlatform, 'TikTok');
     assert.deepEqual(migrated.completedLessonIds, ['yt-l1-1', 'tiktok-l1-1']);
-    assert.equal(migrated.theme, 'light');
     assert.ok(migrated.onboarding.selectedField);
     assert.equal(migrated.onboarding.participationPathway, 'create');
   });

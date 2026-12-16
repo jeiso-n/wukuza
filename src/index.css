@@ -6,46 +6,16 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-:root,
-[data-theme="light"] {
-  --bg: #f5f5f1;
-  --surface: #ffffff;
-  --surface-2: #ecece6;
-  --ink: #151613;
-  --muted: #6c6d67;
-  --line: #dedfd8;
-  --line-strong: #c8c9c0;
-  --primary: #20221d;
-  --primary-dark: #2f332b;
-  --primary-active: #151613;
-  --primary-ink: #ffffff;
-  --primary-soft: #ecece6;
-  --accent: #20221d;
-  --lime: #c9ed72;
-  --lime-ink: #1b2213;
-  --coral: #f18a65;
-  --coral-soft: #fce8df;
-  --success: #237c5b;
-  --success-soft: #e3f5ed;
-  --warning: #b86e00;
-  --warning-soft: #fef3dc;
-  --danger: #c63d3d;
-  --danger-soft: #fde8e8;
-  --sidebar: #eeeee9;
-  --hero-dark: #1f221c;
-  --hero-dark-2: #272b23;
-  --shadow: 0 18px 55px rgba(24, 27, 21, 0.08);
-  --shadow-sm: 0 4px 16px rgba(24, 27, 21, 0.05);
-}
-
-[data-theme="dark"] {
-  --bg: #121310;
-  --surface: #1a1c18;
-  --surface-2: #242621;
+/* Official WUKUZA Dark-Only Design System (#20221D Primary + #C9ED72 Accent) */
+:root {
+  color-scheme: dark;
+  --bg: #20221d;
+  --surface: #272a23;
+  --surface-2: #31342c;
   --ink: #f2f3ed;
-  --muted: #a1a39a;
-  --line: #30322d;
-  --line-strong: #43463f;
+  --muted: #a6a99f;
+  --line: #383b32;
+  --line-strong: #4b4f44;
   --primary: #f2f3ed;
   --primary-dark: #c9ed72;
   --primary-active: #b8dc62;
@@ -62,10 +32,11 @@
   --warning-soft: rgba(245, 185, 66, 0.14);
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.14);
-  --sidebar: #171814;
-  --hero-dark: #1d201a;
-  --hero-dark-2: #242820;
-  --shadow: 0 18px 55px rgba(0, 0, 0, 0.34);
+  --sidebar: #1a1c17;
+  --hero-dark: #171914;
+  --hero-dark-2: #1f221b;
+  --dark-card: #171914;
+  --shadow: 0 18px 55px rgba(0, 0, 0, 0.36);
   --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.24);
 }
 
@@ -74,6 +45,7 @@
     font-family: var(--font-sans);
     background-color: var(--bg);
     color: var(--ink);
+    color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -111,12 +83,17 @@
   input,
   select,
   textarea {
-    outline-color: var(--primary);
+    outline-color: var(--accent);
+  }
+
+  select option {
+    background-color: var(--surface);
+    color: var(--ink);
   }
 
   input[type="checkbox"],
   input[type="range"] {
-    accent-color: var(--primary);
+    accent-color: var(--accent);
   }
 
   ::selection {
@@ -140,7 +117,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Figma Kuzavane Signature Components */
+/* WUKUZA Signature Components */
 @layer components {
 .kz-eyebrow {
   display: inline-flex;
@@ -157,7 +134,7 @@
 .kz-eyebrow-line {
   width: 24px;
   height: 1px;
-  background: var(--primary);
+  background: var(--accent);
   display: inline-block;
 }
 
@@ -202,7 +179,7 @@
 }
 
 .kz-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -215,31 +192,31 @@
 .kz-btn-ghost {
   background: transparent;
   color: var(--ink);
-  border-color: var(--line);
+  border-color: var(--line-strong);
 }
 
 .kz-btn-ghost:hover:not(:disabled) {
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--ink);
   border-color: var(--ink);
 }
 
 .kz-btn-light {
-  background: #ffffff;
-  color: #171914;
-  border-color: #ffffff;
+  background: #f2f3ed;
+  color: #151613;
+  border-color: #f2f3ed;
 }
 
 .kz-btn-light:hover:not(:disabled) {
   background: var(--lime);
   border-color: var(--lime);
-  color: #171914;
+  color: #151613;
 }
 
 .kz-icon-btn {
   width: 38px;
   height: 38px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   display: inline-grid;
   place-items: center;
@@ -250,8 +227,8 @@
 }
 
 .kz-icon-btn:hover {
-  background: var(--surface);
-  border-color: var(--line-strong);
+  background: var(--surface-2);
+  border-color: var(--ink);
 }
 
 .kz-card {
@@ -274,30 +251,31 @@
   width: 520px;
   height: 520px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(201, 237, 114, 0.18), transparent 68%);
+  background: radial-gradient(circle, rgba(201, 237, 114, 0.14), transparent 68%);
   pointer-events: none;
 }
 
 .kz-focus-art {
   position: relative;
-  background: linear-gradient(145deg, #20221d, #2d3228);
+  background: linear-gradient(145deg, #1b1d18, #282c22);
   overflow: hidden;
 }
 
 .kz-focus-rings {
   width: 190px;
   height: 190px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(201, 237, 114, 0.2);
   border-radius: 50%;
   position: absolute;
-  box-shadow: 0 0 0 38px rgba(255, 255, 255, 0.04), 0 0 0 76px rgba(255, 255, 255, 0.025);
+  box-shadow: 0 0 0 38px rgba(201, 237, 114, 0.04), 0 0 0 76px rgba(201, 237, 114, 0.02);
 }
 
 .kz-onboard-aside {
-  background: #20221d;
+  background: #171914;
   color: #ffffff;
   position: relative;
   overflow: hidden;
+  border-right: 1px solid var(--line);
 }
 
 .kz-onboard-aside::after {
@@ -314,13 +292,14 @@
 }
 
 .kz-connection-banner {
-  background: linear-gradient(125deg, #20221d, #2c3127);
-  color: #ffffff;
+  background: linear-gradient(125deg, #171914, #282c22);
+  color: #f2f3ed;
+  border: 1px solid var(--line);
   border-radius: 18px;
 }
 
 .kz-profile-cover {
-  background: linear-gradient(125deg, #1b1d18, #2b3026 60%, #445036);
+  background: linear-gradient(125deg, #171914, #262a21 62%, #3d4831);
   position: relative;
   overflow: hidden;
 }
@@ -330,11 +309,11 @@
   position: absolute;
   width: 240px;
   height: 240px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(201, 237, 114, 0.18);
   border-radius: 50%;
   right: 8%;
   top: -120px;
-  box-shadow: 0 0 0 42px rgba(255, 255, 255, 0.04);
+  box-shadow: 0 0 0 42px rgba(201, 237, 114, 0.04);
   pointer-events: none;
 }
 }

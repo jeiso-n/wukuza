@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="WUKUZA Standalone Symbol">
+  <rect width="256" height="256" rx="48" fill="#20221D"/>
+  <g transform="translate(36, 54) scale(1.36)">
+    <polygon points="8,30 34,30 48,54 35,76" fill="#F2F3ED"/>
+    <polygon points="62,16 88,16 48,108 35,85" fill="#F2F3ED"/>
+    <polygon points="104,0 130,0 84,108 71,85" fill="#C9ED72"/>
+  </g>
+</svg>

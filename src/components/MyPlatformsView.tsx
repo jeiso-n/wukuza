@@ -345,7 +345,7 @@ export function MyPlatformsView({ onNavigate }: MyPlatformsViewProps) {
         <div className="space-y-1 text-xs">
           <strong className="text-sm">Eligibility information that respects where you are.</strong>
           <p className="leading-relaxed" style={{ color: 'var(--muted)' }}>
-            Platform programs vary by country and change over time. Kuzavane clearly separates
+            Platform programs vary by country and change over time. WUKUZA clearly separates
             verified records from unverified countries and links directly to official policies.
           </p>
         </div>

@@ -31,7 +31,7 @@ import type {
   ParticipationPathway,
   UserMainObjective,
 } from '../types/kuzavane';
-import { KuzavaneLogo } from './KuzavaneLogo';
+import { WukuzaLogo } from './WukuzaLogo';
 import { PlatformIcon } from './PlatformIcon';
 import { StoryMediaHeader } from './StoryMediaHeader';
 
@@ -94,7 +94,7 @@ const CONTENT_PREFS: {
 
 const ASIDE_QUOTES: Record<number, { quote: string; caption: string }> = {
   1: {
-    quote: '“Start where you are. Kuzavane adapts to your country, platform, and goals.”',
+    quote: '“Start where you are. WUKUZA adapts to your country, platform, and goals.”',
     caption: 'Country-aware guidance built for real-world opportunities.',
   },
   2: {
@@ -119,7 +119,7 @@ const ASIDE_QUOTES: Record<number, { quote: string; caption: string }> = {
   },
   7: {
     quote: '“Grow with direction. Learn. Connect. Grow. Earn.”',
-    caption: 'Your personalized Kuzavane roadmap and Viany AI coach are ready.',
+    caption: 'Your personalized WUKUZA roadmap and Viany AI coach are ready.',
   },
 };
 
@@ -262,7 +262,7 @@ export function OnboardingFlow({ onBackToIntro }: OnboardingFlowProps) {
             onClick={onBackToIntro}
             className="inline-flex items-center cursor-pointer"
           >
-            <KuzavaneLogo size={32} theme={state.theme} showWordmark />
+            <WukuzaLogo size={32} showWordmark />
           </button>
 
           <span className="font-mono text-xs tabular-nums" style={{ color: 'var(--muted)' }}>
@@ -917,7 +917,7 @@ export function OnboardingFlow({ onBackToIntro }: OnboardingFlowProps) {
                   </span>
                   <div className="space-y-1">
                     <h3 className="font-display text-sm font-semibold">
-                      Meet Viany, your Kuzavane AI coach
+                      Meet Viany, your WUKUZA AI coach
                     </h3>
                     <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
                       Viany is available inside your workspace whenever you want help understanding

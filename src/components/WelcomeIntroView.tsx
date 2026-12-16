@@ -4,16 +4,13 @@ import {
   ExternalLink,
   Globe,
   GraduationCap,
-  Moon,
   Play,
   Sparkles,
-  Sun,
   TrendingUp,
   Users,
 } from 'lucide-react';
 import { SUCCESS_STORIES } from '../data/successStoriesData';
-import { useKuzavane } from '../context/KuzavaneContext';
-import { KuzavaneLogo } from './KuzavaneLogo';
+import { WukuzaLogo } from './WukuzaLogo';
 import { StoryMediaHeader } from './StoryMediaHeader';
 
 interface WelcomeIntroViewProps {
@@ -53,9 +50,6 @@ export function WelcomeIntroView({
   onSkipToDemo,
   onReturnToDashboard,
 }: WelcomeIntroViewProps) {
-  const { state, toggleTheme } = useKuzavane();
-  const dark = state.theme === 'dark';
-
   const featuredIds = ['story-kasuku', 'story-rico-animations', 'story-omulimi', 'story-fireship'];
   const featuredStories = featuredIds
     .map((id) => SUCCESS_STORIES.find((s) => s.id === id))
@@ -71,19 +65,10 @@ export function WelcomeIntroView({
       <header className="sticky top-0 z-30 border-b backdrop-blur-md" style={{ borderColor: 'var(--line)', background: 'color-mix(in srgb, var(--bg) 88%, transparent)' }}>
         <div className="mx-auto flex h-20 max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8">
           <a href="#top" className="inline-flex items-center focus:outline-none">
-            <KuzavaneLogo size={34} theme={state.theme} showWordmark showTagline />
+            <WukuzaLogo size={34} showWordmark showTagline />
           </a>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle color theme"
-              className="kz-icon-btn"
-            >
-              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-
             {isReturningUser ? (
               <button
                 type="button"
@@ -137,14 +122,14 @@ export function WelcomeIntroView({
           >
             Your skills deserve
             <br />
-            an <em className="not-italic" style={{ color: 'var(--primary)' }}>audience.</em>
+            an <em className="not-italic" style={{ color: 'var(--accent)' }}>audience.</em>
           </h1>
 
           <p
             className="relative z-10 mt-6 max-w-xl text-base sm:text-lg leading-relaxed"
             style={{ color: 'var(--muted)' }}
           >
-            You have the skill. The world just hasn&apos;t discovered it yet. Kuzavane helps you
+            You have the skill. The world just hasn&apos;t discovered it yet. WUKUZA helps you
             understand how social platforms work in your country and turn what you know into
             visibility, clients, bookings, and income.
           </p>
@@ -401,7 +386,7 @@ export function WelcomeIntroView({
           <strong className="font-medium" style={{ color: 'var(--lime)' }}>
             It&apos;s a tool for opportunity.
           </strong>{' '}
-          · Kuzavane — Grow with Direction.
+          · WUKUZA — Grow with Direction.
         </div>
       </main>
     </div>

@@ -9,7 +9,6 @@ import type {
   Opportunity,
   OpportunityApplication,
   SocialPlatform,
-  ThemeMode,
 } from '../types/kuzavane';
 import { createInitialKuzavaneState } from '../data/seedData';
 import {
@@ -19,7 +18,9 @@ import {
   normalizeWeights,
 } from '../lib/kuzavaneEngine';
 
-export const KUZAVANE_STORAGE_KEY = 'kuzavane_state_v1';
+export const WUKUZA_STORAGE_KEY = 'wukuza_state_v1';
+export const KUZAVANE_STORAGE_KEY = WUKUZA_STORAGE_KEY;
+export const LEGACY_KUZAVANE_STORAGE_KEY = 'kuzavane_state_v1';
 export const LEGACY_CARBON_STORAGE_KEY = 'carbon_prototype_state_v2';
 
 interface ToastMessage {
@@ -34,8 +35,6 @@ interface KuzavaneContextValue {
   totalXp: number;
   toast: ToastMessage | null;
   dismissToast: () => void;
-  toggleTheme: () => void;
-  setTheme: (theme: ThemeMode) => void;
   completeOnboarding: (profile: OnboardingProfile) => void;
   skipToDemoProfile: () => void;
   restartOnboarding: () => void;
@@ -76,19 +75,17 @@ interface KuzavaneContextValue {
 const KuzavaneContext = createContext<KuzavaneContextValue | null>(null);
 
 /**
- * Safely hydrates persisted Kuzavane state and migrates legacy
- * `carbon_prototype_state_v2` data without losing user progress.
+ * Safely hydrates persisted WUKUZA state and migrates legacy
+ * `kuzavane_state_v1` / `carbon_prototype_state_v2` data without losing user progress.
  */
 export function hydrateStateFromStorage(raw: string | null): KuzavaneState {
   const fallback = createInitialKuzavaneState({ onboardingCompleted: false });
   if (!raw) return fallback;
   try {
     const parsed = JSON.parse(raw) as Partial<KuzavaneState>;
-    const theme: ThemeMode = parsed.theme === 'dark' ? 'dark' : 'light';
     return {
       ...fallback,
       ...parsed,
-      theme,
       onboarding: {
         ...fallback.onboarding,
         ...(parsed.onboarding ?? {}),
@@ -133,14 +130,16 @@ function loadInitialState(): KuzavaneState {
     return createInitialKuzavaneState({ onboardingCompleted: false });
   }
   try {
-    const currentRaw = window.localStorage.getItem(KUZAVANE_STORAGE_KEY);
+    const currentRaw = window.localStorage.getItem(WUKUZA_STORAGE_KEY);
     if (currentRaw) return hydrateStateFromStorage(currentRaw);
 
-    // Safe migration from legacy CARBON localStorage key
-    const legacyRaw = window.localStorage.getItem(LEGACY_CARBON_STORAGE_KEY);
+    // Safe one-time migration from legacy KUZAVANE or CARBON localStorage keys
+    const legacyRaw =
+      window.localStorage.getItem(LEGACY_KUZAVANE_STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_CARBON_STORAGE_KEY);
     if (legacyRaw) {
       const migrated = hydrateStateFromStorage(legacyRaw);
-      window.localStorage.setItem(KUZAVANE_STORAGE_KEY, JSON.stringify(migrated));
+      window.localStorage.setItem(WUKUZA_STORAGE_KEY, JSON.stringify(migrated));
       return migrated;
     }
     return createInitialKuzavaneState({ onboardingCompleted: false });
@@ -154,12 +153,8 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = state.theme;
-  }, [state.theme]);
-
-  useEffect(() => {
     try {
-      window.localStorage.setItem(KUZAVANE_STORAGE_KEY, JSON.stringify(state));
+      window.localStorage.setItem(WUKUZA_STORAGE_KEY, JSON.stringify(state));
     } catch {
       // Ignore storage quota errors in restricted frames
     }
@@ -209,15 +204,6 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
     totalXp,
     toast,
     dismissToast: () => setToast(null),
-    toggleTheme: () => {
-      setState((prev) => ({
-        ...prev,
-        theme: prev.theme === 'dark' ? 'light' : 'dark',
-      }));
-    },
-    setTheme: (theme) => {
-      setState((prev) => ({ ...prev, theme }));
-    },
     completeOnboarding: (profile) => {
       const added = profile.addedPlatforms.includes(profile.primaryPlatform)
         ? profile.addedPlatforms
@@ -231,13 +217,10 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
         },
         activePlatform: profile.primaryPlatform,
       }));
-      showToast(`Your ${profile.primaryPlatform} growth path in Kuzavane is ready!`);
+      showToast(`Your ${profile.primaryPlatform} growth path in WUKUZA is ready!`);
     },
     skipToDemoProfile: () => {
-      setState((prev) => ({
-        ...createInitialKuzavaneState({ onboardingCompleted: true }),
-        theme: prev.theme,
-      }));
+      setState(createInitialKuzavaneState({ onboardingCompleted: true }));
       showToast('Demo profile loaded');
     },
     restartOnboarding: () => {
@@ -354,7 +337,7 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
         ...opp,
         id: `opp-${Date.now()}`,
         ownerId: 'prof-kato',
-        ownerName: state.onboarding.displayName || 'Kuzavane Learner',
+        ownerName: state.onboarding.displayName || 'WUKUZA Member',
         ownerLocation: state.onboarding.countryCode,
         status: 'Open',
         createdAt: new Date().toISOString().slice(0, 10),
@@ -511,12 +494,10 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
       setState((prev) => ({ ...prev, simulateInsufficientData }));
     },
     resetDemoData: () => {
-      setState((prev) => ({
-        ...createInitialKuzavaneState({ onboardingCompleted: true }),
-        theme: prev.theme,
-      }));
+      setState(createInitialKuzavaneState({ onboardingCompleted: true }));
       try {
-        window.localStorage.removeItem(KUZAVANE_STORAGE_KEY);
+        window.localStorage.removeItem(WUKUZA_STORAGE_KEY);
+        window.localStorage.removeItem(LEGACY_KUZAVANE_STORAGE_KEY);
         window.localStorage.removeItem(LEGACY_CARBON_STORAGE_KEY);
       } catch {
         // Ignore

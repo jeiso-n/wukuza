@@ -196,7 +196,7 @@ export function AiCoachView({
       {/* Editorial Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="kz-section-label">VIANY · KUZAVANE AI COACH</span>
+          <span className="kz-section-label">VIANY · WUKUZA AI COACH</span>
           <h1
             className="mt-2 font-display font-medium tracking-[-0.045em]"
             style={{ fontSize: 'clamp(30px, 3.8vw, 46px)', lineHeight: 1.08 }}
@@ -276,11 +276,11 @@ export function AiCoachView({
               Live Gemini API credentials are not configured on the server yet
             </p>
             <p>
-              To protect credentials, Kuzavane never embeds API keys in the browser and never fakes
+              To protect credentials, WUKUZA never embeds API keys in the browser and never fakes
               AI responses. Add <code className="font-mono font-semibold">GEMINI_API_KEY</code> in{' '}
               <code className="font-mono font-semibold">.env</code> (see{' '}
               <code className="font-mono">.env.example</code>) and restart the server to activate
-              live AI responses. All other Kuzavane features work normally offline.
+              live AI responses. All other WUKUZA features work normally offline.
             </p>
           </div>
         </div>

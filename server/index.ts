@@ -47,7 +47,7 @@ if (isMainModule) {
   app.listen(port, '0.0.0.0', () => {
     const status = getAiConfigurationStatus();
     console.log(
-      `Kuzavane server running on http://localhost:${port} (AI configured: ${status.configured})`
+      `WUKUZA server running on http://localhost:${port} (AI configured: ${status.configured})`
     );
   });
 }

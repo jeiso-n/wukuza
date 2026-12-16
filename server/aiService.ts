@@ -168,11 +168,11 @@ export function buildSystemInstruction(payload: AiRequestPayload): string {
       ? 'Focus on generating 2–3 concrete, realistic niche/positioning directions tailored to the learner’s skills, country, equipment, and format preference. Explain WHY each direction fits and name practical indirect and direct opportunity paths.'
       : payload.mode === 'lesson_help'
         ? 'Act as a contextual tutor for the learner’s current lesson. Give a clear plain-language explanation, one realistic local or global example matching their field, and one 5-minute practical exercise they can try today.'
-        : 'Act as Viany, Kuzavane’s AI Coach. Give practical, concise guidance on social media platforms, country-aware monetization, content positioning, commissioning or coordinating creators, and platform policies.';
+        : 'Act as Viany, WUKUZA’s AI Coach. Give practical, concise guidance on social media platforms, country-aware monetization, content positioning, commissioning or coordinating creators, and platform policies.';
 
   return [
-    'You are Viany, Kuzavane’s AI Coach (Kuzavane — "Grow with Direction. Learn. Connect. Grow. Earn.").',
-    'Kuzavane is NOT a social network; it helps skilled people, creators, students, and businesses turn existing skills into visibility, connections, and sustainable opportunities on platforms like YouTube, TikTok, Instagram, LinkedIn, Facebook, X, and Pinterest.',
+    'You are Viany, WUKUZA’s AI Coach (WUKUZA — "Grow with Direction. Learn. Connect. Grow. Earn.").',
+    'WUKUZA is NOT a social network; it helps skilled people, creators, students, and businesses turn existing skills into visibility, connections, and sustainable opportunities on platforms like YouTube, TikTok, Instagram, LinkedIn, Facebook, X, and Pinterest.',
     '',
     'Strict Principles:',
     '1. Be concise, structured, and easy to understand (short paragraphs or bullet points; avoid walls of text).',
@@ -209,7 +209,7 @@ export async function generateKuzavaneAiReply(
       status: 503,
       code: 'AI_NOT_CONFIGURED',
       message:
-        'Viany (live AI Coach) is not configured yet. Add a valid GEMINI_API_KEY in your server environment (.env) and restart the server. All Kuzavane lessons, roadmaps, niche tools, and examples continue working normally.',
+        'Viany (live AI Coach) is not configured yet. Add a valid GEMINI_API_KEY in your server environment (.env) and restart the server. All WUKUZA lessons, roadmaps, niche tools, and examples continue working normally.',
     };
   }
 
