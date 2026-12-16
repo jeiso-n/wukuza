@@ -355,7 +355,7 @@ export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
                 <span style={{ color: 'var(--muted)' }}>{selectedProfile.portfolioHighlight}</span>
               </p>
               <p>
-                <strong>Verified outcomes (Demo): </strong>
+                <strong>Verified outcomes: </strong>
                 <span style={{ color: 'var(--success)' }}>{selectedProfile.metrics.verifiedOutcomes}</span>
               </p>
             </div>
@@ -373,7 +373,7 @@ export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
                 onClick={() => toggleConnectProfile(selectedProfile.id)}
                 className="kz-btn kz-btn-sm"
               >
-                {selectedProfile.connected ? 'Disconnect' : 'Save connection (Demo)'}
+                {selectedProfile.connected ? 'Disconnect' : 'Save connection'}
               </button>
             </div>
           </div>

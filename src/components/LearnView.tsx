@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   CheckCircle2,
@@ -75,9 +76,7 @@ export function LearnView({
     state.activePlatform
   );
 
-  const workspaceRef = useRef<HTMLDivElement | null>(null);
-
-  const [selectedLevelId, setSelectedLevelId] = useState<string>(
+  const [selectedLevelId, setSelectedLevelId] = useState<string | null>(
     initialLevelId && levels.some((l) => l.id === initialLevelId)
       ? initialLevelId
       : learningProgress.currentLevel.id
@@ -156,22 +155,25 @@ export function LearnView({
   }, [levels, state.completedLessonIds, state.completedActivityIds, state.assignmentResponses]);
 
   const activeLevel = useMemo(
-    () => levels.find((l) => l.id === selectedLevelId) ?? levels[0],
+    () => (selectedLevelId ? levels.find((l) => l.id === selectedLevelId) ?? null : null),
     [levels, selectedLevelId]
   );
 
   const activeActivity = useMemo(
     () =>
-      getInteractiveActivityForLevel(
-        activeLevel.id,
-        activeLevel.levelNumber,
-        state.onboarding,
-        state.activePlatform
-      ),
-    [activeLevel.id, activeLevel.levelNumber, state.onboarding, state.activePlatform]
+      activeLevel
+        ? getInteractiveActivityForLevel(
+            activeLevel.id,
+            activeLevel.levelNumber,
+            state.onboarding,
+            state.activePlatform
+          )
+        : null,
+    [activeLevel, state.onboarding, state.activePlatform]
   );
 
   const visibleLessons = useMemo(() => {
+    if (!activeLevel) return [];
     if (activeLevel.id !== 'yt-lvl-6' || productionFilter === 'all') {
       return activeLevel.lessons;
     }
@@ -180,17 +182,19 @@ export function LearnView({
     );
   }, [activeLevel, productionFilter]);
 
-  const activeLesson = useMemo(
-    () =>
+  const activeLesson = useMemo(() => {
+    if (!activeLevel) return null;
+    return (
       visibleLessons.find((ls) => ls.id === selectedLessonId) ??
       visibleLessons[0] ??
-      activeLevel.lessons[0],
-    [visibleLessons, selectedLessonId, activeLevel]
-  );
+      activeLevel.lessons[0]
+    );
+  }, [visibleLessons, selectedLessonId, activeLevel]);
 
   useEffect(() => {
+    if (!activeLevel) return;
     setDraftAssignment(state.assignmentResponses[activeLevel.practicalAssignment.id] ?? '');
-  }, [activeLevel.practicalAssignment.id, state.assignmentResponses]);
+  }, [activeLevel, state.assignmentResponses]);
 
   const recommendedTools = useMemo(() => {
     const pref: ContentProductionPreference =
@@ -201,53 +205,478 @@ export function LearnView({
   const currentRecommendedStage =
     roadmapStages.find((s) => s.state === 'current') ?? roadmapStages[roadmapStages.length - 1];
 
+  const scrollToStage = (levelId: string) => {
+    window.requestAnimationFrame(() => {
+      document
+        .getElementById(`roadmap-stage-${levelId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
   const handleSelectStage = (levelId: string, nodeState: RoadmapNodeState) => {
     if (nodeState === 'locked' && !freeExplore) {
       const target = levels.find((l) => l.id === levelId);
       setLockedNotice(
-        `Complete Stage ${(target?.levelNumber ?? 2) - 1}'s challenge first—or toggle "All open" to preview.`
+        `Complete Stage ${(target?.levelNumber ?? 2) - 1}'s challenge first—or toggle "All stages open" to browse ahead.`
       );
       return;
     }
+
     setLockedNotice(null);
+
+    if (selectedLevelId === levelId) {
+      setSelectedLevelId(null);
+      return;
+    }
+
     setSelectedLevelId(levelId);
+    setShowDeeperGuide(false);
     const lvl = levels.find((l) => l.id === levelId);
     if (lvl) {
       const next =
         lvl.lessons.find((ls) => !state.completedLessonIds.includes(ls.id)) ?? lvl.lessons[0];
       setSelectedLessonId(next.id);
     }
-    if (window.innerWidth < 1024) {
-      workspaceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    scrollToStage(levelId);
   };
 
-  const handleAdvanceStage = () => {
-    const levelIdx = levels.findIndex((l) => l.id === activeLevel.id);
-    if (levelIdx >= 0 && levelIdx < levels.length - 1) {
-      const nextLvl = levels[levelIdx + 1];
-      setSelectedLevelId(nextLvl.id);
-      setSelectedLessonId(nextLvl.lessons[0].id);
-      setLockedNotice(null);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleStepToAdjacentStage = (direction: -1 | 1) => {
+    if (!activeLevel) return;
+    const currentIdx = levels.findIndex((l) => l.id === activeLevel.id);
+    const nextIdx = currentIdx + direction;
+    if (nextIdx < 0 || nextIdx >= levels.length) return;
+    const targetStage = roadmapStages[nextIdx];
+    if (targetStage.state === 'locked' && !freeExplore) {
+      setLockedNotice(
+        `Complete Stage ${activeLevel.levelNumber}'s challenge first to unlock Stage ${targetStage.level.levelNumber}.`
+      );
+      return;
     }
+    setLockedNotice(null);
+    setSelectedLevelId(targetStage.level.id);
+    setShowDeeperGuide(false);
+    setSelectedLessonId(targetStage.level.lessons[0].id);
+    scrollToStage(targetStage.level.id);
   };
 
   const handleActivityComplete = (activityId: string) => {
     markActivityComplete(activityId);
-    if (!state.completedLessonIds.includes(activeLesson.id)) {
+    if (activeLesson && !state.completedLessonIds.includes(activeLesson.id)) {
       toggleLessonComplete(activeLesson.id);
     }
   };
 
-  const isLessonDone = state.completedLessonIds.includes(activeLesson.id);
-  const isActivityDone = state.completedActivityIds.includes(activeActivity.id);
-  const savedAssignmentText = state.assignmentResponses[activeLevel.practicalAssignment.id] ?? '';
   const completedStagesCount = roadmapStages.filter((s) => s.state === 'completed').length;
+
+  const renderInlineStageWorkspace = (stageItem: RoadmapStageItem) => {
+    const level = stageItem.level;
+    if (!activeLevel || level.id !== activeLevel.id || !activeActivity || !activeLesson) {
+      return null;
+    }
+
+    const levelIdx = levels.findIndex((l) => l.id === level.id);
+    const hasPrev = levelIdx > 0;
+    const hasNext = levelIdx >= 0 && levelIdx < levels.length - 1;
+    const nextStage = hasNext ? roadmapStages[levelIdx + 1] : null;
+    const isLessonDone = state.completedLessonIds.includes(activeLesson.id);
+    const isActivityDone = state.completedActivityIds.includes(activeActivity.id);
+    const savedAssignmentText = state.assignmentResponses[level.practicalAssignment.id] ?? '';
+
+    return (
+      <>
+        {/* Stage Goal & Quick Actions */}
+        <div
+          className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between border-b pb-4"
+          style={{ borderColor: 'var(--line)' }}
+        >
+          <div className="space-y-1">
+            <p className="text-sm font-medium" style={{ color: 'var(--ink)' }}>
+              {level.subtitle}
+            </p>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
+              {level.focusSummary}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() =>
+                onAskAiAboutLesson({
+                  stageTitle: `Stage ${level.levelNumber}: ${level.title}`,
+                  lessonTitle: activeLesson.title,
+                  lessonSummary: activeLesson.summary,
+                })
+              }
+              className="kz-btn kz-btn-ghost kz-btn-sm"
+            >
+              <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+              <span>Ask Viany</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleLessonComplete(activeLesson.id)}
+              className="kz-btn kz-btn-sm"
+              style={
+                isLessonDone
+                  ? {
+                      background: 'var(--success-soft)',
+                      borderColor: 'var(--success)',
+                      color: 'var(--success)',
+                    }
+                  : undefined
+              }
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              <span>{isLessonDone ? 'Lesson done' : 'Mark lesson complete'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 1. Interactive Practical Challenge */}
+        <InteractiveActivityCard
+          activity={activeActivity}
+          isCompleted={isActivityDone}
+          onComplete={handleActivityComplete}
+          onContinueNext={hasNext ? () => handleStepToAdjacentStage(1) : undefined}
+        />
+
+        {/* 2. Practical Reflection / Assignment */}
+        <div
+          className="rounded-2xl border p-5 space-y-3.5"
+          style={{
+            background: 'var(--primary-soft)',
+            borderColor: 'var(--line)',
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div
+              className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em]"
+              style={{ color: 'var(--accent)' }}
+            >
+              <FileCheck2 className="h-4 w-4" />
+              <span>Practical Reflection · +25 XP</span>
+            </div>
+            {savedAssignmentText.trim().length >= 10 && (
+              <span className="text-xs font-bold" style={{ color: 'var(--success)' }}>
+                Saved to progress
+              </span>
+            )}
+          </div>
+
+          <div>
+            <h3 className="font-display text-base font-semibold">
+              {level.practicalAssignment.title}
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
+              {level.practicalAssignment.prompt}
+            </p>
+          </div>
+
+          <textarea
+            rows={3}
+            value={draftAssignment}
+            onChange={(e) => setDraftAssignment(e.target.value)}
+            placeholder={level.practicalAssignment.placeholder}
+            className="w-full rounded-xl border p-3.5 text-sm resize-none"
+            style={{
+              background: 'var(--surface)',
+              borderColor: 'var(--line)',
+              color: 'var(--ink)',
+            }}
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[11px]" style={{ color: 'var(--muted)' }}>
+              {draftAssignment.trim().length} characters (min 10 to save)
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                saveAssignmentResponse(level.practicalAssignment.id, draftAssignment)
+              }
+              disabled={draftAssignment.trim().length < 10}
+              className="kz-btn kz-btn-sm"
+            >
+              <Save className="h-3.5 w-3.5" />
+              <span>Save reflection</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 3. Stage Lessons & Action Checklist */}
+        <div className="kz-card overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowDeeperGuide((v) => !v)}
+            className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5">
+              <BookOpen className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+              <div>
+                <p className="text-sm font-semibold">Stage lessons &amp; action checklist</p>
+                <p className="text-xs" style={{ color: 'var(--muted)' }}>
+                  {visibleLessons.length} concise lesson{visibleLessons.length > 1 ? 's' : ''} ·
+                  Key takeaways &amp; checklist
+                </p>
+              </div>
+            </div>
+            {showDeeperGuide ? (
+              <ChevronUp className="h-4 w-4" style={{ color: 'var(--muted)' }} />
+            ) : (
+              <ChevronDown className="h-4 w-4" style={{ color: 'var(--muted)' }} />
+            )}
+          </button>
+
+          {showDeeperGuide && (
+            <div className="border-t p-5 space-y-5" style={{ borderColor: 'var(--line)' }}>
+              {level.id === 'yt-lvl-6' && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--muted)' }}>
+                    <Video className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                    <span>Production Track:</span>
+                  </div>
+                  <div
+                    className="inline-flex rounded-full border p-1"
+                    style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
+                  >
+                    {(
+                      [
+                        { id: 'all', label: 'All' },
+                        { id: 'face', label: 'On-Camera' },
+                        { id: 'faceless', label: 'Faceless' },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setProductionFilter(tab.id)}
+                        className="rounded-full px-3 py-1 text-xs font-semibold cursor-pointer"
+                        style={{
+                          background: productionFilter === tab.id ? 'var(--primary)' : 'transparent',
+                          color: productionFilter === tab.id ? 'var(--primary-ink)' : 'var(--muted)',
+                        }}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {visibleLessons.length > 1 && (
+                <div className="flex flex-wrap gap-2">
+                  {visibleLessons.map((lesson, idx) => {
+                    const done = state.completedLessonIds.includes(lesson.id);
+                    const selected = lesson.id === activeLesson.id;
+                    return (
+                      <button
+                        key={lesson.id}
+                        type="button"
+                        onClick={() => setSelectedLessonId(lesson.id)}
+                        className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer"
+                        style={{
+                          borderColor: selected ? 'var(--accent)' : 'var(--line)',
+                          background: selected ? 'var(--primary-soft)' : 'var(--bg)',
+                          color: selected ? 'var(--ink)' : 'var(--muted)',
+                        }}
+                      >
+                        {done && <CheckCircle2 className="h-3.5 w-3.5" style={{ color: 'var(--success)' }} />}
+                        <span>
+                          {idx + 1}. {lesson.title}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="font-display text-sm font-semibold">{activeLesson.title}</h4>
+                  <span className="font-mono text-[11px]" style={{ color: 'var(--muted)' }}>
+                    {activeLesson.durationMinutes} min read
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
+                  {activeLesson.summary}
+                </p>
+                <ul className="space-y-2 text-xs">
+                  {activeLesson.keyPoints.map((point) => (
+                    <li key={point} className="flex items-start gap-2">
+                      <span
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
+                        style={{ background: 'var(--accent)' }}
+                      />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="space-y-2 border-t pt-4" style={{ borderColor: 'var(--line)' }}>
+                <p className="kz-section-label">Action Checklist</p>
+                {activeLesson.checklist.map((item) => {
+                  const checked = state.completedChecklistIds.includes(item.id);
+                  return (
+                    <label
+                      key={item.id}
+                      className="flex items-start gap-2.5 rounded-xl border p-3 cursor-pointer"
+                      style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleChecklistItem(item.id)}
+                        className="mt-0.5 h-4 w-4 rounded"
+                      />
+                      <span className={`text-xs ${checked ? 'line-through opacity-55' : ''}`}>
+                        {item.text}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+
+              {activeLesson.officialReference && (
+                <a
+                  href={activeLesson.officialReference.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold hover:underline"
+                  style={{ color: 'var(--accent)' }}
+                >
+                  <Info className="h-3.5 w-3.5" />
+                  <span>Official Reference: {activeLesson.officialReference.label}</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Stage 5: Green Flags vs Red Flags (inside Stage 5) */}
+        {level.greenFlags && level.redFlags && (
+          <div className="kz-card p-5 space-y-4">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4" style={{ color: 'var(--success)' }} />
+              <h3 className="font-display text-base font-semibold">Green Flags vs. Red Flags</h3>
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div
+                className="rounded-xl border p-4"
+                style={{ borderColor: 'var(--success)', background: 'var(--success-soft)' }}
+              >
+                <p className="kz-section-label" style={{ color: 'var(--success)' }}>
+                  Green Flags (Safe)
+                </p>
+                <ul className="mt-2.5 space-y-1.5 text-xs">
+                  {level.greenFlags.map((flag) => (
+                    <li key={flag} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: 'var(--success)' }} />
+                      <span>{flag}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div
+                className="rounded-xl border p-4"
+                style={{ borderColor: 'var(--danger)', background: 'var(--danger-soft)' }}
+              >
+                <p className="kz-section-label" style={{ color: 'var(--danger)' }}>
+                  Red Flags (Avoid)
+                </p>
+                <ul className="mt-2.5 space-y-1.5 text-xs">
+                  {level.redFlags.map((flag) => (
+                    <li key={flag} className="flex items-start gap-2">
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: 'var(--danger)' }} />
+                      <span>{flag}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Stage 6: Equipment-Matched Beginner Tools (inside Stage 6) */}
+        {level.id === 'yt-lvl-6' && (
+          <div className="kz-card p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Wrench className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                <h3 className="font-display text-base font-semibold">
+                  Starter Tools Matched to Your Gear
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('connections')}
+                className="inline-flex items-center gap-1.5 text-xs font-bold hover:underline cursor-pointer"
+                style={{ color: 'var(--accent)' }}
+              >
+                <Users className="h-3.5 w-3.5" />
+                <span>Or collaborate with an editor</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {recommendedTools.slice(0, 6).map((tool) => (
+                <div
+                  key={tool.name}
+                  className="rounded-xl border p-3 text-xs"
+                  style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold">{tool.name}</span>
+                    <span className="font-mono text-[11px]" style={{ color: 'var(--success)' }}>
+                      {tool.pricing}
+                    </span>
+                  </div>
+                  <p className="mt-1" style={{ color: 'var(--muted)' }}>
+                    {tool.bestFor}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Stage-to-Stage Navigation Footer */}
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+          style={{ borderColor: 'var(--line)' }}
+        >
+          {hasPrev ? (
+            <button
+              type="button"
+              onClick={() => handleStepToAdjacentStage(-1)}
+              className="kz-btn kz-btn-ghost kz-btn-sm"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Stage {level.levelNumber - 1}</span>
+            </button>
+          ) : (
+            <div />
+          )}
+
+          {hasNext && nextStage && (
+            <button
+              type="button"
+              onClick={() => handleStepToAdjacentStage(1)}
+              className="kz-btn kz-btn-sm"
+            >
+              <span>Continue to Stage {nextStage.level.levelNumber}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      </>
+    );
+  };
 
   return (
     <div className="space-y-6">
-      {/* Figma Editorial Page Intro */}
+      {/* Editorial Page Intro */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="kz-section-label">
@@ -258,12 +687,12 @@ export function LearnView({
             style={{ fontSize: 'clamp(32px, 4vw, 48px)', lineHeight: 1.08 }}
           >
             Your path to{' '}
-            <em className="not-italic" style={{ color: 'var(--primary)' }}>
+            <em className="not-italic" style={{ color: 'var(--accent)' }}>
               {state.activePlatform}
             </em>
           </h1>
           <p className="mt-2 text-sm" style={{ color: 'var(--muted)' }}>
-            Interactive challenges personalized for{' '}
+            Practical stages personalized for{' '}
             <strong style={{ color: 'var(--ink)' }}>
               {state.onboarding.selectedSubfield || field.label}
             </strong>
@@ -273,17 +702,19 @@ export function LearnView({
 
         <button
           type="button"
-          onClick={() =>
-            handleSelectStage(currentRecommendedStage.level.id, currentRecommendedStage.state)
-          }
+          onClick={() => {
+            setSelectedLevelId(currentRecommendedStage.level.id);
+            setLockedNotice(null);
+            scrollToStage(currentRecommendedStage.level.id);
+          }}
           className="kz-btn kz-btn-sm self-start sm:self-auto"
         >
-          <span>Play Stage {currentRecommendedStage.level.levelNumber}</span>
+          <span>Open Stage {currentRecommendedStage.level.levelNumber}</span>
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>
 
-      {/* FIGMA DARK ROADMAP SUMMARY BAR */}
+      {/* Dark Roadmap Summary Bar */}
       <section className="kz-dark-card p-5 sm:p-6 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-4">
           <div
@@ -300,7 +731,7 @@ export function LearnView({
               {learningProgress.completedLessons} of {learningProgress.totalLessons} lessons complete
             </strong>
             <small className="mt-1 block text-xs text-white/60">
-              Keep going — {completedStagesCount} of {levels.length} stages cleared.
+              {completedStagesCount} of {levels.length} stages completed.
             </small>
           </div>
         </div>
@@ -319,7 +750,7 @@ export function LearnView({
               <strong className="block text-sm text-white">
                 {levels.length} {levels.length === 1 ? 'stage' : 'stages'}
               </strong>
-              <small className="block text-[11px] text-white/55">Phone-first pace</small>
+              <small className="block text-[11px] text-white/55">Practical pace</small>
             </div>
           </div>
         </div>
@@ -352,12 +783,12 @@ export function LearnView({
       {/* Compact Country Monetization Strip */}
       <section className="kz-card px-4 py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs">
         <div className="flex items-center gap-2.5">
-          <Globe className="h-4 w-4 shrink-0" style={{ color: 'var(--primary)' }} />
+          <Globe className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
           <span>
             <strong>
               {country.name} · {state.activePlatform}:
             </strong>{' '}
-            <strong style={{ color: 'var(--primary)' }}>{monetization.directAvailability}</strong>{' '}
+            <strong style={{ color: 'var(--accent)' }}>{monetization.directAvailability}</strong>{' '}
             <span style={{ color: 'var(--muted)' }}>(indirect income works everywhere).</span>
           </span>
         </div>
@@ -376,7 +807,7 @@ export function LearnView({
             type="button"
             onClick={() => onNavigate('discover', undefined, 'platforms')}
             className="font-bold hover:underline cursor-pointer"
-            style={{ color: 'var(--primary)' }}
+            style={{ color: 'var(--accent)' }}
           >
             Full rules →
           </button>
@@ -394,7 +825,7 @@ export function LearnView({
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-xs font-semibold hover:underline"
-              style={{ color: 'var(--primary)' }}
+              style={{ color: 'var(--accent)' }}
             >
               <span>Official guidelines</span>
               <ExternalLink className="h-3 w-3" />
@@ -402,7 +833,7 @@ export function LearnView({
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3 text-xs">
             <div>
-              <p className="font-bold" style={{ color: 'var(--primary)' }}>Best for</p>
+              <p className="font-bold" style={{ color: 'var(--accent)' }}>Best for</p>
               <p className="mt-1 leading-relaxed" style={{ color: 'var(--muted)' }}>{guide.usefulFor}</p>
             </div>
             <div>
@@ -448,377 +879,18 @@ export function LearnView({
         </div>
       )}
 
-      {/* Main Split: Connected Roadmap (Left) + Interactive Stage Workspace (Right) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <LearningRoadmap
-            stages={roadmapStages}
-            selectedLevelId={activeLevel.id}
-            freeExplore={freeExplore}
-            onToggleFreeExplore={() => {
-              setFreeExplore((v) => !v);
-              setLockedNotice(null);
-            }}
-            onSelectStage={handleSelectStage}
-          />
-        </div>
-
-        <div ref={workspaceRef} className="space-y-5 lg:col-span-8">
-          {/* Active Stage Header + Contextual AI Help Button */}
-          <section className="kz-card p-5 sm:p-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <span className="kz-section-label" style={{ color: 'var(--primary)' }}>
-                  STAGE {activeLevel.levelNumber} OF {levels.length}
-                </span>
-                <h2 className="mt-1 font-display text-xl sm:text-2xl font-semibold">
-                  {activeLevel.title}
-                </h2>
-                <p className="mt-1 text-sm" style={{ color: 'var(--muted)' }}>
-                  {activeLevel.subtitle}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onAskAiAboutLesson({
-                      stageTitle: `Stage ${activeLevel.levelNumber}: ${activeLevel.title}`,
-                      lessonTitle: activeLesson.title,
-                      lessonSummary: activeLesson.summary,
-                    })
-                  }
-                  className="kz-btn kz-btn-ghost kz-btn-sm"
-                >
-                  <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--primary)' }} />
-                  <span>Ask Viany</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toggleLessonComplete(activeLesson.id)}
-                  className="kz-btn kz-btn-sm"
-                  style={
-                    isLessonDone
-                      ? {
-                          background: 'var(--success-soft)',
-                          borderColor: 'var(--success)',
-                          color: 'var(--success)',
-                        }
-                      : undefined
-                  }
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>{isLessonDone ? 'Done' : 'Mark complete'}</span>
-                </button>
-              </div>
-            </div>
-          </section>
-
-          {/* 1. Personalized Interactive Challenge */}
-          <InteractiveActivityCard
-            activity={activeActivity}
-            isCompleted={isActivityDone}
-            onComplete={handleActivityComplete}
-            onContinueNext={
-              activeLevel.levelNumber < levels.length ? handleAdvanceStage : undefined
-            }
-          />
-
-          {/* 2. Figma Lavender Quick Reflection / Practical Assignment */}
-          <section
-            className="rounded-2xl border p-5 sm:p-6 space-y-3.5"
-            style={{
-              background: 'var(--primary-soft)',
-              borderColor: 'var(--line)',
-            }}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em]" style={{ color: 'var(--primary)' }}>
-                <FileCheck2 className="h-4 w-4" />
-                <span>Practical Reflection · +25 XP</span>
-              </div>
-              {savedAssignmentText.trim().length >= 10 && (
-                <span className="text-xs font-bold" style={{ color: 'var(--success)' }}>
-                  Saved to progress
-                </span>
-              )}
-            </div>
-
-            <div>
-              <h3 className="font-display text-base sm:text-lg font-semibold">
-                {activeLevel.practicalAssignment.title}
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
-                {activeLevel.practicalAssignment.prompt}
-              </p>
-            </div>
-
-            <textarea
-              rows={3}
-              value={draftAssignment}
-              onChange={(e) => setDraftAssignment(e.target.value)}
-              placeholder={activeLevel.practicalAssignment.placeholder}
-              className="w-full rounded-xl border p-3.5 text-sm resize-none"
-              style={{
-                background: 'var(--surface)',
-                borderColor: 'var(--line)',
-                color: 'var(--ink)',
-              }}
-            />
-
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-[11px]" style={{ color: 'var(--muted)' }}>
-                {draftAssignment.trim().length} characters (min 10 to save)
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  saveAssignmentResponse(activeLevel.practicalAssignment.id, draftAssignment)
-                }
-                disabled={draftAssignment.trim().length < 10}
-                className="kz-btn kz-btn-sm"
-              >
-                <Save className="h-3.5 w-3.5" />
-                <span>Save reflection</span>
-              </button>
-            </div>
-          </section>
-
-          {/* 3. Expandable Deeper Lesson Notes & Checklist */}
-          <section className="kz-card overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setShowDeeperGuide((v) => !v)}
-              className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left cursor-pointer"
-            >
-              <div className="flex items-center gap-2.5">
-                <BookOpen className="h-4 w-4" style={{ color: 'var(--primary)' }} />
-                <div>
-                  <p className="text-sm font-semibold">Lesson notes &amp; action checklist</p>
-                  <p className="text-xs" style={{ color: 'var(--muted)' }}>
-                    {visibleLessons.length} concise lesson{visibleLessons.length > 1 ? 's' : ''} ·
-                    Optional deeper reading
-                  </p>
-                </div>
-              </div>
-              {showDeeperGuide ? (
-                <ChevronUp className="h-4 w-4" style={{ color: 'var(--muted)' }} />
-              ) : (
-                <ChevronDown className="h-4 w-4" style={{ color: 'var(--muted)' }} />
-              )}
-            </button>
-
-            {showDeeperGuide && (
-              <div className="border-t p-5 space-y-5" style={{ borderColor: 'var(--line)' }}>
-                {activeLevel.id === 'yt-lvl-6' && (
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--muted)' }}>
-                      <Video className="h-4 w-4" style={{ color: 'var(--primary)' }} />
-                      <span>Production Track:</span>
-                    </div>
-                    <div
-                      className="inline-flex rounded-full border p-1"
-                      style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
-                    >
-                      {(
-                        [
-                          { id: 'all', label: 'All' },
-                          { id: 'face', label: 'On-Camera' },
-                          { id: 'faceless', label: 'Faceless' },
-                        ] as const
-                      ).map((tab) => (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => setProductionFilter(tab.id)}
-                          className="rounded-full px-3 py-1 text-xs font-semibold cursor-pointer"
-                          style={{
-                            background: productionFilter === tab.id ? 'var(--primary)' : 'transparent',
-                            color: productionFilter === tab.id ? 'var(--primary-ink)' : 'var(--muted)',
-                          }}
-                        >
-                          {tab.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {visibleLessons.length > 1 && (
-                  <div className="flex flex-wrap gap-2">
-                    {visibleLessons.map((lesson, idx) => {
-                      const done = state.completedLessonIds.includes(lesson.id);
-                      const selected = lesson.id === activeLesson.id;
-                      return (
-                        <button
-                          key={lesson.id}
-                          type="button"
-                          onClick={() => setSelectedLessonId(lesson.id)}
-                          className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer"
-                          style={{
-                            borderColor: selected ? 'var(--primary)' : 'var(--line)',
-                            background: selected ? 'var(--primary-soft)' : 'var(--bg)',
-                            color: selected ? 'var(--primary)' : 'var(--muted)',
-                          }}
-                        >
-                          {done ? (
-                            <CheckCircle2 className="h-3.5 w-3.5" style={{ color: 'var(--success)' }} />
-                          ) : (
-                            <span className="font-mono text-[11px]">{idx + 1}.</span>
-                          )}
-                          <span>{lesson.title}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                <div className="space-y-3">
-                  <p className="text-sm leading-relaxed">{activeLesson.summary}</p>
-                  <ul className="space-y-2 text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
-                    {activeLesson.keyPoints.map((point) => (
-                      <li key={point} className="flex items-start gap-2">
-                        <span
-                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
-                          style={{ background: 'var(--primary)' }}
-                        />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="space-y-2 border-t pt-4" style={{ borderColor: 'var(--line)' }}>
-                  <p className="kz-section-label">Action Checklist</p>
-                  {activeLesson.checklist.map((item) => {
-                    const checked = state.completedChecklistIds.includes(item.id);
-                    return (
-                      <label
-                        key={item.id}
-                        className="flex items-start gap-2.5 rounded-xl border p-3 cursor-pointer"
-                        style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleChecklistItem(item.id)}
-                          className="mt-0.5 h-4 w-4 rounded"
-                        />
-                        <span
-                          className={`text-xs ${checked ? 'line-through opacity-55' : ''}`}
-                        >
-                          {item.text}
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-
-                {activeLesson.officialReference && (
-                  <a
-                    href={activeLesson.officialReference.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold hover:underline"
-                    style={{ color: 'var(--primary)' }}
-                  >
-                    <Info className="h-3.5 w-3.5" />
-                    <span>Official Reference: {activeLesson.officialReference.label}</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-              </div>
-            )}
-          </section>
-
-          {/* Stage 5: Green Flags vs Red Flags */}
-          {activeLevel.greenFlags && activeLevel.redFlags && (
-            <section className="kz-card p-5 space-y-4">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4" style={{ color: 'var(--success)' }} />
-                <h3 className="font-display text-base font-semibold">Green Flags vs. Red Flags</h3>
-              </div>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div
-                  className="rounded-xl border p-4"
-                  style={{ borderColor: 'var(--success)', background: 'var(--success-soft)' }}
-                >
-                  <p className="kz-section-label" style={{ color: 'var(--success)' }}>
-                    Green Flags (Safe)
-                  </p>
-                  <ul className="mt-2.5 space-y-1.5 text-xs">
-                    {activeLevel.greenFlags.map((flag) => (
-                      <li key={flag} className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: 'var(--success)' }} />
-                        <span>{flag}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div
-                  className="rounded-xl border p-4"
-                  style={{ borderColor: 'var(--danger)', background: 'var(--danger-soft)' }}
-                >
-                  <p className="kz-section-label" style={{ color: 'var(--danger)' }}>
-                    Red Flags (Avoid)
-                  </p>
-                  <ul className="mt-2.5 space-y-1.5 text-xs">
-                    {activeLevel.redFlags.map((flag) => (
-                      <li key={flag} className="flex items-start gap-2">
-                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: 'var(--danger)' }} />
-                        <span>{flag}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </section>
-          )}
-
-          {/* Stage 6: Equipment-Matched Beginner Tools */}
-          {activeLevel.id === 'yt-lvl-6' && (
-            <section className="kz-card p-5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Wrench className="h-4 w-4" style={{ color: 'var(--primary)' }} />
-                  <h3 className="font-display text-base font-semibold">
-                    Starter Tools Matched to Your Gear
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('connections')}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold hover:underline cursor-pointer"
-                  style={{ color: 'var(--primary)' }}
-                >
-                  <Users className="h-3.5 w-3.5" />
-                  <span>Or collaborate with an editor</span>
-                </button>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {recommendedTools.slice(0, 6).map((tool) => (
-                  <div
-                    key={tool.name}
-                    className="rounded-xl border p-3 text-xs"
-                    style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold">{tool.name}</span>
-                      <span className="font-mono text-[11px]" style={{ color: 'var(--success)' }}>
-                        {tool.pricing}
-                      </span>
-                    </div>
-                    <p className="mt-1" style={{ color: 'var(--muted)' }}>
-                      {tool.bestFor}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
-      </div>
+      {/* Unified Roadmap: Each selected stage opens its learning environment INSIDE the stage */}
+      <LearningRoadmap
+        stages={roadmapStages}
+        selectedLevelId={selectedLevelId}
+        freeExplore={freeExplore}
+        onToggleFreeExplore={() => {
+          setFreeExplore((v) => !v);
+          setLockedNotice(null);
+        }}
+        onSelectStage={handleSelectStage}
+        renderStageContent={renderInlineStageWorkspace}
+      />
     </div>
   );
 }

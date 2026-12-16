@@ -16,7 +16,6 @@ import { StoryMediaHeader } from './StoryMediaHeader';
 interface WelcomeIntroViewProps {
   isReturningUser: boolean;
   onStartJourney: () => void;
-  onSkipToDemo: () => void;
   onReturnToDashboard: () => void;
 }
 
@@ -47,7 +46,6 @@ const PILLARS = [
 export function WelcomeIntroView({
   isReturningUser,
   onStartJourney,
-  onSkipToDemo,
   onReturnToDashboard,
 }: WelcomeIntroViewProps) {
   const featuredIds = ['story-kasuku', 'story-rico-animations', 'story-omulimi', 'story-fireship'];
@@ -79,24 +77,14 @@ export function WelcomeIntroView({
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={onSkipToDemo}
-                  className="hidden sm:inline-flex px-3 py-2 text-sm font-semibold transition-opacity hover:opacity-75 cursor-pointer"
-                  style={{ color: 'var(--ink)' }}
-                >
-                  Skip to Demo
-                </button>
-                <button
-                  type="button"
-                  onClick={onStartJourney}
-                  className="kz-btn kz-btn-sm"
-                >
-                  <span>Get started</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={onStartJourney}
+                className="kz-btn kz-btn-sm"
+              >
+                <span>Get started</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             )}
           </div>
         </div>
@@ -151,17 +139,7 @@ export function WelcomeIntroView({
           </div>
 
           <p className="relative z-10 mt-5 text-xs" style={{ color: 'var(--muted)' }}>
-            Education &amp; growth platform — not another social network.{' '}
-            {!isReturningUser && (
-              <button
-                type="button"
-                onClick={onSkipToDemo}
-                className="underline underline-offset-4 font-medium cursor-pointer"
-                style={{ color: 'var(--primary)' }}
-              >
-                Skip to Demo
-              </button>
-            )}
+            Education &amp; growth platform — not another social network.
           </p>
 
           {/* Figma Floating Orbit Cards (Desktop lg+) */}

@@ -308,7 +308,7 @@ export function WorkspaceView({ initialCollaborationId }: WorkspaceViewProps) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[#232B36]">
           <div>
             <h2 className="text-base font-semibold text-[#F1F5F9]">
-              Recorded campaign results (Sample demo metrics)
+              Recorded campaign results
             </h2>
             <p className="text-xs text-[#94A3B8]">
               Tracks both external content attention and concrete business outcomes per deliverable

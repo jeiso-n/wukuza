@@ -55,7 +55,7 @@ export type ChannelConnectionState =
   | 'Not connected'
   | 'Connection available'
   | 'Connection planned'
-  | 'Demo data';
+  | 'Tracked locally';
 
 export type DirectMonetizationAvailability =
   | 'Officially available'

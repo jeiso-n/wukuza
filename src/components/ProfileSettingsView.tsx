@@ -59,7 +59,7 @@ export function ProfileSettingsView({
     totalXp,
     updateOnboardingProfile,
     restartOnboarding,
-    resetDemoData,
+    resetProgress,
   } = useKuzavane();
 
   const [displayName, setDisplayName] = useState(state.onboarding.displayName);
@@ -469,7 +469,7 @@ export function ProfileSettingsView({
             </div>
             <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
               Your progress persists locally in <code className="font-mono">wukuza_state_v1</code>{' '}
-              (migrated safely from legacy storage). Replay onboarding or reset demo data anytime.
+              (migrated safely from legacy storage). Replay onboarding or reset your local progress anytime.
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               <button type="button" onClick={onRevisitIntro} className="kz-btn kz-btn-ghost kz-btn-sm">
@@ -483,8 +483,8 @@ export function ProfileSettingsView({
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Restart onboarding</span>
               </button>
-              <button type="button" onClick={resetDemoData} className="kz-btn kz-btn-ghost kz-btn-sm">
-                Reset demo data
+              <button type="button" onClick={resetProgress} className="kz-btn kz-btn-ghost kz-btn-sm">
+                Reset progress
               </button>
               <a
                 href="/wukuza-logo.jpg"

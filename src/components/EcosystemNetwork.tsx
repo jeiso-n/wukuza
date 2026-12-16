@@ -353,7 +353,7 @@ export function EcosystemNetwork({
             </svg>
           </div>
 
-          {/* Legend & live demo summary bar */}
+          {/* Legend & network summary bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#232B36] bg-[#10141A] px-5 py-3 text-xs text-[#94A3B8]">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span className="text-[#22D399] font-medium">Mint: Builders, Businesses & Outcomes</span>
@@ -361,7 +361,7 @@ export function EcosystemNetwork({
               <span className="text-[#38BDF8] font-medium">Cyan: Creators, Campaigns & Platforms</span>
             </div>
             <div className="font-mono tabular-nums text-[#CBD5E1]">
-              {activeCollaborationCount} active collaborations · {opportunityCount} opportunities (Demo)
+              {activeCollaborationCount} active collaborations · {opportunityCount} opportunities
             </div>
           </div>
         </div>

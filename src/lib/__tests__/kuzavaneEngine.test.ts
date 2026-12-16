@@ -288,17 +288,17 @@ describe('WUKUZA Education-First, Rebrand & Growth Engine', () => {
     assert.equal(migrated.onboarding.participationPathway, 'create');
   });
 
-  it('keeps fresh onboarding blank and separates demo state and participation pathways', () => {
+  it('keeps fresh onboarding blank and preserves participation pathways across hydration', () => {
     const fresh = createInitialKuzavaneState({ onboardingCompleted: false });
     assert.equal(fresh.onboarding.completed, false);
     assert.equal(fresh.onboarding.displayName, '');
     assert.equal(fresh.onboarding.countryCode, '');
     assert.equal(fresh.onboarding.participationPathway, 'create');
 
-    const demo = createInitialKuzavaneState({ onboardingCompleted: true });
-    assert.equal(demo.onboarding.completed, true);
-    assert.equal(demo.onboarding.countryCode, 'UG');
-    assert.ok(demo.onboarding.displayName.length > 0);
+    const completed = createInitialKuzavaneState({ onboardingCompleted: true });
+    assert.equal(completed.onboarding.completed, true);
+    assert.equal(completed.onboarding.countryCode, 'UG');
+    assert.ok(completed.onboarding.displayName.length > 0);
 
     const hydratedCommission = hydrateStateFromStorage(
       JSON.stringify({

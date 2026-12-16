@@ -503,7 +503,7 @@ export function calculateGrowthIndex(
   weights: GrowthIndexWeights,
   simulateInsufficientData: boolean
 ): GrowthIndexResult {
-  const activeChannels = channels.filter((c) => c.connectionState === 'Demo data');
+  const activeChannels = channels.filter((c) => c.connectionState === 'Tracked locally');
   const totalDeliverables = collaborations.reduce((sum, c) => sum + c.deliverables.length, 0);
 
   if (simulateInsufficientData || activeChannels.length === 0 || totalDeliverables === 0) {
@@ -518,7 +518,7 @@ export function calculateGrowthIndex(
           score: 0,
           weight: weights.businessOutcomes,
           weightedContribution: 0,
-          evidence: 'Enable demo metrics or log manual business outcomes to calculate.',
+          evidence: 'Log manual business outcomes to calculate.',
         },
         {
           key: 'meaningfulEngagement',
@@ -599,7 +599,7 @@ export function calculateGrowthIndex(
       score: businessScore,
       weight: weights.businessOutcomes,
       weightedContribution: Number(((businessScore * weights.businessOutcomes) / divisor).toFixed(1)),
-      evidence: `${totalClicks.toLocaleString()} link clicks and ${activeChannels.reduce((s, c) => s + c.business.qualifiedLeads + c.business.registrations + c.business.appDownloads, 0).toLocaleString()} leads, signups & downloads (demo)`,
+      evidence: `${totalClicks.toLocaleString()} link clicks and ${activeChannels.reduce((s, c) => s + c.business.qualifiedLeads + c.business.registrations + c.business.appDownloads, 0).toLocaleString()} leads, signups & downloads`,
     },
     {
       key: 'meaningfulEngagement',
@@ -623,7 +623,7 @@ export function calculateGrowthIndex(
       score: growthScore,
       weight: weights.consistentAudienceGrowth,
       weightedContribution: Number(((growthScore * weights.consistentAudienceGrowth) / divisor).toFixed(1)),
-      evidence: `+${avgGrowthDelta.toFixed(1)}% average period growth across ${activeChannels.length} demo-data channels`,
+      evidence: `+${avgGrowthDelta.toFixed(1)}% average period growth across ${activeChannels.length} tracked channels`,
     },
   ];
 
@@ -631,10 +631,10 @@ export function calculateGrowthIndex(
     components.reduce((sum, item) => sum + item.weightedContribution, 0)
   );
 
-  let statusLabel = 'Early traction (Demo)';
-  if (totalScore >= 80) statusLabel = 'Strong business alignment (Demo)';
-  else if (totalScore >= 65) statusLabel = 'Steady market progress (Demo)';
-  else if (totalScore >= 45) statusLabel = 'Building consistency (Demo)';
+  let statusLabel = 'Early traction';
+  if (totalScore >= 80) statusLabel = 'Strong business alignment';
+  else if (totalScore >= 65) statusLabel = 'Steady market progress';
+  else if (totalScore >= 45) statusLabel = 'Building consistency';
 
   return {
     hasEnoughData: true,

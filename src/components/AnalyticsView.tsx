@@ -28,7 +28,7 @@ export function AnalyticsView() {
   } = useKuzavane();
 
   const connectedChannels = useMemo(
-    () => state.channels.filter((c) => c.connectionState === 'Demo data'),
+    () => state.channels.filter((c) => c.connectionState === 'Tracked locally'),
     [state.channels]
   );
 
@@ -418,7 +418,7 @@ export function AnalyticsView() {
         </div>
       </section>
 
-      {/* PROVISIONAL WUKUZA GROWTH INDEX + ATTENTION VS BUSINESS DEMO */}
+      {/* PROVISIONAL WUKUZA GROWTH INDEX + ATTENTION VS BUSINESS */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section className="kz-card p-6 lg:col-span-7 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -473,7 +473,7 @@ export function AnalyticsView() {
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4" style={{ color: 'var(--primary)' }} />
               <h2 className="font-display text-base font-semibold">
-                Attention vs. Business (Demo Data)
+                Attention vs. Business Outcomes
               </h2>
             </div>
           </div>
@@ -481,7 +481,7 @@ export function AnalyticsView() {
           <select
             value={activeChannel?.id ?? ''}
             onChange={(e) => setSelectedChannelId(e.target.value)}
-            aria-label="Inspect demo channel metrics"
+            aria-label="Inspect tracked channel metrics"
             className="w-full h-10 rounded-xl border px-3 text-xs font-medium"
             style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
           >
@@ -496,7 +496,7 @@ export function AnalyticsView() {
             <div className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="rounded-xl border p-3" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}>
-                  <span className="kz-section-label">Attention (Demo)</span>
+                  <span className="kz-section-label">Attention</span>
                   <p className="mt-1 font-display text-lg font-bold tabular-nums">
                     {activeChannel.attention.views.toLocaleString()}
                   </p>
@@ -505,7 +505,7 @@ export function AnalyticsView() {
                   </p>
                 </div>
                 <div className="rounded-xl border p-3" style={{ borderColor: 'var(--primary)', background: 'var(--primary-soft)' }}>
-                  <span className="kz-section-label" style={{ color: 'var(--primary)' }}>Business (Demo)</span>
+                  <span className="kz-section-label" style={{ color: 'var(--primary)' }}>Business</span>
                   <p className="mt-1 font-display text-lg font-bold tabular-nums">
                     {activeChannel.business.linkClicks.toLocaleString()}
                   </p>
@@ -518,7 +518,7 @@ export function AnalyticsView() {
               <div className="flex items-start gap-2 rounded-xl border p-3" style={{ borderColor: 'var(--line)', background: 'var(--bg)', color: 'var(--muted)' }}>
                 <Info className="h-4 w-4 shrink-0 mt-0.5" style={{ color: 'var(--primary)' }} />
                 <span>
-                  Demo sample metrics only—no live social accounts connected. Official read-only
+                  Locally tracked channel metrics—no live social accounts connected yet. Official read-only
                   OAuth integrations are planned in Milestone 3.
                 </span>
               </div>

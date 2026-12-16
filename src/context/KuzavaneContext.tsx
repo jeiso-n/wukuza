@@ -36,7 +36,6 @@ interface KuzavaneContextValue {
   toast: ToastMessage | null;
   dismissToast: () => void;
   completeOnboarding: (profile: OnboardingProfile) => void;
-  skipToDemoProfile: () => void;
   restartOnboarding: () => void;
   updateOnboardingProfile: (patch: Partial<OnboardingProfile>) => void;
   setActivePlatform: (platform: SocialPlatform) => void;
@@ -65,11 +64,10 @@ interface KuzavaneContextValue {
   toggleLessonComplete: (lessonId: string) => void;
   toggleChecklistItem: (checklistId: string) => void;
   markActivityComplete: (activityId: string) => void;
-  toggleDemoChannelConnection: (channelId: string) => void;
   updateGrowthWeight: (key: keyof GrowthIndexWeights, value: number) => void;
   resetGrowthWeights: () => void;
   setSimulateInsufficientData: (val: boolean) => void;
-  resetDemoData: () => void;
+  resetProgress: () => void;
 }
 
 const KuzavaneContext = createContext<KuzavaneContextValue | null>(null);
@@ -219,10 +217,6 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
       }));
       showToast(`Your ${profile.primaryPlatform} growth path in WUKUZA is ready!`);
     },
-    skipToDemoProfile: () => {
-      setState(createInitialKuzavaneState({ onboardingCompleted: true }));
-      showToast('Demo profile loaded');
-    },
     restartOnboarding: () => {
       setState((prev) => ({
         ...prev,
@@ -327,7 +321,7 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
       if (targetName) {
         showToast(
           nowConnected
-            ? `Saved ${targetName} to your connections (Demo)`
+            ? `Saved ${targetName} to your connections`
             : `Removed ${targetName} from connections`
         );
       }
@@ -367,7 +361,7 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
             : opp
         ),
       }));
-      showToast('Proposal submitted (Demo)');
+      showToast('Proposal submitted');
     },
     toggleDeliverable: (collaborationId, deliverableId) => {
       setState((prev) => ({
@@ -424,7 +418,7 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
             : collab
         ),
       }));
-      showToast('Campaign result logged (Demo)');
+      showToast('Campaign result logged');
     },
     toggleLessonComplete: (lessonId) => {
       setState((prev) => {
@@ -457,26 +451,6 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
         };
       });
     },
-    toggleDemoChannelConnection: (channelId) => {
-      let msg = '';
-      setState((prev) => ({
-        ...prev,
-        channels: prev.channels.map((ch) => {
-          if (ch.id !== channelId) return ch;
-          if (ch.connectionState === 'Connection planned') {
-            msg = `${ch.platform} official OAuth integration is planned (Milestone 3).`;
-            return ch;
-          }
-          const nextState = ch.connectionState === 'Demo data' ? 'Not connected' : 'Demo data';
-          msg =
-            nextState === 'Demo data'
-              ? `${ch.platform} previewing Demo data (no external OAuth connected)`
-              : `${ch.platform} disconnected from demo preview`;
-          return { ...ch, connectionState: nextState };
-        }),
-      }));
-      if (msg) showToast(msg);
-    },
     updateGrowthWeight: (key, val) => {
       setState((prev) => ({
         ...prev,
@@ -493,8 +467,8 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
     setSimulateInsufficientData: (simulateInsufficientData) => {
       setState((prev) => ({ ...prev, simulateInsufficientData }));
     },
-    resetDemoData: () => {
-      setState(createInitialKuzavaneState({ onboardingCompleted: true }));
+    resetProgress: () => {
+      setState(createInitialKuzavaneState({ onboardingCompleted: false }));
       try {
         window.localStorage.removeItem(WUKUZA_STORAGE_KEY);
         window.localStorage.removeItem(LEGACY_KUZAVANE_STORAGE_KEY);
@@ -502,7 +476,7 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // Ignore
       }
-      showToast('Demo data reset');
+      showToast('Progress reset');
     },
   };
 

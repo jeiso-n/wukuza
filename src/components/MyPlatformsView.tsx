@@ -4,12 +4,10 @@ import {
   CheckCircle2,
   ExternalLink,
   Globe,
-  Link2,
   Lock,
   Plus,
   ShieldCheck,
   Sparkles,
-  Unlink,
 } from 'lucide-react';
 import { useKuzavane } from '../context/KuzavaneContext';
 import { PLATFORM_CURRICULA, PLATFORM_GUIDES } from '../data/curriculumData';
@@ -42,7 +40,6 @@ export function MyPlatformsView({ onNavigate }: MyPlatformsViewProps) {
     setActivePlatform,
     addSecondaryPlatform,
     updateOnboardingProfile,
-    toggleDemoChannelConnection,
   } = useKuzavane();
 
   const [inspectCountryCode, setInspectCountryCode] = useState(state.onboarding.countryCode);
@@ -265,7 +262,7 @@ export function MyPlatformsView({ onNavigate }: MyPlatformsViewProps) {
         </div>
       </section>
 
-      {/* Honest OAuth & Demo Channel Connection Disclosures */}
+      {/* Honest OAuth Channel Connection Disclosures */}
       <section className="kz-card p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -276,14 +273,13 @@ export function MyPlatformsView({ onNavigate }: MyPlatformsViewProps) {
           </div>
           <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--muted)' }}>
             <Lock className="h-3.5 w-3.5" />
-            <span>Official read-only OAuth planned in Milestone 3</span>
+            <span>Official read-only OAuth integrations planned</span>
           </span>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {state.channels.map((ch) => {
-            const isDemo = ch.connectionState === 'Demo data';
-            const isPlanned = ch.connectionState === 'Connection planned';
+            const isTracked = ch.connectionState === 'Tracked locally';
             return (
               <div
                 key={ch.id}
@@ -299,40 +295,25 @@ export function MyPlatformsView({ onNavigate }: MyPlatformsViewProps) {
                     <span
                       className="rounded-full px-2 py-0.5 text-[10px] font-bold"
                       style={{
-                        background: isDemo ? 'var(--primary-soft)' : 'var(--surface-2)',
-                        color: isDemo ? 'var(--primary)' : 'var(--muted)',
+                        background: isTracked ? 'var(--primary-soft)' : 'var(--surface-2)',
+                        color: isTracked ? 'var(--accent)' : 'var(--muted)',
                       }}
                     >
                       {ch.connectionState}
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs" style={{ color: 'var(--muted)' }}>
-                    {ch.handle} · {ch.oauthPermissionsSummary}
+                    {ch.oauthPermissionsSummary}
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => toggleDemoChannelConnection(ch.id)}
-                  className="kz-btn kz-btn-ghost kz-btn-sm w-full"
+                <div
+                  className="inline-flex items-center gap-1.5 text-[11px] font-medium pt-2 border-t"
+                  style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}
                 >
-                  {isDemo ? (
-                    <>
-                      <Unlink className="h-3.5 w-3.5" />
-                      <span>Disconnect demo</span>
-                    </>
-                  ) : isPlanned ? (
-                    <>
-                      <Lock className="h-3.5 w-3.5" />
-                      <span>Planned (OAuth)</span>
-                    </>
-                  ) : (
-                    <>
-                      <Link2 className="h-3.5 w-3.5" />
-                      <span>Preview demo data</span>
-                    </>
-                  )}
-                </button>
+                  <Lock className="h-3 w-3 shrink-0" />
+                  <span>Track outcomes manually in My Progress until OAuth launches</span>
+                </div>
               </div>
             );
           })}

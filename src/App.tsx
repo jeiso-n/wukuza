@@ -57,7 +57,6 @@ function KuzavaneShell() {
     state,
     toast,
     dismissToast,
-    skipToDemoProfile,
   } = useKuzavane();
 
   const [entryScreen, setEntryScreen] = useState<'welcome' | 'onboarding' | 'app'>(() =>
@@ -159,10 +158,6 @@ function KuzavaneShell() {
       <WelcomeIntroView
         isReturningUser={state.onboarding.completed}
         onStartJourney={() => setEntryScreen('onboarding')}
-        onSkipToDemo={() => {
-          skipToDemoProfile();
-          setEntryScreen('app');
-        }}
         onReturnToDashboard={() => setEntryScreen('app')}
       />
     );

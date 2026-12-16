@@ -130,7 +130,7 @@ function getPathwayLabel(pathway: ParticipationPathway): string {
 }
 
 export function OnboardingFlow({ onBackToIntro }: OnboardingFlowProps) {
-  const { state, completeOnboarding, skipToDemoProfile } = useKuzavane();
+  const { state, completeOnboarding } = useKuzavane();
   const [step, setStep] = useState<number>(1);
   const [countrySearch, setCountrySearch] = useState('');
   const [fieldPicked, setFieldPicked] = useState<boolean>(Boolean(state.onboarding.selectedSubfield));
@@ -268,15 +268,6 @@ export function OnboardingFlow({ onBackToIntro }: OnboardingFlowProps) {
           <span className="font-mono text-xs tabular-nums" style={{ color: 'var(--muted)' }}>
             Step {step} of {TOTAL_STEPS}
           </span>
-
-          <button
-            type="button"
-            onClick={skipToDemoProfile}
-            className="text-xs sm:text-sm font-semibold hover:opacity-75 transition-opacity cursor-pointer"
-            style={{ color: 'var(--ink)' }}
-          >
-            Skip to Demo
-          </button>
         </div>
 
         <div className="h-[3px] w-full" style={{ background: 'var(--surface-2)' }}>

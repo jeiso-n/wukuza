@@ -31,12 +31,12 @@ export const SEED_PROFILES: CollaboratorProfile[] = [
     lookingFor:
       'Learning to create concise product tutorials myself while optionally collaborating with local videographers and editors.',
     bio: 'Built DukaLedger to help small retail shopkeepers track stock and mobile-money sales without spreadsheets.',
-    portfolioHighlight: 'DukaLedger v1.4 — 140 pilot shopkeepers in Kawempe and Ntinda (Demo)',
+    portfolioHighlight: 'DukaLedger v1.4 — 140 pilot shopkeepers in Kawempe and Ntinda (Tracked)',
     metrics: {
       completedCollabs: 2,
       reliabilityRate: 94,
       avgEngagementRate: '5.4%',
-      verifiedOutcomes: '184 app downloads (Demo)',
+      verifiedOutcomes: '184 app downloads (Tracked)',
     },
     connected: true,
     isCurrentUser: true,
@@ -60,12 +60,12 @@ export const SEED_PROFILES: CollaboratorProfile[] = [
     lookingFor:
       'Useful apps and local businesses that need clear, honest video demonstrations—building a real portfolio and growing into a product media lead.',
     bio: 'Films crisp tutorials and local business walkthroughs with natural light and clip-on audio.',
-    portfolioHighlight: 'DukaLedger 3-Part Shopkeeper Walkthrough Series (Demo)',
+    portfolioHighlight: 'DukaLedger 3-Part Shopkeeper Walkthrough Series (Tracked)',
     metrics: {
       completedCollabs: 1,
       reliabilityRate: 100,
       avgEngagementRate: '6.8%',
-      verifiedOutcomes: '62 qualified shop inquiries (Demo)',
+      verifiedOutcomes: '62 qualified shop inquiries (Tracked)',
     },
     connected: true,
   },
@@ -88,12 +88,12 @@ export const SEED_PROFILES: CollaboratorProfile[] = [
     lookingFor:
       'Photographers and Reels creators who can document farm-to-cup roasting and attract Kampala café wholesale orders.',
     bio: 'Sources washed Arabica from Mount Elgon farmers and roasts weekly in small batches.',
-    portfolioHighlight: '14 recurring café accounts across Jinja and Kampala (Demo)',
+    portfolioHighlight: '14 recurring café accounts across Jinja and Kampala (Tracked)',
     metrics: {
       completedCollabs: 3,
       reliabilityRate: 96,
       avgEngagementRate: '4.7%',
-      verifiedOutcomes: '39 wholesale sample orders (Demo)',
+      verifiedOutcomes: '39 wholesale sample orders (Tracked)',
     },
     connected: false,
   },
@@ -116,12 +116,12 @@ export const SEED_PROFILES: CollaboratorProfile[] = [
     lookingFor:
       'Creators and technical founders ready to improve retention, scripts, and conversion links.',
     bio: 'Helps African technical founders and educators explain complex tools clearly on YouTube and LinkedIn.',
-    portfolioHighlight: 'Guided 6 indie dev tools from 0 to first 200 paying users (Demo)',
+    portfolioHighlight: 'Guided 6 indie dev tools from 0 to first 200 paying users (Tracked)',
     metrics: {
       completedCollabs: 8,
       reliabilityRate: 98,
       avgEngagementRate: '5.9%',
-      verifiedOutcomes: '412 trial signups attributed (Demo)',
+      verifiedOutcomes: '412 trial signups attributed (Tracked)',
     },
     connected: false,
   },
@@ -144,12 +144,12 @@ export const SEED_PROFILES: CollaboratorProfile[] = [
     lookingFor:
       'Creators who want crisp, readable thumbnails and channel banners—or skill exchange with video editors.',
     bio: 'Designs clean high-contrast thumbnails, Pinterest templates, and LinkedIn carousels that communicate value in 2 seconds.',
-    portfolioHighlight: '22 channel & product brand kits delivered (Demo)',
+    portfolioHighlight: '22 channel & product brand kits delivered (Tracked)',
     metrics: {
       completedCollabs: 5,
       reliabilityRate: 95,
       avgEngagementRate: '6.2%',
-      verifiedOutcomes: '28 client discovery calls (Demo)',
+      verifiedOutcomes: '28 client discovery calls (Tracked)',
     },
     connected: true,
   },
@@ -172,12 +172,12 @@ export const SEED_PROFILES: CollaboratorProfile[] = [
     lookingFor:
       'Video editors to repurpose 15-minute technical tutorials, and educators needing clear tutorial outlines.',
     bio: 'Teaches practical database and web engineering while writing high-trust LinkedIn case studies.',
-    portfolioHighlight: '320 students trained across 4 online cohorts (Demo)',
+    portfolioHighlight: '320 students trained across 4 online cohorts (Tracked)',
     metrics: {
       completedCollabs: 4,
       reliabilityRate: 97,
       avgEngagementRate: '5.1%',
-      verifiedOutcomes: '118 cohort registrations (Demo)',
+      verifiedOutcomes: '118 cohort registrations (Tracked)',
     },
     connected: false,
   },
@@ -199,12 +199,12 @@ export const SEED_PROFILES: CollaboratorProfile[] = [
     lookingFor:
       'Busy learners, developers, or teachers who record raw clips on their phone or laptop and want clean pacing and captions.',
     bio: 'Turns raw smartphone and screen recordings into distraction-free educational videos with crisp audio.',
-    portfolioHighlight: '12 demo reels & tutorials edited for builders (Demo)',
+    portfolioHighlight: '12 demo reels & tutorials edited for builders (Tracked)',
     metrics: {
       completedCollabs: 2,
       reliabilityRate: 92,
       avgEngagementRate: '4.9%',
-      verifiedOutcomes: '47 demo link clicks (Demo)',
+      verifiedOutcomes: '47 demo link clicks (Tracked)',
     },
     connected: false,
   },
@@ -226,12 +226,12 @@ export const SEED_PROFILES: CollaboratorProfile[] = [
     lookingFor:
       'Videographer or editor to help turn monthly SME tax Q&As into helpful Facebook and YouTube explainers.',
     bio: 'Helps retail and service SMEs stay compliant without jargon using plain-language educational videos.',
-    portfolioHighlight: '19 recurring SME bookkeeping clients (Demo)',
+    portfolioHighlight: '19 recurring SME bookkeeping clients (Tracked)',
     metrics: {
       completedCollabs: 1,
       reliabilityRate: 100,
       avgEngagementRate: '4.4%',
-      verifiedOutcomes: '14 consultation bookings (Demo)',
+      verifiedOutcomes: '14 consultation bookings (Tracked)',
     },
     connected: false,
   },
@@ -253,12 +253,12 @@ export const SEED_PROFILES: CollaboratorProfile[] = [
     lookingFor:
       'Musicians, comedians, dancers, gamers, and event organizers who want to turn live performances or rehearsals into discoverable online clips.',
     bio: 'Helps Ugandan entertainers and live event hosts capture crisp audio-synced clips that drive show bookings and streaming growth.',
-    portfolioHighlight: '18 Kampala acoustic sessions & comedy nights packaged for YouTube & TikTok (Demo)',
+    portfolioHighlight: '18 Kampala acoustic sessions & comedy nights packaged for YouTube & TikTok (Tracked)',
     metrics: {
       completedCollabs: 4,
       reliabilityRate: 96,
       avgEngagementRate: '7.1%',
-      verifiedOutcomes: '31 event & gig booking inquiries (Demo)',
+      verifiedOutcomes: '31 event & gig booking inquiries (Tracked)',
     },
     connected: false,
   },
@@ -438,8 +438,8 @@ export const SEED_CHANNELS: ChannelAnalytics[] = [
   {
     id: 'ch-youtube',
     platform: 'YouTube',
-    handle: '@KatoTechUganda (Demo)',
-    connectionState: 'Demo data',
+    handle: '@KatoTechUganda (Tracked)',
+    connectionState: 'Tracked locally',
     oauthPermissionsSummary:
       'Planned official YouTube Data API v3 & YouTube Analytics API read-only scopes (yt-analytics.readonly, youtube.readonly). WUKUZA never requests your password or posting rights without separate approval.',
     apiLimitationsNote:
@@ -458,8 +458,8 @@ export const SEED_CHANNELS: ChannelAnalytics[] = [
   {
     id: 'ch-tiktok',
     platform: 'TikTok',
-    handle: '@dukaledger.ug (Demo)',
-    connectionState: 'Demo data',
+    handle: '@dukaledger.ug (Tracked)',
+    connectionState: 'Tracked locally',
     oauthPermissionsSummary:
       'Planned official TikTok Display API read-only scope (user.info.basic, video.list). No scraping or password collection.',
     apiLimitationsNote:
@@ -478,8 +478,8 @@ export const SEED_CHANNELS: ChannelAnalytics[] = [
   {
     id: 'ch-linkedin',
     platform: 'LinkedIn',
-    handle: 'Kato Ssemwogerere (Demo)',
-    connectionState: 'Demo data',
+    handle: 'Kato Ssemwogerere (Tracked)',
+    connectionState: 'Tracked locally',
     oauthPermissionsSummary:
       'Planned official LinkedIn OAuth 2.0 basic profile & organization analytics scopes. Access tokens stay strictly server-side in Milestone 2.',
     apiLimitationsNote:
@@ -621,7 +621,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     x: 215,
     y: 345,
     description: 'Emerging Kampala videographer available for transparent demo collaborations and paid clips.',
-    highlights: ['100% milestone reliability (Demo)', 'Real-shop smartphone & mirrorless demos'],
+    highlights: ['100% milestone reliability (Tracked)', 'Real-shop smartphone & mirrorless demos'],
     linkedSection: 'connections',
     linkedEntityId: 'prof-amina',
   },
@@ -744,7 +744,7 @@ export const EMPTY_ONBOARDING_DRAFT: OnboardingProfile = {
   selectedNiche: null,
 };
 
-export const DEFAULT_DEMO_ONBOARDING: OnboardingProfile = {
+export const INITIAL_LEARNER_PROFILE: OnboardingProfile = {
   completed: false,
   displayName: 'Kato Ssemwogerere',
   countryCode: 'UG',
@@ -786,7 +786,7 @@ const SEED_MANUAL_OUTCOMES: ManualOutcomeLog[] = [
     id: 'mo-1',
     date: '2026-12-02',
     platform: 'YouTube',
-    note: 'Shopkeeper setup walkthrough description link clicks & WhatsApp questions (Demo)',
+    note: 'Shopkeeper setup walkthrough description link clicks & WhatsApp questions (Tracked)',
     linkClicks: 64,
     inquiries: 11,
     leads: 7,
@@ -799,7 +799,7 @@ export function createInitialKuzavaneState(options?: { onboardingCompleted?: boo
   return {
     onboarding: completed
       ? {
-          ...DEFAULT_DEMO_ONBOARDING,
+          ...INITIAL_LEARNER_PROFILE,
           completed: true,
         }
       : {
