@@ -201,33 +201,6 @@ export function Sidebar({
           <div className="relative z-10 h-full w-[276px] max-w-[84vw]">{sidebarBody}</div>
         </div>
       )}
-
-      {/* Figma Mobile Bottom Navigation */}
-      <nav
-        aria-label="Mobile quick navigation"
-        className="fixed inset-x-0 bottom-0 z-20 flex h-16 items-center justify-around border-t backdrop-blur-md lg:hidden"
-        style={{
-          background: 'color-mix(in srgb, var(--surface) 94%, transparent)',
-          borderColor: 'var(--line)',
-        }}
-      >
-        {KUZAVANE_NAV_ITEMS.slice(0, 6).map((item) => {
-          const Icon = item.icon;
-          const active = activeSection === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelectSection(item.id)}
-              className="flex flex-1 flex-col items-center justify-center gap-1 py-1 text-[10px] font-medium cursor-pointer"
-              style={{ color: active ? 'var(--primary)' : 'var(--muted)' }}
-            >
-              <Icon className="h-4 w-4" />
-              <span>{item.shortLabel}</span>
-            </button>
-          );
-        })}
-      </nav>
     </>
   );
 }

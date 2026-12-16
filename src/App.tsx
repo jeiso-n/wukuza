@@ -304,16 +304,37 @@ function KuzavaneShell() {
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Subtle Floating Viany Assistant Button (Mobile only, above bottom footer) */}
+      {activeSection !== 'ai_coach' && (
+        <button
+          type="button"
+          onClick={() => handleOpenAiCoach()}
+          aria-label="Ask Viany"
+          title="Ask Viany"
+          className="fixed bottom-[76px] right-4 z-30 inline-grid h-[46px] w-[46px] place-items-center rounded-full border backdrop-blur-md transition-transform active:scale-95 cursor-pointer lg:hidden"
+          style={{
+            background: 'color-mix(in srgb, var(--surface) 92%, transparent)',
+            borderColor: 'var(--line-strong)',
+            color: 'var(--accent)',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.42)',
+          }}
+        >
+          <Sparkles className="h-[19px] w-[19px]" />
+        </button>
+      )}
+
+      {/* Mobile Bottom Navigation Bar (5 core tabs — Viany lives in floating FAB above) */}
       <nav
         aria-label="Mobile quick navigation"
-        className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t px-2 py-2 lg:hidden backdrop-blur-md"
+        className="fixed inset-x-0 bottom-0 z-30 flex h-16 items-center justify-around border-t px-2 lg:hidden backdrop-blur-md"
         style={{
-          background: 'color-mix(in srgb, var(--surface) 94%, transparent)',
+          background: 'color-mix(in srgb, var(--surface) 95%, transparent)',
           borderColor: 'var(--line)',
         }}
       >
-        {KUZAVANE_NAV_ITEMS.slice(0, 6).map((item) => {
+        {KUZAVANE_NAV_ITEMS.filter(
+          (item) => item.id !== 'ai_coach' && item.id !== 'profile'
+        ).map((item) => {
           const Icon = item.icon;
           const active = activeSection === item.id;
           return (
@@ -322,8 +343,8 @@ function KuzavaneShell() {
               type="button"
               onClick={() => handleNavigate(item.id)}
               aria-current={active ? 'page' : undefined}
-              className="flex flex-col items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold transition-colors cursor-pointer"
-              style={{ color: active ? 'var(--primary)' : 'var(--muted)' }}
+              className="flex flex-1 flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold transition-colors cursor-pointer"
+              style={{ color: active ? 'var(--accent)' : 'var(--muted)' }}
             >
               <Icon className="h-[18px] w-[18px]" />
               <span>{item.shortLabel}</span>
@@ -337,7 +358,7 @@ function KuzavaneShell() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 right-4 z-50 flex max-w-sm items-center gap-2.5 rounded-2xl border px-4 py-3 text-xs font-semibold shadow-lg lg:bottom-6 lg:right-6"
+          className="fixed bottom-[132px] right-4 z-50 flex max-w-sm items-center gap-2.5 rounded-2xl border px-4 py-3 text-xs font-semibold shadow-lg lg:bottom-6 lg:right-6"
           style={{
             background: 'var(--dark-card)',
             borderColor: 'rgba(255,255,255,0.14)',
