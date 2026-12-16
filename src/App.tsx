@@ -48,7 +48,7 @@ const PAGE_TITLES: Record<NavSection, { title: string; subtitle: string }> = {
   },
   profile: {
     title: 'Profile & Settings',
-    subtitle: 'Update your country, field, active platforms, pathway, equipment, and local session.',
+    subtitle: 'Update your country, field, goal, pathway, and available equipment.',
   },
 };
 
@@ -300,9 +300,7 @@ function KuzavaneShell() {
             />
           )}
 
-          {activeSection === 'profile' && (
-            <ProfileSettingsView onRevisitIntro={() => setEntryScreen('welcome')} />
-          )}
+          {activeSection === 'profile' && <ProfileSettingsView />}
         </main>
       </div>
 

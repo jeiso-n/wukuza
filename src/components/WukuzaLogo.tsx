@@ -17,11 +17,11 @@ export function WukuzaLogo({
 }: WukuzaLogoProps) {
   const markEl = (
     <img
-      src="/wukuza-symbol.svg"
+      src="/wukuza-symbol.png"
       alt="WUKUZA logo"
       width={size}
       height={size}
-      className="shrink-0 rounded-lg object-contain ring-1 ring-white/10"
+      className="shrink-0 rounded-lg object-cover ring-1 ring-white/10"
       style={{ width: size, height: size }}
     />
   );

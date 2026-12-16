@@ -1,26 +1,19 @@
 import { useState } from 'react';
 import {
-  CheckCircle2,
-  Download,
   Globe,
-  RotateCcw,
   Save,
-  SlidersHorizontal,
   Wrench,
 } from 'lucide-react';
 import { useKuzavane } from '../context/KuzavaneContext';
 import { KUZAVANE_FIELDS, getFieldById } from '../data/fieldsData';
-import { ALL_PLATFORMS, COUNTRIES, getCountryByCode } from '../data/monetizationData';
+import { COUNTRIES, getCountryByCode } from '../data/monetizationData';
 import type {
   ContentProductionPreference,
   EquipmentInventory,
   ParticipationPathway,
-  SocialPlatform,
   UserFieldId,
   UserMainObjective,
 } from '../types/kuzavane';
-import { WukuzaLogo } from './WukuzaLogo';
-import { PlatformIcon } from './PlatformIcon';
 
 const OBJECTIVES: UserMainObjective[] = [
   'Earn directly from content',
@@ -44,32 +37,16 @@ const EQUIPMENT_LABELS: { key: keyof EquipmentInventory; label: string; hint: st
   { key: 'canDesignGraphics', label: 'Already know basic graphic design', hint: 'Thumbnails, slides, and banners' },
 ];
 
-interface ProfileSettingsViewProps {
-  onRevisitIntro: () => void;
-  onRestartOnboarding?: () => void;
-}
-
-export function ProfileSettingsView({
-  onRevisitIntro,
-  onRestartOnboarding,
-}: ProfileSettingsViewProps) {
+export function ProfileSettingsView() {
   const {
     state,
     learningProgress,
     totalXp,
     updateOnboardingProfile,
-    restartOnboarding,
-    resetProgress,
   } = useKuzavane();
 
   const [displayName, setDisplayName] = useState(state.onboarding.displayName);
   const [countryCode, setCountryCode] = useState(state.onboarding.countryCode);
-  const [primaryPlatform, setPrimaryPlatform] = useState<SocialPlatform>(
-    state.onboarding.primaryPlatform
-  );
-  const [addedPlatforms, setAddedPlatforms] = useState<SocialPlatform[]>(
-    state.onboarding.addedPlatforms
-  );
   const [selectedField, setSelectedField] = useState<UserFieldId>(
     state.onboarding.selectedField || 'technology'
   );
@@ -106,22 +83,10 @@ export function ProfileSettingsView({
     .filter(Boolean)
     .slice(0, 6);
 
-  const toggleAddedPlatform = (platform: SocialPlatform) => {
-    if (platform === primaryPlatform) return;
-    setAddedPlatforms((prev) =>
-      prev.includes(platform) ? prev.filter((p) => p !== platform) : [...prev, platform]
-    );
-  };
-
   const handleSave = () => {
-    const mergedAdded = addedPlatforms.includes(primaryPlatform)
-      ? addedPlatforms
-      : [primaryPlatform, ...addedPlatforms];
     updateOnboardingProfile({
       displayName: displayName.trim(),
       countryCode,
-      primaryPlatform,
-      addedPlatforms: mergedAdded,
       selectedField,
       selectedSubfield,
       mainObjective,
@@ -301,67 +266,6 @@ export function ProfileSettingsView({
 
           <div>
             <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--muted)' }}>
-              Primary Learning Platform
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {ALL_PLATFORMS.map((platform) => {
-                const active = primaryPlatform === platform;
-                return (
-                  <button
-                    key={platform}
-                    type="button"
-                    onClick={() => {
-                      setPrimaryPlatform(platform);
-                      if (!addedPlatforms.includes(platform)) {
-                        setAddedPlatforms((prev) => [platform, ...prev]);
-                      }
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
-                    style={{
-                      borderColor: active ? 'var(--primary)' : 'var(--line)',
-                      background: active ? 'var(--primary-soft)' : 'var(--bg)',
-                      color: active ? 'var(--primary)' : 'var(--muted)',
-                    }}
-                  >
-                    <PlatformIcon platform={platform} className="h-3.5 w-3.5" />
-                    <span>{platform}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--muted)' }}>
-              Secondary Platforms in Your Dashboard
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {ALL_PLATFORMS.map((platform) => {
-                const isPrimary = platform === primaryPlatform;
-                const active = addedPlatforms.includes(platform);
-                return (
-                  <button
-                    key={platform}
-                    type="button"
-                    disabled={isPrimary}
-                    onClick={() => toggleAddedPlatform(platform)}
-                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-60 disabled:cursor-default"
-                    style={{
-                      borderColor: active ? 'var(--primary)' : 'var(--line)',
-                      background: active ? 'var(--primary-soft)' : 'var(--bg)',
-                      color: active ? 'var(--primary)' : 'var(--muted)',
-                    }}
-                  >
-                    {active && <CheckCircle2 className="h-3 w-3" />}
-                    <span>{platform}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--muted)' }}>
               Participation Pathway
             </label>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -459,42 +363,6 @@ export function ProfileSettingsView({
                   </div>
                 </label>
               ))}
-            </div>
-          </section>
-
-          <section className="kz-card p-5 space-y-3.5">
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal className="h-4 w-4" style={{ color: 'var(--primary)' }} />
-              <h2 className="font-display text-base font-semibold">Brand &amp; Session Controls</h2>
-            </div>
-            <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
-              Your progress persists locally in <code className="font-mono">wukuza_state_v1</code>{' '}
-              (migrated safely from legacy storage). Replay onboarding or reset your local progress anytime.
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <button type="button" onClick={onRevisitIntro} className="kz-btn kz-btn-ghost kz-btn-sm">
-                Revisit Welcome
-              </button>
-              <button
-                type="button"
-                onClick={onRestartOnboarding ?? restartOnboarding}
-                className="kz-btn kz-btn-ghost kz-btn-sm"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Restart onboarding</span>
-              </button>
-              <button type="button" onClick={resetProgress} className="kz-btn kz-btn-ghost kz-btn-sm">
-                Reset progress
-              </button>
-              <a
-                href="/wukuza-logo.jpg"
-                download="wukuza-logo.jpg"
-                className="kz-btn kz-btn-ghost kz-btn-sm"
-              >
-                <WukuzaLogo size={18} />
-                <Download className="h-3.5 w-3.5" />
-                <span>Download WUKUZA Logo</span>
-              </a>
             </div>
           </section>
         </div>
