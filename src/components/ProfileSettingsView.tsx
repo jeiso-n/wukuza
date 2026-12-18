@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import {
   Globe,
+  LogOut,
   Save,
   Wrench,
 } from 'lucide-react';
 import { useKuzavane } from '../context/KuzavaneContext';
+import { useAuth } from '../context/AuthContext';
 import { KUZAVANE_FIELDS, getFieldById } from '../data/fieldsData';
 import { COUNTRIES, getCountryByCode } from '../data/monetizationData';
 import type {
@@ -44,6 +46,7 @@ export function ProfileSettingsView() {
     totalXp,
     updateOnboardingProfile,
   } = useKuzavane();
+  const { user, logout } = useAuth();
 
   const [displayName, setDisplayName] = useState(state.onboarding.displayName);
   const [countryCode, setCountryCode] = useState(state.onboarding.countryCode);
@@ -367,6 +370,29 @@ export function ProfileSettingsView() {
           </section>
         </div>
       </div>
+
+      <section className="kz-card mt-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <h2 className="font-display text-base font-semibold">Account &amp; session</h2>
+          <p className="text-xs" style={{ color: 'var(--muted)' }}>
+            Signed in as <strong>{user?.email ?? 'unknown'}</strong>
+            {user && user.roles.length > 0 ? ` · ${user.roles.join(' · ')}` : ''}
+          </p>
+          <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+            Your session is stored in a secure HTTP-only cookie on this device.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            void logout();
+          }}
+          className="kz-btn kz-btn-sm shrink-0 justify-center"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          <span>Sign out</span>
+        </button>
+      </section>
     </div>
   );
 }

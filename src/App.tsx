@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   CheckCircle2,
+  Loader2,
   Menu,
   Sparkles,
   X,
@@ -17,6 +18,8 @@ import { ProfileSettingsView } from './components/ProfileSettingsView';
 import { KUZAVANE_NAV_ITEMS, Sidebar } from './components/Sidebar';
 import { WelcomeIntroView } from './components/WelcomeIntroView';
 import { KuzavaneProvider, useKuzavane } from './context/KuzavaneContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthView } from './components/AuthView';
 import { getCountryByCode } from './data/monetizationData';
 import type { AiRequestMode } from './lib/aiClient';
 import type { DiscoverSubTab, NavSection } from './types/kuzavane';
@@ -381,11 +384,37 @@ function KuzavaneShell() {
   );
 }
 
-export function App() {
+function AuthGate() {
+  const { status, user } = useAuth();
+
+  if (status === 'loading') {
+    return (
+      <div
+        className="flex min-h-screen items-center justify-center gap-2 text-sm"
+        style={{ background: 'var(--bg)', color: 'var(--muted)' }}
+      >
+        <Loader2 className="h-4 w-4 animate-spin" style={{ color: 'var(--accent)' }} />
+        Checking your session...
+      </div>
+    );
+  }
+
+  if (status === 'anonymous' || !user) {
+    return <AuthView />;
+  }
+
   return (
-    <KuzavaneProvider>
+    <KuzavaneProvider userId={user.id}>
       <KuzavaneShell />
     </KuzavaneProvider>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <AuthGate />
+    </AuthProvider>
   );
 }
 

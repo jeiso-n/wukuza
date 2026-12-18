@@ -12,6 +12,11 @@ import type {
 } from '../types/kuzavane';
 import { createInitialKuzavaneState } from '../data/seedData';
 import {
+  fetchOnboarding,
+  persistOnboarding,
+  remoteToLocalOnboarding,
+} from '../lib/authClient';
+import {
   calculateGrowthIndex,
   computeLearningPathProgress,
   DEFAULT_GROWTH_WEIGHTS,
@@ -22,6 +27,11 @@ export const WUKUZA_STORAGE_KEY = 'wukuza_state_v1';
 export const KUZAVANE_STORAGE_KEY = WUKUZA_STORAGE_KEY;
 export const LEGACY_KUZAVANE_STORAGE_KEY = 'kuzavane_state_v1';
 export const LEGACY_CARBON_STORAGE_KEY = 'carbon_prototype_state_v2';
+
+/** Each authenticated user gets an isolated local cache. */
+export function getStorageKey(userId: string | null): string {
+  return userId ? `${WUKUZA_STORAGE_KEY}:${userId}` : WUKUZA_STORAGE_KEY;
+}
 
 interface ToastMessage {
   id: string;
@@ -123,21 +133,23 @@ export function hydrateStateFromStorage(raw: string | null): KuzavaneState {
   }
 }
 
-function loadInitialState(): KuzavaneState {
+function loadInitialState(userId: string | null): KuzavaneState {
   if (typeof window === 'undefined') {
     return createInitialKuzavaneState({ onboardingCompleted: false });
   }
   try {
-    const currentRaw = window.localStorage.getItem(WUKUZA_STORAGE_KEY);
+    const storageKey = getStorageKey(userId);
+    const currentRaw = window.localStorage.getItem(storageKey);
     if (currentRaw) return hydrateStateFromStorage(currentRaw);
 
     // Safe one-time migration from legacy KUZAVANE or CARBON localStorage keys
     const legacyRaw =
       window.localStorage.getItem(LEGACY_KUZAVANE_STORAGE_KEY) ??
-      window.localStorage.getItem(LEGACY_CARBON_STORAGE_KEY);
+      window.localStorage.getItem(LEGACY_CARBON_STORAGE_KEY) ??
+      (userId ? window.localStorage.getItem(WUKUZA_STORAGE_KEY) : null);
     if (legacyRaw) {
       const migrated = hydrateStateFromStorage(legacyRaw);
-      window.localStorage.setItem(WUKUZA_STORAGE_KEY, JSON.stringify(migrated));
+      window.localStorage.setItem(storageKey, JSON.stringify(migrated));
       return migrated;
     }
     return createInitialKuzavaneState({ onboardingCompleted: false });
@@ -146,17 +158,59 @@ function loadInitialState(): KuzavaneState {
   }
 }
 
-export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<KuzavaneState>(loadInitialState);
+export function KuzavaneProvider({
+  children,
+  userId = null,
+}: {
+  children: React.ReactNode;
+  userId?: string | null;
+}) {
+  const [state, setState] = useState<KuzavaneState>(() => loadInitialState(userId));
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(WUKUZA_STORAGE_KEY, JSON.stringify(state));
+      window.localStorage.setItem(getStorageKey(userId), JSON.stringify(state));
     } catch {
       // Ignore storage quota errors in restricted frames
     }
-  }, [state]);
+  }, [state, userId]);
+
+  // Restore saved onboarding from the backend (e.g. new browser or device).
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    fetchOnboarding()
+      .then((remote) => {
+        if (cancelled || !remote) return;
+        setState((prev) => {
+          if (prev.onboarding.completed && !remote.completed) return prev;
+          const mapped = remoteToLocalOnboarding(remote);
+          return {
+            ...prev,
+            activePlatform: mapped.primaryPlatform ?? prev.activePlatform,
+            onboarding: {
+              ...prev.onboarding,
+              ...mapped,
+              displayName: prev.onboarding.displayName,
+            },
+          };
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  // Persist onboarding changes for signed-in users (debounced best effort).
+  useEffect(() => {
+    if (!userId || !state.onboarding.countryCode) return;
+    const timer = window.setTimeout(() => {
+      void persistOnboarding(state.onboarding).catch(() => undefined);
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [state.onboarding, userId]);
 
   const showToast = (text: string) => {
     const id = `${Date.now()}`;
@@ -470,7 +524,7 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
     resetProgress: () => {
       setState(createInitialKuzavaneState({ onboardingCompleted: false }));
       try {
-        window.localStorage.removeItem(WUKUZA_STORAGE_KEY);
+        window.localStorage.removeItem(getStorageKey(userId));
         window.localStorage.removeItem(LEGACY_KUZAVANE_STORAGE_KEY);
         window.localStorage.removeItem(LEGACY_CARBON_STORAGE_KEY);
       } catch {
