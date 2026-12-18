@@ -9,6 +9,7 @@ export interface AppConfig {
   server: {
     port: number;
     host: string;
+    appUrl: string;
   };
   database: {
     url: string | null;
@@ -25,6 +26,17 @@ export interface AppConfig {
   rateLimit: {
     windowMs: number;
     max: number;
+  };
+  auth: {
+    sessionTtlHours: number;
+    passwordResetTtlMinutes: number;
+    emailVerificationTtlHours: number;
+    cookieSecure: boolean;
+    emailProvider: 'none' | 'console';
+    rateLimit: {
+      windowMs: number;
+      max: number;
+    };
   };
   migrations: {
     directory: string;
@@ -70,6 +82,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: optionalInt(0, 65535, 3000),
   HOST: z.preprocess(emptyToUndefined, z.string().min(1).default('0.0.0.0')),
+  APP_URL: z.preprocess(emptyToUndefined, z.string().min(1).default('http://localhost:3000')),
   DATABASE_URL: z.preprocess(
     emptyToUndefined,
     z
@@ -86,6 +99,12 @@ const envSchema = z.object({
   LOG_LEVEL: z.preprocess(emptyToUndefined, z.enum(['debug', 'info', 'warn', 'error']).optional()),
   RATE_LIMIT_WINDOW_MS: optionalInt(1000, 3_600_000, 60_000),
   RATE_LIMIT_MAX: optionalInt(1, 1_000_000, 60),
+  SESSION_TTL_HOURS: optionalInt(1, 720, 168),
+  PASSWORD_RESET_TTL_MINUTES: optionalInt(5, 1440, 30),
+  EMAIL_VERIFICATION_TTL_HOURS: optionalInt(1, 720, 24),
+  AUTH_RATE_LIMIT_WINDOW_MS: optionalInt(1000, 3_600_000, 900_000),
+  AUTH_RATE_LIMIT_MAX: optionalInt(1, 10_000, 10),
+  EMAIL_PROVIDER: z.preprocess(emptyToUndefined, z.enum(['none', 'console']).default('none')),
   MIGRATIONS_DIR: z.preprocess(emptyToUndefined, z.string().min(1).default('database/opengauss')),
 });
 
@@ -107,6 +126,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     server: {
       port: value.PORT,
       host: value.HOST,
+      appUrl: value.APP_URL,
     },
     database: {
       url: value.DATABASE_URL ?? null,
@@ -123,6 +143,17 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     rateLimit: {
       windowMs: value.RATE_LIMIT_WINDOW_MS,
       max: value.RATE_LIMIT_MAX,
+    },
+    auth: {
+      sessionTtlHours: value.SESSION_TTL_HOURS,
+      passwordResetTtlMinutes: value.PASSWORD_RESET_TTL_MINUTES,
+      emailVerificationTtlHours: value.EMAIL_VERIFICATION_TTL_HOURS,
+      cookieSecure: envName === 'production',
+      emailProvider: value.EMAIL_PROVIDER,
+      rateLimit: {
+        windowMs: value.AUTH_RATE_LIMIT_WINDOW_MS,
+        max: value.AUTH_RATE_LIMIT_MAX,
+      },
     },
     migrations: {
       directory: value.MIGRATIONS_DIR,
