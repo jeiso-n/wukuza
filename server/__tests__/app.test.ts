@@ -202,6 +202,14 @@ describe('API application foundation', () => {
     });
   });
 
+  it('reports database-backed features as unavailable when no database is configured', async () => {
+    await withTestServer(createTestApp(), async (baseUrl) => {
+      const { status, body } = await jsonRequest(`${baseUrl}/api/v1/auth/me`);
+      assert.equal(status, 503);
+      assert.equal((body.error as Record<string, unknown>).code, 'DATABASE_UNAVAILABLE');
+    });
+  });
+
   it('v1 AI returns an honest 503 envelope when Gemini is not configured', async () => {
     const restore = withoutGeminiKey();
     try {

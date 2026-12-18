@@ -13,9 +13,15 @@ import {
 describe('Migration planning', () => {
   it('loads the real openGauss migrations in version order', () => {
     const files = loadMigrationFiles('database/opengauss');
-    assert.equal(files.length, 2);
-    assert.equal(files[0]?.version, '001_initial_schema.sql');
-    assert.equal(files[1]?.version, '002_education_monetization_expansion.sql');
+    const expected = fs
+      .readdirSync('database/opengauss')
+      .filter((name) => name.endsWith('.sql'))
+      .sort((a, b) => a.localeCompare(b, 'en'));
+    assert.ok(expected.length >= 2);
+    assert.deepEqual(
+      files.map((file) => file.version),
+      expected
+    );
     for (const file of files) {
       assert.match(file.checksum, /^[0-9a-f]{64}$/);
       assert.ok(file.sql.includes('CREATE TABLE'));
@@ -45,7 +51,7 @@ describe('Migration planning', () => {
     const plan = planMigrations(files, []);
     assert.deepEqual(
       plan.pending.map((file) => file.version),
-      ['001_initial_schema.sql', '002_education_monetization_expansion.sql']
+      files.map((file) => file.version)
     );
     assert.equal(plan.modified.length, 0);
     assert.equal(plan.applied.length, 0);
@@ -84,7 +90,7 @@ describe('Migration planning', () => {
     const plan = planMigrations(files, applied);
     assert.equal(plan.modified.length, 1);
     assert.equal(plan.modified[0]?.version, files[0]!.version);
-    assert.equal(plan.pending.length, 1);
+    assert.equal(plan.pending.length, files.length - 1);
     assert.deepEqual(plan.applied, []);
   });
 });

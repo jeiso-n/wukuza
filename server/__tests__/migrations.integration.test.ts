@@ -36,10 +36,11 @@ describe(
         assert.deepEqual(first.applied, [
           '001_initial_schema.sql',
           '002_education_monetization_expansion.sql',
+          '003_identity_auth_persistence.sql',
         ]);
 
         const applied = await getAppliedMigrations(isolated.database);
-        assert.equal(applied.length, 2);
+        assert.equal(applied.length, 3);
         assert.match(applied[0]?.checksum ?? '', /^[0-9a-f]{64}$/);
 
         const tableCount = await isolated.database.query<{ count: number }>(
@@ -49,7 +50,7 @@ describe(
               AND table_name <> $1`,
           [MIGRATIONS_TABLE]
         );
-        assert.equal(tableCount.rows[0]?.count, 28);
+        assert.equal(tableCount.rows[0]?.count, 36);
 
         const usersTable = await isolated.database.query<{ present: string | null }>(
           "SELECT to_regclass('users')::text AS present"
@@ -74,7 +75,7 @@ describe(
           logger,
           dryRun: true,
         });
-        assert.equal(dryRun.pending.length, 2);
+        assert.equal(dryRun.pending.length, 3);
         assert.deepEqual(dryRun.applied, []);
         const usersTable = await isolated.database.query<{ present: string | null }>(
           "SELECT to_regclass('users')::text AS present"

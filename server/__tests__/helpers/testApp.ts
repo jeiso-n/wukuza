@@ -9,18 +9,28 @@ import { createSilentLogger } from '../../logging/logger';
 
 export interface TestConfigOptions {
   rateLimitMax?: number;
+  authRateLimitMax?: number;
   isProduction?: boolean;
+  emailProvider?: 'none' | 'console';
 }
 
 export function createTestConfig(options: TestConfigOptions = {}): AppConfig {
   return {
     env: options.isProduction ? 'production' : 'test',
     isProduction: options.isProduction ?? false,
-    server: { port: 0, host: '127.0.0.1' },
+    server: { port: 0, host: '127.0.0.1', appUrl: 'http://localhost:3000' },
     database: { url: null, ssl: false, poolMax: 2 },
     ai: { geminiApiKey: null, geminiModel: 'gemini-2.5-flash' },
     logging: { level: 'error' },
     rateLimit: { windowMs: 60_000, max: options.rateLimitMax ?? 1000 },
+    auth: {
+      sessionTtlHours: 168,
+      passwordResetTtlMinutes: 30,
+      emailVerificationTtlHours: 24,
+      cookieSecure: false,
+      emailProvider: options.emailProvider ?? 'none',
+      rateLimit: { windowMs: 900_000, max: options.authRateLimitMax ?? 10_000 },
+    },
     migrations: { directory: 'database/opengauss' },
   };
 }
