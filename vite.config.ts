@@ -1,9 +1,14 @@
+import 'dotenv/config';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import type { NextFunction, Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
-import {generateKuzavaneAiReply, getAiConfigurationStatus} from './server/aiService';
+import { defineConfig } from 'vite';
+import { createApp } from './server/app';
+import { loadConfig } from './server/config/env';
+import { createDatabase } from './server/db/pool';
+import { createLogger } from './server/logging/logger';
 
 export default defineConfig(() => {
   return {
@@ -11,44 +16,37 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       {
-        name: 'kuzavane-server-ai-middleware',
+        // Development API: mount the real Express application so `/api/*`
+        // behaves exactly as it does in production (no duplicated route logic).
+        name: 'wukuza-api-middleware',
         configureServer(server) {
-          server.middlewares.use('/api/ai/status', (req, res, next) => {
-            if (req.method !== 'GET') return next();
-            res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify(getAiConfigurationStatus()));
+          const config = loadConfig();
+          const logger = createLogger({
+            level: config.logging.level,
+            base: { service: 'wukuza-api', env: config.env },
           });
-          server.middlewares.use('/api/ai/chat', (req, res, next) => {
-            if (req.method !== 'POST') return next();
-            let raw = '';
-            req.on('data', (chunk) => {
-              raw += chunk;
-              if (raw.length > 65536) {
-                req.destroy();
-              }
-            });
-            req.on('end', async () => {
-              res.setHeader('Content-Type', 'application/json');
-              try {
-                const parsed = raw ? JSON.parse(raw) : {};
-                const result = await generateKuzavaneAiReply(parsed);
-                if (!result.ok) {
-                  res.statusCode = result.status;
-                  res.end(JSON.stringify({error: result.code, message: result.message}));
-                  return;
-                }
-                res.statusCode = 200;
-                res.end(JSON.stringify(result));
-              } catch {
-                res.statusCode = 400;
-                res.end(
-                  JSON.stringify({
-                    error: 'INVALID_JSON',
-                    message: 'Request body must be valid JSON.',
-                  })
-                );
-              }
-            });
+          const db = config.database.url
+            ? createDatabase({
+                url: config.database.url,
+                ssl: config.database.ssl,
+                poolMax: config.database.poolMax,
+                logger: logger.child({ component: 'database' }),
+              })
+            : null;
+          const apiApp = createApp({ config, logger, db });
+
+          server.middlewares.use((req, res, next) => {
+            if (req.url && req.url.startsWith('/api/')) {
+              // Express upgrades the raw Node request to its Request type when
+              // the app handles it, so the cast is only a TypeScript boundary.
+              apiApp(
+                req as unknown as Request,
+                res as unknown as Response,
+                next as NextFunction
+              );
+              return;
+            }
+            next();
           });
         },
       },
@@ -66,7 +64,7 @@ export default defineConfig(() => {
           const srcAssets = path.resolve(__dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
         },
       },
