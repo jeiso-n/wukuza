@@ -12,7 +12,7 @@ WUKUZA helps everyday skilled people—developers, animators, musicians, comedia
 
 1. **Official WUKUZA Dark-Only Design System (`#20221D` + `#C9ED72`):**
    - Purpose-built dark-only interface anchored on primary `#20221D` dark charcoal-olive, `#C9ED72` accent lime, `#F2F3ED` high-contrast typography (`Manrope` + `DM Sans`), and the official WUKUZA geometric brand mark across Welcome, Onboarding, Sidebar, Header, Favicon, PWA manifest, and Open Graph metadata.
-2. **Streamlined 7-Step Country-Aware Onboarding (`Skip to Demo` available):**
+2. **Streamlined 7-Step Country-Aware Onboarding:**
    - Required country selection (no silent preselection; 20 searchable countries with verified policy-referenced records and honest `"Needs verification"` fallback) + optional name.
    - 7 supported platforms, Field & Primary Goal with progressive subfield disclosure, concise country monetization reality, scannable real-world examples (Kasuku, Rico Animations, Omulimi Nomulunzi, Fireship), and **3 Participation Pathways** (*Create yourself*, *Work with a creator*, *Manage & coordinate creators*).
 3. **Interactive Learning Roadmap & Personalized Challenges (`Learn`):**
@@ -32,7 +32,7 @@ WUKUZA helps everyday skilled people—developers, animators, musicians, comedia
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Lucide Icons.
 - **Server-Side AI Layer:** Express + Vite dev middleware + `@google/genai` (`server/aiService.ts`, `server/index.ts`).
 - **Local State & Migration:** `localStorage` (`wukuza_state_v1`) with automatic non-destructive migration from legacy `kuzavane_state_v1` and `carbon_prototype_state_v2`.
-- **Target Relational Database:** **Huawei openGauss** (`DBCOMPATIBILITY = 'PG'`), 27 tables prepared in `database/opengauss/001_initial_schema.sql` and `002_education_monetization_expansion.sql` (*not yet connected to a live database instance*).
+- **Target Relational Database:** **Huawei openGauss** (`DBCOMPATIBILITY = 'PG'`), 28 tables prepared in `database/opengauss/001_initial_schema.sql` (15) and `002_education_monetization_expansion.sql` (13) (connection layer implemented in `server/db/`; no live openGauss instance is bundled).
 
 ---
 
@@ -41,11 +41,12 @@ WUKUZA helps everyday skilled people—developers, animators, musicians, comedia
 ```bash
 npm install
 cp .env.example .env   # Optional: set GEMINI_API_KEY to activate live Viany AI Coach
-npm test               # Automated domain engine + AI service tests (16/16)
-npm run lint           # TypeScript strict check (tsc --noEmit)
+npm test               # Domain engine, AI service, backend & integration tests
+npm run lint           # TypeScript check (root + strict server/ config)
 npm run build          # Production Vite bundle
 npm run dev            # Local dev server + /api/ai/* on http://localhost:3000
-npm run start          # Production Express server serving dist/ + /api/ai/*
+npm run start          # Production Express server serving dist/ + /api/ai/* + /api/v1/*
+npm run db:migrate     # Apply openGauss SQL migrations (requires DATABASE_URL)
 ```
 
 ## Documentation
@@ -56,3 +57,8 @@ npm run start          # Production Express server serving dist/ + /api/ai/*
 - [`docs/data-model.md`](./docs/data-model.md) — Huawei openGauss relational data model (`001` + `002`).
 - [`docs/implementation-plan.md`](./docs/implementation-plan.md) — Phased roadmap.
 - [`docs/decisions/`](./docs/decisions/) — Historical Architecture Decision Records (ADR-001 through ADR-003).
+- [`docs/backend-architecture.md`](./docs/backend-architecture.md) — Implemented backend architecture (Sprint 1).
+- [`docs/database-setup.md`](./docs/database-setup.md) — openGauss connection and environment setup.
+- [`docs/migrations-guide.md`](./docs/migrations-guide.md) — Migration workflow and safety rules.
+- [`docs/api-standards.md`](./docs/api-standards.md) — API versioning, envelopes, error codes, and security headers.
+- [`docs/SPRINT_1_SYSTEM_DISCOVERY.md`](./docs/SPRINT_1_SYSTEM_DISCOVERY.md) / [`docs/SPRINT_1_ARCHITECTURE_PLAN.md`](./docs/SPRINT_1_ARCHITECTURE_PLAN.md) / [`docs/SPRINT_1_COMPLETION_REPORT.md`](./docs/SPRINT_1_COMPLETION_REPORT.md) — Sprint 1 discovery, plan, and completion report.

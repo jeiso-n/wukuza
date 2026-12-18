@@ -120,7 +120,7 @@ server). **This is the port-conflict weakness Sprint 1 must fix without masking 
 
 ## 4. Database Architecture (Part 1.4) — Verified
 
-- `database/opengauss/001_initial_schema.sql` — 240 lines, **14 tables**: `users`, `profiles`,
+- `database/opengauss/001_initial_schema.sql` — 240 lines, **15 tables**: `users`, `profiles`,
   `skills`, `profile_skills`, `social_channel_connections`, `social_channel_metrics`,
   `products_and_services`, `opportunities`, `applications`, `collaborations`, `campaigns`,
   `campaign_deliverables`, `leads_and_conversions`, `learning_progress`, `growth_milestones`.
@@ -130,7 +130,9 @@ server). **This is the port-conflict weakness Sprint 1 must fix without masking 
   `user_platforms`, `learning_paths`, `learning_levels`, `learning_lessons`,
   `practical_assignments`, `user_assignment_submissions`, `success_stories`,
   `manual_business_outcome_logs`, `expert_service_listings`.
-- **27 tables total confirmed**, matching the audit and README.
+- **28 tables total confirmed by execution** (15 + 13 `CREATE TABLE` statements; README and
+  `docs/architecture.md` state 27 / "14 core tables", which is documentation drift discovered
+  during Sprint 1 implementation and corrected in this report).
 - Referential integrity: explicit FKs with `ON DELETE CASCADE/RESTRICT/SET NULL`, `CHECK`
   constraints on enums and counters, composite `UNIQUE` keys, and a weight-sum `CHECK (=100)`
   (`001_initial_schema.sql:227-229`). 10 indexes across both files.
@@ -245,7 +247,7 @@ multi-user features (Connections) are simulated.
 - `localStorage` persistence keys and legacy migration.
 - `server/aiService.ts` public exports used by tests and `vite.config.ts`.
 - The deterministic engine and all six data modules.
-- The 27-table migration history (never rewritten).
+- The existing migration history (never rewritten).
 - The 16 existing tests, all still passing.
 - The pre-existing `package-lock.json` change and the untracked audit report.
 
