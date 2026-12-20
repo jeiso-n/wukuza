@@ -14,6 +14,16 @@ import { createIsolatedSchema, hasTestDatabase } from './helpers/testDatabase';
 const MIGRATIONS_DIR = 'database/opengauss';
 const logger = createSilentLogger();
 
+const migrationVersions = fs
+  .readdirSync(MIGRATIONS_DIR)
+  .filter((name) => name.endsWith('.sql'))
+  .sort((a, b) => a.localeCompare(b, 'en'));
+
+const expectedTableCount = migrationVersions.reduce((count, fileName) => {
+  const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, fileName), 'utf8');
+  return count + (sql.match(/CREATE TABLE IF NOT EXISTS/g)?.length ?? 0);
+}, 0);
+
 function copyMigrationsToTempDir(): string {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wukuza-migrations-'));
   for (const fileName of fs.readdirSync(MIGRATIONS_DIR)) {
@@ -33,14 +43,10 @@ describe(
           directory: MIGRATIONS_DIR,
           logger,
         });
-        assert.deepEqual(first.applied, [
-          '001_initial_schema.sql',
-          '002_education_monetization_expansion.sql',
-          '003_identity_auth_persistence.sql',
-        ]);
+        assert.deepEqual(first.applied, migrationVersions);
 
         const applied = await getAppliedMigrations(isolated.database);
-        assert.equal(applied.length, 3);
+        assert.equal(applied.length, migrationVersions.length);
         assert.match(applied[0]?.checksum ?? '', /^[0-9a-f]{64}$/);
 
         const tableCount = await isolated.database.query<{ count: number }>(
@@ -50,7 +56,7 @@ describe(
               AND table_name <> $1`,
           [MIGRATIONS_TABLE]
         );
-        assert.equal(tableCount.rows[0]?.count, 36);
+        assert.equal(tableCount.rows[0]?.count, expectedTableCount);
 
         const usersTable = await isolated.database.query<{ present: string | null }>(
           "SELECT to_regclass('users')::text AS present"
@@ -75,7 +81,7 @@ describe(
           logger,
           dryRun: true,
         });
-        assert.equal(dryRun.pending.length, 3);
+        assert.equal(dryRun.pending.length, migrationVersions.length);
         assert.deepEqual(dryRun.applied, []);
         const usersTable = await isolated.database.query<{ present: string | null }>(
           "SELECT to_regclass('users')::text AS present"
