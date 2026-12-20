@@ -12,10 +12,20 @@ import type {
 } from '../types/kuzavane';
 import { createInitialKuzavaneState } from '../data/seedData';
 import {
+  clearLearningProgressRemote,
+  completeActivityRemote,
+  fetchLearningProgress,
   fetchOnboarding,
+  importLearningSnapshot,
+  logOutcomeRemote,
   persistOnboarding,
   remoteToLocalOnboarding,
+  saveAssignmentRemote,
+  setActivePlatformRemote,
+  setChecklistCompletedRemote,
+  setLessonCompletedRemote,
 } from '../lib/authClient';
+import { ALL_PLATFORMS } from '../data/monetizationData';
 import {
   calculateGrowthIndex,
   computeLearningPathProgress,
@@ -32,6 +42,8 @@ export const LEGACY_CARBON_STORAGE_KEY = 'carbon_prototype_state_v2';
 export function getStorageKey(userId: string | null): string {
   return userId ? `${WUKUZA_STORAGE_KEY}:${userId}` : WUKUZA_STORAGE_KEY;
 }
+
+const uniqueValues = <T,>(values: T[]): T[] => [...new Set(values)];
 
 interface ToastMessage {
   id: string;
@@ -203,6 +215,75 @@ export function KuzavaneProvider({
     };
   }, [userId]);
 
+  // Restore server-side learning progress (or import pre-existing local progress once).
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    fetchLearningProgress()
+      .then(async (remote) => {
+        if (cancelled || !remote) return;
+        const remoteHasData =
+          remote.completedLessonIds.length +
+            remote.completedChecklistIds.length +
+            remote.completedActivityIds.length +
+            Object.keys(remote.assignmentResponses).length >
+          0;
+        const localHasData =
+          state.completedLessonIds.length +
+            state.completedChecklistIds.length +
+            state.completedActivityIds.length +
+            Object.keys(state.assignmentResponses).length >
+          0;
+
+        if (!remoteHasData && localHasData) {
+          await importLearningSnapshot({
+            completedLessonIds: state.completedLessonIds,
+            completedChecklistIds: state.completedChecklistIds,
+            completedActivityIds: state.completedActivityIds,
+            assignmentResponses: state.assignmentResponses,
+            addedPlatforms: state.onboarding.addedPlatforms,
+            activePlatform: state.activePlatform,
+          }).catch(() => undefined);
+          return;
+        }
+        if (cancelled) return;
+        setState((prev) => ({
+          ...prev,
+          activePlatform:
+            remote.activePlatform &&
+            ALL_PLATFORMS.includes(remote.activePlatform as (typeof ALL_PLATFORMS)[number])
+              ? (remote.activePlatform as (typeof ALL_PLATFORMS)[number])
+              : prev.activePlatform,
+          completedLessonIds: uniqueValues([
+            ...prev.completedLessonIds,
+            ...remote.completedLessonIds,
+          ]),
+          completedChecklistIds: uniqueValues([
+            ...prev.completedChecklistIds,
+            ...remote.completedChecklistIds,
+          ]),
+          completedActivityIds: uniqueValues([
+            ...prev.completedActivityIds,
+            ...remote.completedActivityIds,
+          ]),
+          assignmentResponses: { ...prev.assignmentResponses, ...remote.assignmentResponses },
+          manualOutcomeLogs:
+            remote.outcomeLogs.length > 0
+              ? remote.outcomeLogs.map((log) => ({
+                  ...log,
+                  platform: log.platform as (typeof ALL_PLATFORMS)[number],
+                }))
+              : prev.manualOutcomeLogs,
+        }));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+    // Runs once per signed-in user; `state` is the hydrated initial snapshot.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
   // Persist onboarding changes for signed-in users (debounced best effort).
   useEffect(() => {
     if (!userId || !state.onboarding.countryCode) return;
@@ -297,6 +378,7 @@ export function KuzavaneProvider({
       showToast('Saved profile & learning preferences');
     },
     setActivePlatform: (platform) => {
+      void setActivePlatformRemote(platform).catch(() => undefined);
       setState((prev) => ({
         ...prev,
         activePlatform: platform,
@@ -310,6 +392,7 @@ export function KuzavaneProvider({
       showToast(`Switched active learning path to ${platform}`);
     },
     addSecondaryPlatform: (platform) => {
+      void setActivePlatformRemote(platform).catch(() => undefined);
       setState((prev) => {
         const already = prev.onboarding.addedPlatforms.includes(platform);
         return {
@@ -326,6 +409,7 @@ export function KuzavaneProvider({
       showToast(`Added ${platform} to your learning platforms — prior progress preserved`);
     },
     saveAssignmentResponse: (assignmentId, response) => {
+      void saveAssignmentRemote(assignmentId, response).catch(() => undefined);
       setState((prev) => ({
         ...prev,
         assignmentResponses: {
@@ -346,6 +430,14 @@ export function KuzavaneProvider({
       showToast(`Active niche updated: ${niche.title}`);
     },
     addManualOutcomeLog: (entry) => {
+      void logOutcomeRemote({
+        platform: entry.platform,
+        note: entry.note,
+        linkClicks: entry.linkClicks,
+        inquiries: entry.inquiries,
+        leads: entry.leads,
+        sales: entry.sales,
+      }).catch(() => undefined);
       const created: ManualOutcomeLog = {
         ...entry,
         id: `mo-${Date.now()}`,
@@ -475,6 +567,8 @@ export function KuzavaneProvider({
       showToast('Campaign result logged');
     },
     toggleLessonComplete: (lessonId) => {
+      const willComplete = !state.completedLessonIds.includes(lessonId);
+      void setLessonCompletedRemote(lessonId, willComplete).catch(() => undefined);
       setState((prev) => {
         const exists = prev.completedLessonIds.includes(lessonId);
         return {
@@ -486,6 +580,8 @@ export function KuzavaneProvider({
       });
     },
     toggleChecklistItem: (checklistId) => {
+      const willComplete = !state.completedChecklistIds.includes(checklistId);
+      void setChecklistCompletedRemote(checklistId, willComplete).catch(() => undefined);
       setState((prev) => {
         const exists = prev.completedChecklistIds.includes(checklistId);
         return {
@@ -497,6 +593,9 @@ export function KuzavaneProvider({
       });
     },
     markActivityComplete: (activityId) => {
+      if (!state.completedActivityIds.includes(activityId)) {
+        void completeActivityRemote(activityId).catch(() => undefined);
+      }
       setState((prev) => {
         if (prev.completedActivityIds.includes(activityId)) return prev;
         return {
@@ -522,6 +621,7 @@ export function KuzavaneProvider({
       setState((prev) => ({ ...prev, simulateInsufficientData }));
     },
     resetProgress: () => {
+      void clearLearningProgressRemote().catch(() => undefined);
       setState(createInitialKuzavaneState({ onboardingCompleted: false }));
       try {
         window.localStorage.removeItem(getStorageKey(userId));

@@ -290,3 +290,131 @@ export function remoteToLocalOnboarding(
     selectedNiche: remote.selectedNiche,
   };
 }
+
+export interface RemoteOutcomeLog {
+  id: string;
+  date: string;
+  platform: string;
+  note: string;
+  linkClicks: number;
+  inquiries: number;
+  leads: number;
+  sales: number;
+}
+
+export interface RemoteLearningProgress {
+  completedLessonIds: string[];
+  completedChecklistIds: string[];
+  completedActivityIds: string[];
+  assignmentResponses: Record<string, string>;
+  outcomeLogs: RemoteOutcomeLog[];
+  activePlatform: string | null;
+  addedPlatforms: string[];
+  totalXp: number;
+}
+
+async function learningMutation(
+  path: string,
+  init: RequestInit
+): Promise<RemoteLearningProgress | null> {
+  const response = await apiFetch(path, init);
+  if (response.status === 401) return null;
+  if (!response.ok) throw await toApiError(response);
+  const data = (await response.json()) as { progress: RemoteLearningProgress };
+  return data.progress;
+}
+
+export async function fetchLearningProgress(): Promise<RemoteLearningProgress | null> {
+  const response = await apiFetch('/api/v1/learning/progress');
+  if (response.status === 401) return null;
+  if (!response.ok) throw await toApiError(response);
+  const data = (await response.json()) as { progress: RemoteLearningProgress };
+  return data.progress;
+}
+
+export function setLessonCompletedRemote(
+  lessonId: string,
+  completed: boolean
+): Promise<RemoteLearningProgress | null> {
+  return learningMutation(`/api/v1/learning/lessons/${encodeURIComponent(lessonId)}`, {
+    method: 'PUT',
+    body: JSON.stringify({ completed }),
+  });
+}
+
+export function setChecklistCompletedRemote(
+  checklistId: string,
+  completed: boolean
+): Promise<RemoteLearningProgress | null> {
+  return learningMutation(`/api/v1/learning/checklists/${encodeURIComponent(checklistId)}`, {
+    method: 'PUT',
+    body: JSON.stringify({ completed }),
+  });
+}
+
+export function completeActivityRemote(
+  activityId: string
+): Promise<RemoteLearningProgress | null> {
+  return learningMutation(`/api/v1/learning/activities/${encodeURIComponent(activityId)}`, {
+    method: 'POST',
+  });
+}
+
+export function saveAssignmentRemote(
+  assignmentId: string,
+  response: string
+): Promise<RemoteLearningProgress | null> {
+  return learningMutation(`/api/v1/learning/assignments/${encodeURIComponent(assignmentId)}`, {
+    method: 'PUT',
+    body: JSON.stringify({ response }),
+  });
+}
+
+export function setActivePlatformRemote(
+  platform: string
+): Promise<RemoteLearningProgress | null> {
+  return learningMutation('/api/v1/learning/platform', {
+    method: 'PUT',
+    body: JSON.stringify({ platform }),
+  });
+}
+
+export interface OutcomeLogInput {
+  platform: string;
+  note: string;
+  linkClicks: number;
+  inquiries: number;
+  leads: number;
+  sales: number;
+}
+
+export async function logOutcomeRemote(
+  entry: OutcomeLogInput
+): Promise<RemoteOutcomeLog | null> {
+  const response = await apiFetch('/api/v1/learning/outcomes', {
+    method: 'POST',
+    body: JSON.stringify(entry),
+  });
+  if (response.status === 401) return null;
+  if (!response.ok) throw await toApiError(response);
+  return ((await response.json()) as { outcome: RemoteOutcomeLog }).outcome;
+}
+
+export function importLearningSnapshot(snapshot: {
+  completedLessonIds: string[];
+  completedChecklistIds: string[];
+  completedActivityIds: string[];
+  assignmentResponses: Record<string, string>;
+  addedPlatforms: string[];
+  activePlatform?: string;
+}): Promise<RemoteLearningProgress | null> {
+  return learningMutation('/api/v1/learning/import', {
+    method: 'POST',
+    body: JSON.stringify(snapshot),
+  });
+}
+
+export async function clearLearningProgressRemote(): Promise<void> {
+  const response = await apiFetch('/api/v1/learning/progress', { method: 'DELETE' });
+  if (!response.ok && response.status !== 401) throw await toApiError(response);
+}
