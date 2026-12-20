@@ -5,6 +5,7 @@ import { validationError } from '../../errors/AppError';
 export interface ValidationSchemas {
   body?: ZodType;
   query?: ZodType;
+  params?: ZodType;
 }
 
 export function validate(schemas: ValidationSchemas): RequestHandler {
@@ -33,6 +34,20 @@ export function validate(schemas: ValidationSchemas): RequestHandler {
         issues.push(
           ...parsed.error.issues.map((issue) => ({
             path: issue.path.join('.') || 'query',
+            message: issue.message,
+          }))
+        );
+      }
+    }
+
+    if (schemas.params) {
+      const parsed = schemas.params.safeParse(req.params);
+      if (parsed.success) {
+        req.params = parsed.data as typeof req.params;
+      } else {
+        issues.push(
+          ...parsed.error.issues.map((issue) => ({
+            path: issue.path.join('.') || 'params',
             message: issue.message,
           }))
         );

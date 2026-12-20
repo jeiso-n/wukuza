@@ -16,6 +16,9 @@ import { ensureCsrfCookie } from './modules/auth/auth.middleware';
 import { AuthRepository } from './modules/auth/auth.repository';
 import { createAuthRouter } from './modules/auth/auth.routes';
 import { AuthService } from './modules/auth/auth.service';
+import { LearningRepository } from './modules/learning/learning.repository';
+import { createLearningRouter } from './modules/learning/learning.routes';
+import { LearningService } from './modules/learning/learning.service';
 import { OnboardingRepository } from './modules/onboarding/onboarding.repository';
 import { createOnboardingRouter } from './modules/onboarding/onboarding.routes';
 import { OnboardingService } from './modules/onboarding/onboarding.service';
@@ -75,6 +78,7 @@ export function createApp(deps: AppDependencies, options: AppOptions = {}): Expr
     const authRepository = new AuthRepository(deps.db);
     const usersRepository = new UsersRepository(deps.db);
     const onboardingRepository = new OnboardingRepository(deps.db);
+    const learningRepository = new LearningRepository(deps.db);
     const emailSender = createEmailSender({
       provider: deps.config.auth.emailProvider,
       logger: deps.logger,
@@ -115,9 +119,18 @@ export function createApp(deps: AppDependencies, options: AppOptions = {}): Expr
         logger: deps.logger,
       })
     );
+    app.use(
+      '/api/v1/learning',
+      createLearningRouter({
+        authRepository,
+        learningService: new LearningService({ learningRepository }),
+        config: deps.config,
+        logger: deps.logger,
+      })
+    );
   } else {
     app.use(
-      ['/api/v1/auth', '/api/v1/users', '/api/v1/onboarding'],
+      ['/api/v1/auth', '/api/v1/users', '/api/v1/onboarding', '/api/v1/learning'],
       databaseRequired()
     );
   }
