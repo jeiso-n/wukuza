@@ -94,7 +94,7 @@ export function FindExpertsView({ onNavigate, initialEntityId }: FindExpertsView
         <div className="flex items-center gap-3 shrink-0">
           <span
             className="inline-grid h-14 w-14 place-items-center rounded-full border-2 border-white/40 font-display text-sm font-bold text-white"
-            style={{ background: 'rgba(255,255,255,0.16)' }}
+            style={{ background: 'var(--on-dark-fill)' }}
           >
             {initials}
           </span>

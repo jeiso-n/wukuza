@@ -7,7 +7,7 @@ interface WukuzaLogoProps {
 
 /**
  * Renders the official WUKUZA geometric symbol and uppercase wordmark
- * on the dark-only #20221D / #C9ED72 brand identity system.
+ * on the WUKUZA #20221D / #C9ED72 brand identity system.
  */
 export function WukuzaLogo({
   size = 32,
@@ -36,14 +36,14 @@ export function WukuzaLogo({
       <span className="flex flex-col leading-none">
         <span
           className="font-display text-[13px] font-bold tracking-[0.16em] uppercase"
-          style={{ color: '#f2f3ed' }}
+          style={{ color: 'var(--ink)' }}
         >
           WUKUZA
         </span>
         {showTagline && (
           <span
             className="mt-1 text-[10px] font-medium tracking-[0.04em]"
-            style={{ color: 'rgba(242, 243, 237, 0.65)' }}
+            style={{ color: 'var(--muted)' }}
           >
             Grow with Direction
           </span>

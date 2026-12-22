@@ -11,6 +11,7 @@ import { AnalyticsView } from './components/AnalyticsView';
 import { DiscoverHubView } from './components/DiscoverHubView';
 import { FindExpertsView } from './components/FindExpertsView';
 import { WukuzaLogo } from './components/WukuzaLogo';
+import { ThemeToggle } from './components/ThemeToggle';
 import { LearnView } from './components/LearnView';
 import { MyGrowthView } from './components/MyGrowthView';
 import { OnboardingFlow } from './components/OnboardingFlow';
@@ -19,6 +20,7 @@ import { KUZAVANE_NAV_ITEMS, Sidebar } from './components/Sidebar';
 import { WelcomeIntroView } from './components/WelcomeIntroView';
 import { KuzavaneProvider, useKuzavane } from './context/KuzavaneContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { AuthView } from './components/AuthView';
 import { getCountryByCode } from './data/monetizationData';
 import type { AiRequestMode } from './lib/aiClient';
@@ -237,6 +239,7 @@ function KuzavaneShell() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
             {activeSection !== 'ai_coach' && (
               <button
                 type="button"
@@ -319,7 +322,7 @@ function KuzavaneShell() {
             background: 'color-mix(in srgb, var(--surface) 92%, transparent)',
             borderColor: 'var(--line-strong)',
             color: 'var(--accent)',
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.42)',
+            boxShadow: 'var(--shadow-sm)',
           }}
         >
           <Sparkles className="h-[19px] w-[19px]" />
@@ -364,8 +367,8 @@ function KuzavaneShell() {
           className="fixed bottom-[132px] right-4 z-50 flex max-w-sm items-center gap-2.5 rounded-2xl border px-4 py-3 text-xs font-semibold shadow-lg lg:bottom-6 lg:right-6"
           style={{
             background: 'var(--dark-card)',
-            borderColor: 'rgba(255,255,255,0.14)',
-            color: '#f5f6f0',
+            borderColor: 'var(--on-dark-line)',
+            color: 'var(--on-dark)',
           }}
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: 'var(--lime)' }} />
@@ -412,9 +415,11 @@ function AuthGate() {
 
 export function App() {
   return (
-    <AuthProvider>
-      <AuthGate />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AuthGate />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

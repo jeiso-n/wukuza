@@ -26,14 +26,14 @@ const CATEGORY_META: Record<
   EcosystemNodeCategory,
   { label: string; stroke: string; fill: string; text: string }
 > = {
-  hub: { label: 'Ecosystem Hub', stroke: '#22D399', fill: '#10241E', text: '#22D399' },
-  developer: { label: 'Developer', stroke: '#22D399', fill: '#131C20', text: '#99F6E4' },
-  creator: { label: 'Content Creator', stroke: '#38BDF8', fill: '#111C26', text: '#BAE6FD' },
-  business: { label: 'Business', stroke: '#22D399', fill: '#141B20', text: '#A7F3D0' },
-  product: { label: 'Product', stroke: '#94A3B8', fill: '#161C24', text: '#E2E8F0' },
-  campaign: { label: 'Campaign', stroke: '#38BDF8', fill: '#121E28', text: '#7DD3FC' },
-  audience: { label: 'Audience', stroke: '#22D399', fill: '#11221E', text: '#6EE7B7' },
-  platform: { label: 'Social Platform', stroke: '#38BDF8', fill: '#121A24', text: '#93C5FD' },
+  hub: { label: 'Ecosystem Hub', stroke: 'var(--accent)', fill: 'var(--surface-2)', text: 'var(--ink)' },
+  developer: { label: 'Developer', stroke: 'var(--accent)', fill: 'var(--surface-2)', text: 'var(--ink)' },
+  creator: { label: 'Content Creator', stroke: 'var(--coral)', fill: 'var(--surface-2)', text: 'var(--ink)' },
+  business: { label: 'Business', stroke: 'var(--accent)', fill: 'var(--surface-2)', text: 'var(--ink)' },
+  product: { label: 'Product', stroke: 'var(--muted)', fill: 'var(--surface-2)', text: 'var(--ink)' },
+  campaign: { label: 'Campaign', stroke: 'var(--coral)', fill: 'var(--surface-2)', text: 'var(--ink)' },
+  audience: { label: 'Audience', stroke: 'var(--accent)', fill: 'var(--surface-2)', text: 'var(--ink)' },
+  platform: { label: 'Social Platform', stroke: 'var(--coral)', fill: 'var(--surface-2)', text: 'var(--ink)' },
 };
 
 function renderCategoryIcon(category: EcosystemNodeCategory) {
@@ -110,15 +110,15 @@ export function EcosystemNetwork({
   return (
     <section
       aria-label="WUKUZA Interactive Ecosystem Network"
-      className="rounded-xl border border-[#232B36] bg-[#12161C] overflow-hidden"
+      className="rounded-xl border border-[var(--line)] bg-[var(--surface)] overflow-hidden"
     >
       {/* Top toolbar */}
-      <div className="flex flex-col gap-4 border-b border-[#232B36] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 border-b border-[var(--line)] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="text-base font-semibold text-[#F1F5F9]">
+          <h2 className="text-base font-semibold text-[var(--ink)]">
             Live Opportunity Ecosystem Map
           </h2>
-          <p className="mt-0.5 text-sm text-[#94A3B8]">
+          <p className="mt-0.5 text-sm text-[var(--muted)]">
             Select any node to trace how builders, creators, products, and channels connect toward real customers.
           </p>
         </div>
@@ -126,7 +126,7 @@ export function EcosystemNetwork({
         <div
           role="group"
           aria-label="Filter network nodes"
-          className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#232B36] bg-[#0B0E11] p-1 self-start lg:self-auto"
+          className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--bg)] p-1 self-start lg:self-auto"
         >
           {(
             [
@@ -142,8 +142,8 @@ export function EcosystemNetwork({
               onClick={() => setFilter(item.id)}
               className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                 filter === item.id
-                  ? 'bg-[#171D25] text-[#22D399]'
-                  : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                  ? 'bg-[var(--surface-2)] text-[var(--primary)]'
+                  : 'text-[var(--muted)] hover:text-[var(--ink)]'
               }`}
             >
               {item.label}
@@ -155,8 +155,8 @@ export function EcosystemNetwork({
       {/* Main split: SVG Graph + Slide-over Detail Inspector */}
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
         <div
-          className={`relative bg-[#0B0E11]/70 ${
-            selectedNode ? 'lg:col-span-8 border-b lg:border-b-0 lg:border-r border-[#232B36]' : 'lg:col-span-12'
+          className={`relative bg-[var(--bg)]/70 ${
+            selectedNode ? 'lg:col-span-8 border-b lg:border-b-0 lg:border-r border-[var(--line)]' : 'lg:col-span-12'
           }`}
         >
           {/* Subtle coordinate grid backdrop */}
@@ -169,12 +169,12 @@ export function EcosystemNetwork({
             >
               <defs>
                 <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#22D399" stopOpacity="0.22" />
-                  <stop offset="70%" stopColor="#22D399" stopOpacity="0.04" />
-                  <stop offset="100%" stopColor="#22D399" stopOpacity="0" />
+                  <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.22" />
+                  <stop offset="70%" stopColor="var(--accent)" stopOpacity="0.04" />
+                  <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
                 </radialGradient>
                 <pattern id="dotGrid" width="28" height="28" patternUnits="userSpaceOnUse">
-                  <circle cx="1" cy="1" r="1" fill="#1F2733" />
+                  <circle cx="1" cy="1" r="1" fill="var(--muted)" />
                 </pattern>
                 <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
                   <feGaussianBlur stdDeviation="3.5" result="blur" />
@@ -193,7 +193,7 @@ export function EcosystemNetwork({
                 cy="235"
                 r="142"
                 fill="none"
-                stroke="#1B222C"
+                stroke="var(--muted)"
                 strokeWidth="1"
                 strokeDasharray="3 6"
               />
@@ -202,7 +202,7 @@ export function EcosystemNetwork({
                 cy="235"
                 r="258"
                 fill="none"
-                stroke="#181F29"
+                stroke="var(--muted)"
                 strokeWidth="1"
                 strokeDasharray="2 8"
               />
@@ -222,10 +222,10 @@ export function EcosystemNetwork({
 
                 const strokeColor =
                   edge.accent === 'mint'
-                    ? '#22D399'
+                    ? 'var(--accent)'
                     : edge.accent === 'cyan'
-                      ? '#38BDF8'
-                      : '#475569';
+                      ? 'var(--coral)'
+                      : 'var(--muted)';
 
                 const opacity = !visibleByFilter
                   ? 0.08
@@ -315,7 +315,7 @@ export function EcosystemNetwork({
                       <text
                         textAnchor="middle"
                         dy="0.35em"
-                        fill="#F1F5F9"
+                        fill="var(--ink)"
                         fontSize="11"
                         fontWeight="700"
                         letterSpacing="0.12em"
@@ -331,7 +331,7 @@ export function EcosystemNetwork({
                     <text
                       y={radius + 17}
                       textAnchor="middle"
-                      fill="#F1F5F9"
+                      fill="var(--ink)"
                       fontSize={isHub ? '12' : '11.5'}
                       fontWeight="600"
                       fontFamily="Plus Jakarta Sans, sans-serif"
@@ -341,7 +341,7 @@ export function EcosystemNetwork({
                     <text
                       y={radius + 31}
                       textAnchor="middle"
-                      fill="#94A3B8"
+                      fill="var(--muted)"
                       fontSize="10"
                       fontFamily="DM Sans, sans-serif"
                     >
@@ -354,13 +354,13 @@ export function EcosystemNetwork({
           </div>
 
           {/* Legend & network summary bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#232B36] bg-[#10141A] px-5 py-3 text-xs text-[#94A3B8]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] bg-[var(--bg)] px-5 py-3 text-xs text-[var(--muted)]">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span className="text-[#22D399] font-medium">Mint: Builders, Businesses & Outcomes</span>
+              <span className="text-[var(--primary)] font-medium">Mint: Builders, Businesses & Outcomes</span>
               <span aria-hidden="true">·</span>
-              <span className="text-[#38BDF8] font-medium">Cyan: Creators, Campaigns & Platforms</span>
+              <span className="text-[var(--coral)] font-medium">Cyan: Creators, Campaigns & Platforms</span>
             </div>
-            <div className="font-mono tabular-nums text-[#CBD5E1]">
+            <div className="font-mono tabular-nums text-[var(--ink)]">
               {activeCollaborationCount} active collaborations · {opportunityCount} opportunities
             </div>
           </div>
@@ -370,11 +370,11 @@ export function EcosystemNetwork({
         {selectedNode && (
           <aside
             aria-label="Selected ecosystem node details"
-            className="lg:col-span-4 flex flex-col justify-between bg-[#12161C] p-5"
+            className="lg:col-span-4 flex flex-col justify-between bg-[var(--surface)] p-5"
           >
             <div>
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2.5 text-xs font-medium text-[#94A3B8]">
+                <div className="flex items-center gap-2.5 text-xs font-medium text-[var(--muted)]">
                   <span style={{ color: CATEGORY_META[selectedNode.category].stroke }}>
                     {renderCategoryIcon(selectedNode.category)}
                   </span>
@@ -386,34 +386,34 @@ export function EcosystemNetwork({
                   type="button"
                   onClick={() => setSelectedNodeId(null)}
                   aria-label="Close node inspector"
-                  className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#171D25] hover:text-[#F1F5F9] transition-colors"
+                  className="rounded-md p-1.5 text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)] transition-colors"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <h3 className="mt-3 text-lg font-semibold text-[#F1F5F9]">
+              <h3 className="mt-3 text-lg font-semibold text-[var(--ink)]">
                 {selectedNode.label}
               </h3>
-              <p className="text-xs text-[#94A3B8]">{selectedNode.subtitle}</p>
-              <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1]">
+              <p className="text-xs text-[var(--muted)]">{selectedNode.subtitle}</p>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--ink)]">
                 {selectedNode.description}
               </p>
 
-              <div className="mt-5 border-t border-[#232B36] pt-4">
-                <div className="text-xs font-medium text-[#94A3B8]">Key highlights</div>
-                <ul className="mt-2.5 space-y-2 text-sm text-[#E2E8F0]">
+              <div className="mt-5 border-t border-[var(--line)] pt-4">
+                <div className="text-xs font-medium text-[var(--muted)]">Key highlights</div>
+                <ul className="mt-2.5 space-y-2 text-sm text-[var(--ink)]">
                   {selectedNode.highlights.map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#22D399]" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="mt-5 border-t border-[#232B36] pt-4">
-                <div className="text-xs font-medium text-[#94A3B8]">
+              <div className="mt-5 border-t border-[var(--line)] pt-4">
+                <div className="text-xs font-medium text-[var(--muted)]">
                   Direct connections ({selectedConnections.length})
                 </div>
                 <div className="mt-2.5 space-y-1.5">
@@ -423,12 +423,12 @@ export function EcosystemNetwork({
                         key={edge.id}
                         type="button"
                         onClick={() => setSelectedNodeId(otherNode.id)}
-                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs hover:bg-[#171D25] transition-colors"
+                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs hover:bg-[var(--surface-2)] transition-colors"
                       >
-                        <span className="font-medium text-[#F1F5F9] truncate">
+                        <span className="font-medium text-[var(--ink)] truncate">
                           {otherNode.label}
                         </span>
-                        <span className="ml-2 shrink-0 text-[#94A3B8]">
+                        <span className="ml-2 shrink-0 text-[var(--muted)]">
                           {edge.relationship}
                         </span>
                       </button>
@@ -439,7 +439,7 @@ export function EcosystemNetwork({
             </div>
 
             {selectedNode.linkedSection && selectedNode.linkedSection !== 'home' && (
-              <div className="mt-6 pt-4 border-t border-[#232B36]">
+              <div className="mt-6 pt-4 border-t border-[var(--line)]">
                 <button
                   type="button"
                   onClick={() =>

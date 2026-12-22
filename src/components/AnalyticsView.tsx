@@ -162,13 +162,13 @@ export function AnalyticsView() {
       <section className="kz-dark-card p-6 sm:p-8 flex flex-col gap-6 md:flex-row md:items-center">
         <div
           className="grid h-28 w-28 shrink-0 place-items-center rounded-full border p-2.5"
-          style={{ borderColor: 'rgba(255,255,255,0.14)' }}
+          style={{ borderColor: 'var(--on-dark-line)' }}
         >
           <div
             className="flex h-full w-full flex-col items-center justify-center rounded-full border-[6px]"
             style={{
               borderColor: 'var(--lime)',
-              borderRightColor: 'rgba(255,255,255,0.2)',
+              borderRightColor: 'var(--on-dark-line-strong)',
             }}
           >
             <strong className="font-display text-2xl font-bold text-white leading-none">
@@ -205,7 +205,7 @@ export function AnalyticsView() {
 
         <div
           className="md:border-l md:pl-8 flex md:flex-col items-center gap-3 md:gap-1 text-center"
-          style={{ borderColor: 'rgba(255,255,255,0.14)' }}
+          style={{ borderColor: 'var(--on-dark-line)' }}
         >
           <Sparkles className="h-6 w-6" style={{ color: 'var(--lime)' }} />
           <strong className="font-display text-2xl font-bold text-white tabular-nums">

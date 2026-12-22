@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit && tsc --noEmit -p server/tsconfig.json",
-    "test": "tsx --test src/lib/__tests__/kuzavaneEngine.test.ts server/__tests__/*.test.ts",
+    "test": "tsx --test src/lib/__tests__/*.test.ts server/__tests__/*.test.ts",
     "test:integration": "tsx --test server/__tests__/*.integration.test.ts"
   },
   "dependencies": {

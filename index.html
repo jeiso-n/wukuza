@@ -1,9 +1,19 @@
 <!doctype html>
-<html lang="en" style="background-color:#20221D;color:#F2F3ED;color-scheme:dark;">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#20221D" />
+    <meta name="theme-color" content="#121410" />
+    <script>
+      (function () {
+        try {
+          var stored = window.localStorage.getItem('wukuza_theme');
+          document.documentElement.dataset.theme = stored === 'light' ? 'light' : 'dark';
+        } catch (error) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
     <meta name="application-name" content="WUKUZA" />
     <title>WUKUZA — Grow with Direction · Learn. Connect. Grow. Earn.</title>
     <meta
@@ -31,7 +41,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="antialiased" style="background-color:#20221D;color:#F2F3ED;">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

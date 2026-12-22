@@ -721,7 +721,7 @@ export function LearnView({
             className="grid h-16 w-16 shrink-0 place-items-center rounded-full border-4 font-display text-lg font-bold text-white"
             style={{
               borderColor: 'var(--lime)',
-              borderRightColor: 'rgba(255,255,255,0.2)',
+              borderRightColor: 'var(--on-dark-line-strong)',
             }}
           >
             {learningProgress.completionPct}%

@@ -15,7 +15,7 @@ export function StoryMediaHeader({ story, compact = false }: StoryMediaHeaderPro
 
   if (showPhoto && story.imageUrl) {
     return (
-      <div className="relative w-full overflow-hidden aspect-[16/10]" style={{ background: '#191b17' }}>
+      <div className="relative w-full overflow-hidden aspect-[16/10]" style={{ background: 'var(--surface-2)' }}>
         <img
           src={story.imageUrl}
           alt={`${story.name} — ${story.niche} (${story.countryName}, ${story.platform})`}
@@ -44,8 +44,8 @@ export function StoryMediaHeader({ story, compact = false }: StoryMediaHeaderPro
           <span
             className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold"
             style={{
-              background: isVerified ? 'rgba(201,237,114,0.22)' : 'rgba(245,185,66,0.22)',
-              color: isVerified ? '#c9ed72' : '#fbbf24',
+              background: isVerified ? 'var(--accent-soft)' : 'var(--warning-soft)',
+              color: isVerified ? 'var(--primary)' : 'var(--warning)',
             }}
           >
             {isVerified ? <ShieldCheck className="h-3 w-3" /> : <Award className="h-3 w-3" />}

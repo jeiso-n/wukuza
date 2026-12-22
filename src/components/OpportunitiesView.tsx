@@ -138,15 +138,15 @@ export function OpportunitiesView({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#F1F5F9]">Opportunities</h1>
-          <p className="mt-1 text-sm text-[#94A3B8]">
+          <h1 className="text-2xl font-bold text-[var(--ink)]">Opportunities</h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">
             Structured briefs where product owners explain what they built and agree on clear terms with creators.
           </p>
         </div>
         <button
           type="button"
           onClick={onOpenPublishModal}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#22D399] px-4 py-2.5 text-sm font-semibold text-[#0B0E11] hover:bg-[#14B881] transition-colors whitespace-nowrap self-start sm:self-auto"
+          className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--line)] hover:bg-[var(--accent-hover)] transition-colors whitespace-nowrap self-start sm:self-auto"
         >
           <Plus className="h-4 w-4" />
           <span>Publish Opportunity</span>
@@ -154,41 +154,41 @@ export function OpportunitiesView({
       </div>
 
       {/* Transparent Terms Principle Bar */}
-      <div className="flex items-start gap-3 rounded-xl border border-[#232B36] bg-[#12161C] px-4 py-3.5 text-xs text-[#CBD5E1]">
-        <ShieldCheck className="h-4 w-4 shrink-0 text-[#22D399] mt-0.5" />
+      <div className="flex items-start gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3.5 text-xs text-[var(--ink)]">
+        <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--primary)] mt-0.5" />
         <p className="leading-relaxed">
-          <span className="font-semibold text-[#F1F5F9]">Fair & transparent terms required: </span>
+          <span className="font-semibold text-[var(--ink)]">Fair & transparent terms required: </span>
           Unpaid work is never the default on WUKUZA. Every brief states whether it is a paid collaboration, revenue share, mutual skill exchange, or structured learning partnership before work begins.
         </p>
       </div>
 
       {/* Filters */}
-      <section className="rounded-xl border border-[#232B36] bg-[#12161C] p-4 space-y-3">
+      <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1 max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
             <input
               type="text"
               value={filters.query}
               onChange={(e) => setFilters((f) => ({ ...f, query: e.target.value }))}
               placeholder="Search products, problems solved, or creators..."
               aria-label="Search opportunities"
-              className="w-full rounded-lg border border-[#232B36] bg-[#0B0E11] py-2 pl-9 pr-3 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
+              className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] py-2 pl-9 pr-3 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
 
           <div
             role="group"
             aria-label="Filter by compensation type"
-            className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#232B36] bg-[#0B0E11] p-1"
+            className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--bg)] p-1"
           >
             <button
               type="button"
               onClick={() => setFilters((f) => ({ ...f, compensation: 'all' }))}
               className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                 filters.compensation === 'all'
-                  ? 'bg-[#171D25] text-[#22D399]'
-                  : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                  ? 'bg-[var(--surface-2)] text-[var(--primary)]'
+                  : 'text-[var(--muted)] hover:text-[var(--ink)]'
               }`}
             >
               All terms
@@ -200,8 +200,8 @@ export function OpportunitiesView({
                 onClick={() => setFilters((f) => ({ ...f, compensation: comp }))}
                 className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                   filters.compensation === comp
-                    ? 'bg-[#171D25] text-[#22D399]'
-                    : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                    ? 'bg-[var(--surface-2)] text-[var(--primary)]'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
                 }`}
               >
                 {comp}
@@ -220,7 +220,7 @@ export function OpportunitiesView({
                 platform: e.target.value as OpportunityFilters['platform'],
               }))
             }
-            className="rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-xs text-[#E2E8F0] focus:border-[#22D399] focus:outline-none"
+            className="rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
           >
             <option value="all">All platforms</option>
             {PLATFORMS.map((p) => (
@@ -239,7 +239,7 @@ export function OpportunitiesView({
                 experienceLevel: e.target.value as OpportunityFilters['experienceLevel'],
               }))
             }
-            className="rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-xs text-[#E2E8F0] focus:border-[#22D399] focus:outline-none"
+            className="rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
           >
             <option value="all">All experience levels</option>
             {LEVELS.map((l) => (
@@ -256,7 +256,7 @@ export function OpportunitiesView({
             <button
               type="button"
               onClick={() => setFilters(DEFAULT_FILTERS)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#232B36] bg-[#171D25] px-3 py-2 text-xs font-medium text-[#CBD5E1] hover:text-[#F1F5F9]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] px-3 py-2 text-xs font-medium text-[var(--ink)] hover:text-[var(--ink)]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset</span>
@@ -267,15 +267,15 @@ export function OpportunitiesView({
 
       {/* Opportunity List */}
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-[#232B36] bg-[#12161C] px-6 py-12 text-center">
-          <h2 className="text-base font-semibold text-[#F1F5F9]">No matching opportunities</h2>
-          <p className="mt-1 text-sm text-[#94A3B8]">
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-6 py-12 text-center">
+          <h2 className="text-base font-semibold text-[var(--ink)]">No matching opportunities</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">
             Adjust your filters or publish a new brief for your product or service.
           </p>
           <button
             type="button"
             onClick={() => setFilters(DEFAULT_FILTERS)}
-            className="mt-4 rounded-lg bg-[#22D399] px-4 py-2 text-sm font-semibold text-[#0B0E11]"
+            className="mt-4 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--line)]"
           >
             Show all opportunities
           </button>
@@ -285,21 +285,21 @@ export function OpportunitiesView({
           {filtered.map((opp) => (
             <article
               key={opp.id}
-              className="rounded-xl border border-[#232B36] bg-[#12161C] p-5 sm:p-6"
+              className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6"
             >
               <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
-                    <span className="font-semibold text-[#22D399]">{opp.compensationType}</span>
-                    <span className="text-[#475569]" aria-hidden="true">·</span>
-                    <span className="text-[#38BDF8]">{opp.status}</span>
-                    <span className="text-[#475569]" aria-hidden="true">·</span>
-                    <span className="text-[#94A3B8]">{opp.experienceLevel} level welcome</span>
-                    <span className="text-[#475569]" aria-hidden="true">·</span>
-                    <span className="text-[#94A3B8]">Timeline: {opp.timeline}</span>
+                    <span className="font-semibold text-[var(--primary)]">{opp.compensationType}</span>
+                    <span className="text-[var(--muted)]" aria-hidden="true">·</span>
+                    <span className="text-[var(--coral)]">{opp.status}</span>
+                    <span className="text-[var(--muted)]" aria-hidden="true">·</span>
+                    <span className="text-[var(--muted)]">{opp.experienceLevel} level welcome</span>
+                    <span className="text-[var(--muted)]" aria-hidden="true">·</span>
+                    <span className="text-[var(--muted)]">Timeline: {opp.timeline}</span>
                   </div>
-                  <h2 className="mt-2 text-lg font-semibold text-[#F1F5F9]">{opp.title}</h2>
-                  <div className="mt-1 text-xs text-[#94A3B8]">
+                  <h2 className="mt-2 text-lg font-semibold text-[var(--ink)]">{opp.title}</h2>
+                  <div className="mt-1 text-xs text-[var(--muted)]">
                     Published by {opp.ownerName} ({opp.ownerLocation}) · Platforms:{' '}
                     {opp.preferredPlatforms.join(', ')}
                   </div>
@@ -309,7 +309,7 @@ export function OpportunitiesView({
                   <button
                     type="button"
                     onClick={() => setApplyingOpp(opp)}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#22D399] px-4 py-2 text-xs font-semibold text-[#0B0E11] hover:bg-[#14B881] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--line)] hover:bg-[var(--accent-hover)] transition-colors whitespace-nowrap"
                   >
                     <Send className="h-3.5 w-3.5" />
                     <span>Express Interest</span>
@@ -317,65 +317,65 @@ export function OpportunitiesView({
                 </div>
               </div>
 
-              <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-5 border-t border-[#232B36] pt-4 text-sm">
+              <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-5 border-t border-[var(--line)] pt-4 text-sm">
                 <div className="space-y-3">
                   <div>
-                    <div className="text-xs font-medium text-[#94A3B8]">Product or service</div>
-                    <div className="mt-0.5 text-[#F1F5F9]">{opp.productOrService}</div>
+                    <div className="text-xs font-medium text-[var(--muted)]">Product or service</div>
+                    <div className="mt-0.5 text-[var(--ink)]">{opp.productOrService}</div>
                   </div>
                   <div>
-                    <div className="text-xs font-medium text-[#94A3B8]">Problem being solved</div>
-                    <p className="mt-0.5 text-[#CBD5E1] leading-relaxed">{opp.problemSolved}</p>
+                    <div className="text-xs font-medium text-[var(--muted)]">Problem being solved</div>
+                    <p className="mt-0.5 text-[var(--ink)] leading-relaxed">{opp.problemSolved}</p>
                   </div>
                   <div>
-                    <div className="text-xs font-medium text-[#94A3B8]">Target audience</div>
-                    <div className="mt-0.5 text-[#CBD5E1]">{opp.targetAudience}</div>
+                    <div className="text-xs font-medium text-[var(--muted)]">Target audience</div>
+                    <div className="mt-0.5 text-[var(--ink)]">{opp.targetAudience}</div>
                   </div>
                 </div>
 
                 <div className="space-y-3">
                   <div>
-                    <div className="text-xs font-medium text-[#94A3B8]">Content needed &amp; deliverables</div>
-                    <p className="mt-0.5 text-[#CBD5E1]">{opp.contentNeeded}</p>
-                    <ul className="mt-2 space-y-1 text-xs text-[#E2E8F0]">
+                    <div className="text-xs font-medium text-[var(--muted)]">Content needed &amp; deliverables</div>
+                    <p className="mt-0.5 text-[var(--ink)]">{opp.contentNeeded}</p>
+                    <ul className="mt-2 space-y-1 text-xs text-[var(--ink)]">
                       {opp.expectedDeliverables.map((item) => (
                         <li key={item} className="flex items-start gap-2">
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#38BDF8]" />
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--coral)]" />
                           <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                   <div>
-                    <div className="text-xs font-medium text-[#94A3B8]">Campaign objective</div>
-                    <div className="mt-0.5 text-[#F1F5F9]">{opp.campaignObjective}</div>
+                    <div className="text-xs font-medium text-[var(--muted)]">Campaign objective</div>
+                    <div className="mt-0.5 text-[var(--ink)]">{opp.campaignObjective}</div>
                   </div>
                   <div>
-                    <div className="text-xs font-medium text-[#94A3B8]">Agreed terms / compensation</div>
-                    <div className="mt-0.5 text-[#22D399]">{opp.compensationDetails}</div>
+                    <div className="text-xs font-medium text-[var(--muted)]">Agreed terms / compensation</div>
+                    <div className="mt-0.5 text-[var(--primary)]">{opp.compensationDetails}</div>
                   </div>
                 </div>
               </div>
 
               {opp.applications.length > 0 && (
-                <div className="mt-4 border-t border-[#232B36] pt-3">
-                  <div className="text-xs font-medium text-[#94A3B8]">
+                <div className="mt-4 border-t border-[var(--line)] pt-3">
+                  <div className="text-xs font-medium text-[var(--muted)]">
                     Creator expressions of interest ({opp.applications.length})
                   </div>
                   <div className="mt-2 space-y-2">
                     {opp.applications.map((app) => (
                       <div
                         key={app.id}
-                        className="rounded-lg bg-[#0B0E11] px-3.5 py-2.5 text-xs text-[#CBD5E1]"
+                        className="rounded-lg bg-[var(--bg)] px-3.5 py-2.5 text-xs text-[var(--ink)]"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-semibold text-[#F1F5F9]">
+                          <span className="font-semibold text-[var(--ink)]">
                             {app.applicantName} · {app.applicantRole}
                           </span>
-                          <span className="font-mono text-[#94A3B8]">{app.submittedAt}</span>
+                          <span className="font-mono text-[var(--muted)]">{app.submittedAt}</span>
                         </div>
-                        <div className="mt-1 text-[#38BDF8]">Format: {app.proposedFormat}</div>
-                        <p className="mt-1 text-[#CBD5E1]">{app.note}</p>
+                        <div className="mt-1 text-[var(--coral)]">Format: {app.proposedFormat}</div>
+                        <p className="mt-1 text-[var(--ink)]">{app.note}</p>
                       </div>
                     ))}
                   </div>
@@ -398,18 +398,18 @@ export function OpportunitiesView({
             role="dialog"
             aria-modal="true"
             aria-label="Express interest in opportunity"
-            className="relative z-10 w-full max-w-lg rounded-xl border border-[#232B36] bg-[#12161C] p-6"
+            className="relative z-10 w-full max-w-lg rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold text-[#F1F5F9]">Express collaboration interest</h2>
-                <p className="mt-0.5 text-xs text-[#94A3B8]">{applyingOpp.title}</p>
+                <h2 className="text-lg font-semibold text-[var(--ink)]">Express collaboration interest</h2>
+                <p className="mt-0.5 text-xs text-[var(--muted)]">{applyingOpp.title}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setApplyingOpp(null)}
                 aria-label="Close modal"
-                className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#171D25] hover:text-[#F1F5F9]"
+                className="rounded-md p-1.5 text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -418,29 +418,29 @@ export function OpportunitiesView({
             <form onSubmit={handleInterestSubmit} className="mt-4 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#94A3B8]">Your name</label>
+                  <label className="block text-xs font-medium text-[var(--muted)]">Your name</label>
                   <input
                     type="text"
                     required
                     value={applicantName}
                     onChange={(e) => setApplicantName(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] focus:border-[#22D399] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#94A3B8]">Creator focus</label>
+                  <label className="block text-xs font-medium text-[var(--muted)]">Creator focus</label>
                   <input
                     type="text"
                     required
                     value={applicantRole}
                     onChange={(e) => setApplicantRole(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] focus:border-[#22D399] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#94A3B8]">
+                <label className="block text-xs font-medium text-[var(--muted)]">
                   Proposed content format or hook idea
                 </label>
                 <input
@@ -449,12 +449,12 @@ export function OpportunitiesView({
                   value={proposedFormat}
                   onChange={(e) => setProposedFormat(e.target.value)}
                   placeholder="e.g., 45s real-customer walkthrough showing the core problem first"
-                  className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#94A3B8]">
+                <label className="block text-xs font-medium text-[var(--muted)]">
                   Why you want to collaborate &amp; confirm terms fit
                 </label>
                 <textarea
@@ -463,7 +463,7 @@ export function OpportunitiesView({
                   value={applicationNote}
                   onChange={(e) => setApplicationNote(e.target.value)}
                   placeholder="Share how you would explain this product and confirm the listed compensation arrangement works for you."
-                  className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
 
@@ -471,13 +471,13 @@ export function OpportunitiesView({
                 <button
                   type="button"
                   onClick={() => setApplyingOpp(null)}
-                  className="rounded-lg border border-[#2A3442] px-4 py-2 text-xs font-medium text-[#CBD5E1] hover:bg-[#171D25]"
+                  className="rounded-lg border border-[var(--line-strong)] px-4 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-2)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#22D399] px-4 py-2 text-xs font-semibold text-[#0B0E11] hover:bg-[#14B881]"
+                  className="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--line)] hover:bg-[var(--accent-hover)]"
                 >
                   Submit Interest
                 </button>
@@ -499,12 +499,12 @@ export function OpportunitiesView({
             role="dialog"
             aria-modal="true"
             aria-label="Publish a new collaboration opportunity"
-            className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#232B36] bg-[#12161C] p-6"
+            className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-[#232B36] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] pb-4">
               <div>
-                <h2 className="text-lg font-semibold text-[#F1F5F9]">Publish a new opportunity</h2>
-                <p className="mt-0.5 text-xs text-[#94A3B8]">
+                <h2 className="text-lg font-semibold text-[var(--ink)]">Publish a new opportunity</h2>
+                <p className="mt-0.5 text-xs text-[var(--muted)]">
                   Explain what you built, what content you need, and transparent terms for collaborators.
                 </p>
               </div>
@@ -512,7 +512,7 @@ export function OpportunitiesView({
                 type="button"
                 onClick={onClosePublishModal}
                 aria-label="Close publish form"
-                className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#171D25] hover:text-[#F1F5F9]"
+                className="rounded-md p-1.5 text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -520,81 +520,81 @@ export function OpportunitiesView({
 
             <form onSubmit={handlePublishSubmit} className="mt-4 space-y-4">
               {formError && (
-                <div className="rounded-lg border border-[#F43F5E]/40 bg-[#F43F5E]/10 px-3.5 py-2.5 text-xs text-[#FDA4AF]">
+                <div className="rounded-lg border border-[var(--danger)]/40 bg-[var(--danger)]/10 px-3.5 py-2.5 text-xs text-[var(--danger)]">
                   {formError}
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-medium text-[#94A3B8]">Opportunity title *</label>
+                <label className="block text-xs font-medium text-[var(--muted)]">Opportunity title *</label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g., Product demo videos for small-business invoicing app"
-                  className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#94A3B8]">Product or service *</label>
+                  <label className="block text-xs font-medium text-[var(--muted)]">Product or service *</label>
                   <input
                     type="text"
                     value={productOrService}
                     onChange={(e) => setProductOrService(e.target.value)}
                     placeholder="e.g., QuickBill Mobile App"
-                    className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#94A3B8]">Target audience</label>
+                  <label className="block text-xs font-medium text-[var(--muted)]">Target audience</label>
                   <input
                     type="text"
                     value={targetAudience}
                     onChange={(e) => setTargetAudience(e.target.value)}
                     placeholder="e.g., Freelance designers & local clinics"
-                    className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#94A3B8]">Problem being solved *</label>
+                <label className="block text-xs font-medium text-[var(--muted)]">Problem being solved *</label>
                 <textarea
                   rows={2}
                   value={problemSolved}
                   onChange={(e) => setProblemSolved(e.target.value)}
                   placeholder="Explain the real-world frustration your product solves in plain language."
-                  className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#94A3B8]">Content needed</label>
+                  <label className="block text-xs font-medium text-[var(--muted)]">Content needed</label>
                   <input
                     type="text"
                     value={contentNeeded}
                     onChange={(e) => setContentNeeded(e.target.value)}
                     placeholder="e.g., 3 short vertical demos + 1 YouTube guide"
-                    className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#94A3B8]">Campaign objective</label>
+                  <label className="block text-xs font-medium text-[var(--muted)]">Campaign objective</label>
                   <input
                     type="text"
                     value={campaignObjective}
                     onChange={(e) => setCampaignObjective(e.target.value)}
                     placeholder="e.g., Drive 80 beta registrations in 30 days"
-                    className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#94A3B8]">Preferred platforms *</label>
+                <label className="block text-xs font-medium text-[var(--muted)]">Preferred platforms *</label>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {PLATFORMS.map((pl) => {
                     const active = selectedPlatforms.includes(pl);
@@ -605,8 +605,8 @@ export function OpportunitiesView({
                         onClick={() => togglePlatformChoice(pl)}
                         className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                           active
-                            ? 'border-[#22D399] bg-[#10241E] text-[#22D399]'
-                            : 'border-[#232B36] bg-[#0B0E11] text-[#94A3B8] hover:text-[#F1F5F9]'
+                            ? 'border-[var(--accent)] bg-[var(--primary-soft)] text-[var(--primary)]'
+                            : 'border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--ink)]'
                         }`}
                       >
                         {pl}
@@ -618,11 +618,11 @@ export function OpportunitiesView({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#94A3B8]">Compensation model</label>
+                  <label className="block text-xs font-medium text-[var(--muted)]">Compensation model</label>
                   <select
                     value={compensationType}
                     onChange={(e) => setCompensationType(e.target.value as CompensationType)}
-                    className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-xs text-[#F1F5F9] focus:border-[#22D399] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                   >
                     {COMP_TYPES.map((c) => (
                       <option key={c} value={c}>
@@ -632,11 +632,11 @@ export function OpportunitiesView({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#94A3B8]">Experience level</label>
+                  <label className="block text-xs font-medium text-[var(--muted)]">Experience level</label>
                   <select
                     value={experienceLevel}
                     onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}
-                    className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-xs text-[#F1F5F9] focus:border-[#22D399] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                   >
                     {LEVELS.map((l) => (
                       <option key={l} value={l}>
@@ -646,18 +646,18 @@ export function OpportunitiesView({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#94A3B8]">Timeline</label>
+                  <label className="block text-xs font-medium text-[var(--muted)]">Timeline</label>
                   <input
                     type="text"
                     value={timeline}
                     onChange={(e) => setTimeline(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-xs text-[#F1F5F9] focus:border-[#22D399] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#94A3B8]">
+                <label className="block text-xs font-medium text-[var(--muted)]">
                   Transparent compensation details *
                 </label>
                 <input
@@ -665,12 +665,12 @@ export function OpportunitiesView({
                   value={compensationDetails}
                   onChange={(e) => setCompensationDetails(e.target.value)}
                   placeholder="e.g., $150 fixed fee split 50/50 or 15% revenue share on tracked signups"
-                  className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#94A3B8]">
+                <label className="block text-xs font-medium text-[var(--muted)]">
                   Expected deliverables (one per line)
                 </label>
                 <textarea
@@ -678,21 +678,21 @@ export function OpportunitiesView({
                   value={deliverablesText}
                   onChange={(e) => setDeliverablesText(e.target.value)}
                   placeholder={'3 vertical demo reels with captions\n1 tracked signup CTA script'}
-                  className="mt-1 w-full rounded-lg border border-[#232B36] bg-[#0B0E11] px-3 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#22D399] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 border-t border-[#232B36] pt-4">
+              <div className="flex items-center justify-end gap-2.5 border-t border-[var(--line)] pt-4">
                 <button
                   type="button"
                   onClick={onClosePublishModal}
-                  className="rounded-lg border border-[#2A3442] px-4 py-2 text-xs font-medium text-[#CBD5E1] hover:bg-[#171D25]"
+                  className="rounded-lg border border-[var(--line-strong)] px-4 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-2)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#22D399] px-4 py-2 text-xs font-semibold text-[#0B0E11] hover:bg-[#14B881]"
+                  className="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--line)] hover:bg-[var(--accent-hover)]"
                 >
                   Publish Opportunity
                 </button>

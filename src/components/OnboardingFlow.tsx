@@ -287,7 +287,7 @@ export function OnboardingFlow({ onBackToIntro }: OnboardingFlowProps) {
         <aside className="kz-onboard-aside hidden lg:flex lg:col-span-4 flex-col justify-between p-12">
           <div
             className="inline-grid h-20 w-20 place-items-center rounded-full border"
-            style={{ borderColor: 'rgba(255,255,255,0.16)', color: 'var(--lime)' }}
+            style={{ borderColor: 'var(--on-dark-line)', color: 'var(--lime)' }}
           >
             {step <= 2 ? (
               <Globe className="h-8 w-8" />

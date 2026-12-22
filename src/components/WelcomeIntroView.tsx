@@ -153,7 +153,7 @@ export function WelcomeIntroView({
           >
             <span
               className="inline-grid h-9 w-9 place-items-center rounded-full text-xs font-bold text-white"
-              style={{ background: '#20221d' }}
+              style={{ background: 'var(--surface-3)' }}
             >
               <Globe className="h-4 w-4" style={{ color: 'var(--lime)' }} />
             </span>
@@ -200,9 +200,9 @@ export function WelcomeIntroView({
           >
             <div className="flex -space-x-2">
               {[
-                { init: 'KS', bg: '#20221d' },
-                { init: 'AN', bg: '#237c5b' },
-                { init: 'JW', bg: '#ee7d52' },
+                { init: 'KS', bg: 'var(--surface-3)' },
+                { init: 'AN', bg: 'var(--success)' },
+                { init: 'JW', bg: 'var(--coral)' },
               ].map((a) => (
                 <span
                   key={a.init}
@@ -359,7 +359,7 @@ export function WelcomeIntroView({
         </section>
 
         {/* FIGMA DARK LANDING NOTE */}
-        <div className="px-5 py-5 text-center text-sm" style={{ background: '#191b17', color: 'rgba(255,255,255,0.68)' }}>
+        <div className="px-5 py-5 text-center text-sm" style={{ background: 'var(--hero-dark)', color: 'var(--on-dark-muted)' }}>
           Social media is more than entertainment.{' '}
           <strong className="font-medium" style={{ color: 'var(--lime)' }}>
             It&apos;s a tool for opportunity.
