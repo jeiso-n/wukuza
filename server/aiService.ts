@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { GoogleGenAI } from '@google/genai';
 
 export type AiRequestMode = 'coach' | 'niche_guidance' | 'lesson_help';
+export type AiProviderId = 'huawei_maas' | 'gemini' | 'none';
 
 export interface SanitizedLearnerContext {
   countryName?: string;
@@ -32,6 +33,8 @@ export interface AiServiceResult {
   ok: true;
   reply: string;
   model: string;
+  provider: string;
+  providerId: Exclude<AiProviderId, 'none'>;
   mode: AiRequestMode;
   disclaimer: string;
 }
@@ -47,18 +50,88 @@ const VALID_MODES: AiRequestMode[] = ['coach', 'niche_guidance', 'lesson_help'];
 const MAX_MESSAGE_LEN = 1200;
 const MAX_HISTORY_ITEMS = 6;
 
+const DEFAULT_HUAWEI_MAAS_BASE_URL = 'https://api-ap-southeast-1.modelarts-maas.com/v1';
+const DEFAULT_HUAWEI_MAAS_MODEL = 'DeepSeek-V3';
+const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+
+function isRealKey(raw: string | undefined, placeholders: string[] = []): boolean {
+  const key = (raw ?? '').trim();
+  if (key.length < 10) return false;
+  return !placeholders.includes(key);
+}
+
 export function getAiConfigurationStatus(): {
   configured: boolean;
   provider: string;
   model: string;
+  activeProviderId: AiProviderId;
+  huaweiMaasConfigured: boolean;
+  geminiConfigured: boolean;
+  supportedProviders: string[];
 } {
-  const key = (process.env.GEMINI_API_KEY ?? '').trim();
-  const configured = key.length >= 10 && key !== 'MY_GEMINI_API_KEY';
-  const model = (process.env.GEMINI_MODEL ?? 'gemini-2.5-flash').trim() || 'gemini-2.5-flash';
+  const huaweiMaasConfigured = isRealKey(process.env.HUAWEI_MAAS_API_KEY, [
+    'MY_HUAWEI_MAAS_API_KEY',
+    'YOUR_HUAWEI_MAAS_API_KEY',
+  ]);
+  const geminiConfigured = isRealKey(process.env.GEMINI_API_KEY, [
+    'MY_GEMINI_API_KEY',
+    'YOUR_GEMINI_API_KEY',
+  ]);
+
+  const requested = (process.env.AI_PROVIDER ?? 'auto').trim().toLowerCase();
+  const huaweiModel =
+    (process.env.HUAWEI_MAAS_MODEL ?? DEFAULT_HUAWEI_MAAS_MODEL).trim() ||
+    DEFAULT_HUAWEI_MAAS_MODEL;
+  const geminiModel =
+    (process.env.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL).trim() || DEFAULT_GEMINI_MODEL;
+
+  let activeProviderId: AiProviderId = 'none';
+  if (requested === 'huawei_maas' && huaweiMaasConfigured) {
+    activeProviderId = 'huawei_maas';
+  } else if (requested === 'gemini' && geminiConfigured) {
+    activeProviderId = 'gemini';
+  } else if (requested === 'auto' || !requested) {
+    if (huaweiMaasConfigured) activeProviderId = 'huawei_maas';
+    else if (geminiConfigured) activeProviderId = 'gemini';
+  }
+
+  const supportedProviders = [
+    'Huawei Cloud ModelArts Studio (MaaS)',
+    'Google Gemini (@google/genai)',
+  ];
+
+  if (activeProviderId === 'huawei_maas') {
+    return {
+      configured: true,
+      provider: 'Huawei Cloud ModelArts Studio (MaaS)',
+      model: huaweiModel,
+      activeProviderId,
+      huaweiMaasConfigured,
+      geminiConfigured,
+      supportedProviders,
+    };
+  }
+
+  if (activeProviderId === 'gemini') {
+    return {
+      configured: true,
+      provider: 'Google Gemini (@google/genai)',
+      model: geminiModel,
+      activeProviderId,
+      huaweiMaasConfigured,
+      geminiConfigured,
+      supportedProviders,
+    };
+  }
+
   return {
-    configured,
-    provider: 'Google Gemini (@google/genai)',
-    model,
+    configured: false,
+    provider: 'Unconfigured (Huawei ModelArts MaaS / Google Gemini)',
+    model: huaweiModel,
+    activeProviderId: 'none',
+    huaweiMaasConfigured,
+    geminiConfigured,
+    supportedProviders,
   };
 }
 
@@ -189,32 +262,103 @@ export function buildSystemInstruction(payload: AiRequestPayload): string {
   ].join('\n');
 }
 
-export async function generateKuzavaneAiReply(
-  rawPayload: unknown
+export function buildHuaweiMaasRequestBody(
+  model: string,
+  systemInstruction: string,
+  payload: AiRequestPayload
+): {
+  model: string;
+  messages: { role: 'system' | 'user' | 'assistant'; content: string }[];
+  temperature: number;
+  max_tokens: number;
+  stream: false;
+} {
+  return {
+    model,
+    messages: [
+      { role: 'system', content: systemInstruction },
+      ...(payload.history ?? []).map((h) => ({
+        role: h.role,
+        content: h.content,
+      })),
+      { role: 'user', content: payload.message },
+    ],
+    temperature: 0.55,
+    max_tokens: 700,
+    stream: false,
+  };
+}
+
+async function callHuaweiMaas(
+  model: string,
+  systemInstruction: string,
+  payload: AiRequestPayload
 ): Promise<AiServiceResult | AiServiceError> {
-  const validation = validateAiPayload(rawPayload);
-  if (!validation.valid) {
-    return {
-      ok: false,
-      status: 400,
-      code: 'INVALID_INPUT',
-      message: validation.message,
-    };
-  }
+  const baseUrl = (process.env.HUAWEI_MAAS_BASE_URL ?? DEFAULT_HUAWEI_MAAS_BASE_URL)
+    .trim()
+    .replace(/\/+$/, '');
+  const endpoint = `${baseUrl}/chat/completions`;
+  const apiKey = (process.env.HUAWEI_MAAS_API_KEY ?? '').trim();
 
-  const config = getAiConfigurationStatus();
-  if (!config.configured) {
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(buildHuaweiMaasRequestBody(model, systemInstruction, payload)),
+    });
+
+    if (!response.ok) {
+      return {
+        ok: false,
+        status: 502,
+        code: 'UPSTREAM_ERROR',
+        message: `Huawei Cloud ModelArts Studio (MaaS) returned HTTP ${response.status}. Check HUAWEI_MAAS_API_KEY, base URL, and model access.`,
+      };
+    }
+
+    const data = (await response.json()) as {
+      choices?: { message?: { content?: string } }[];
+    };
+    const text = (data.choices?.[0]?.message?.content ?? '').trim();
+    if (!text) {
+      return {
+        ok: false,
+        status: 502,
+        code: 'UPSTREAM_ERROR',
+        message:
+          'Huawei Cloud ModelArts Studio returned an empty response. Please try rephrasing your question.',
+      };
+    }
+
+    return {
+      ok: true,
+      reply: text,
+      model,
+      provider: 'Huawei Cloud ModelArts Studio (MaaS)',
+      providerId: 'huawei_maas',
+      mode: payload.mode,
+      disclaimer:
+        'AI-generated educational guidance via Huawei Cloud ModelArts Studio (MaaS). Always verify official platform monetization policies for your country.',
+    };
+  } catch {
     return {
       ok: false,
-      status: 503,
-      code: 'AI_NOT_CONFIGURED',
+      status: 502,
+      code: 'UPSTREAM_ERROR',
       message:
-        'Viany (live AI Coach) is not configured yet. Add a valid GEMINI_API_KEY in your server environment (.env) and restart the server. All WUKUZA lessons, roadmaps, niche tools, and examples continue working normally.',
+        'Unable to reach Huawei Cloud ModelArts Studio (MaaS). Check your network connectivity and HUAWEI_MAAS_BASE_URL.',
     };
   }
+}
 
-  const { payload } = validation;
-  const systemInstruction = buildSystemInstruction(payload);
+async function callGemini(
+  model: string,
+  systemInstruction: string,
+  payload: AiRequestPayload
+): Promise<AiServiceResult | AiServiceError> {
   const contents = [
     ...(payload.history ?? []).map((h) => ({
       role: h.role === 'assistant' ? 'model' : 'user',
@@ -229,7 +373,7 @@ export async function generateKuzavaneAiReply(
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     const response = await ai.models.generateContent({
-      model: config.model,
+      model,
       contents,
       config: {
         systemInstruction,
@@ -251,7 +395,9 @@ export async function generateKuzavaneAiReply(
     return {
       ok: true,
       reply: text,
-      model: config.model,
+      model,
+      provider: 'Google Gemini (@google/genai)',
+      providerId: 'gemini',
       mode: payload.mode,
       disclaimer:
         'AI-generated educational guidance. Always verify official platform monetization policies for your country.',
@@ -265,4 +411,37 @@ export async function generateKuzavaneAiReply(
         'Unable to reach the Google Gemini service right now. Check your network connection or GEMINI_API_KEY configuration and try again.',
     };
   }
+}
+
+export async function generateKuzavaneAiReply(
+  rawPayload: unknown
+): Promise<AiServiceResult | AiServiceError> {
+  const validation = validateAiPayload(rawPayload);
+  if (!validation.valid) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'INVALID_INPUT',
+      message: validation.message,
+    };
+  }
+
+  const config = getAiConfigurationStatus();
+  if (!config.configured || config.activeProviderId === 'none') {
+    return {
+      ok: false,
+      status: 503,
+      code: 'AI_NOT_CONFIGURED',
+      message:
+        'Viany (live AI Coach) is not configured yet. Add HUAWEI_MAAS_API_KEY (Huawei Cloud ModelArts Studio MaaS) or GEMINI_API_KEY in your server environment (.env) and restart the server. Huawei MindSpore Adaptive Diagnostics and all WUKUZA lessons, roadmaps, and examples work offline.',
+    };
+  }
+
+  const { payload } = validation;
+  const systemInstruction = buildSystemInstruction(payload);
+
+  if (config.activeProviderId === 'huawei_maas') {
+    return callHuaweiMaas(config.model, systemInstruction, payload);
+  }
+  return callGemini(config.model, systemInstruction, payload);
 }

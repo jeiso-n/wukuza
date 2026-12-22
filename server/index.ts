@@ -1,8 +1,9 @@
 import 'dotenv/config';
 import express from 'express';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { generateKuzavaneAiReply, getAiConfigurationStatus } from './aiService';
+import { createWukuzaApiApp } from './app';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,20 +35,29 @@ const isMainModule =
   process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
 
 if (isMainModule) {
-  const app = express();
   const port = Number(process.env.PORT) || 3000;
   const distDir = path.resolve(__dirname, '../dist');
+  const ctx = createWukuzaApiApp();
+  const { app } = ctx;
 
-  app.use('/api/ai', createAiRouter());
   app.use(express.static(distDir));
-  app.get('*', (_req, res) => {
+  app.get(/^\/(?!api(?:\/|$)).*/, (_req, res) => {
     res.sendFile(path.join(distDir, 'index.html'));
   });
 
-  app.listen(port, '0.0.0.0', () => {
-    const status = getAiConfigurationStatus();
-    console.log(
-      `WUKUZA server running on http://localhost:${port} (AI configured: ${status.configured})`
-    );
-  });
+  ctx.ready
+    .then(async () => {
+      const dbStatus = await ctx.repo.getStatus();
+      const aiStatus = getAiConfigurationStatus();
+      app.listen(port, '0.0.0.0', () => {
+        console.log(
+          `WUKUZA Huawei Backend running on http://localhost:${port} ` +
+            `(DB: ${dbStatus.engine}, AI: ${aiStatus.configured ? aiStatus.provider : 'unconfigured'})`
+        );
+      });
+    })
+    .catch((err) => {
+      console.error('Failed to initialize WUKUZA server:', err);
+      process.exit(1);
+    });
 }

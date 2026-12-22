@@ -3,6 +3,7 @@ import {
   AlertCircle,
   BookOpen,
   Compass,
+  Cpu,
   Info,
   Loader2,
   Send,
@@ -20,6 +21,10 @@ import {
   type AiRequestMode,
   type AiStatusResponse,
 } from '../lib/aiClient';
+import {
+  fetchMindSporeRecommendations,
+  type MindSporeRecommendationResponse,
+} from '../lib/backendClient';
 import type { AiChatMessage } from '../types/kuzavane';
 
 interface AiCoachViewProps {
@@ -60,14 +65,42 @@ export function AiCoachView({
   lessonContext,
   onClearLessonContext,
 }: AiCoachViewProps) {
-  const { state, learningProgress } = useKuzavane();
+  const { state, learningProgress, totalXp } = useKuzavane();
   const [mode, setMode] = useState<AiRequestMode>(initialMode);
   const [input, setInput] = useState<string>(initialPrompt ?? '');
   const [messages, setMessages] = useState<AiChatMessage[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [status, setStatus] = useState<AiStatusResponse | null>(null);
+  const [msReport, setMsReport] = useState<MindSporeRecommendationResponse | null>(null);
+  const [msLoading, setMsLoading] = useState(false);
+  const [msError, setMsError] = useState<string | null>(null);
   const listEndRef = useRef<HTMLDivElement | null>(null);
+
+  const runMindSporeDiagnostic = async () => {
+    setMsLoading(true);
+    setMsError(null);
+    const res = await fetchMindSporeRecommendations({
+      countryCode: state.onboarding.countryCode,
+      platform: state.activePlatform,
+      selectedField: state.onboarding.selectedField,
+      participationPathway: state.onboarding.participationPathway || 'create',
+      contentPreference: state.onboarding.contentPreference,
+      equipment: state.onboarding.equipment,
+      completedLessonsCount: learningProgress.completedLessons,
+      totalLessonsCount: learningProgress.totalLessons,
+      totalXp,
+      hasSavedNiche: Boolean(state.onboarding.selectedNiche),
+      manualOutcomesCount: state.manualOutcomeLogs.length,
+      collaborationsCount: state.collaborations.length,
+    });
+    setMsLoading(false);
+    if (!res.ok) {
+      setMsError(res.message);
+      return;
+    }
+    setMsReport(res.data);
+  };
 
   const country = getCountryByCode(state.onboarding.countryCode);
   const field = getFieldById(state.onboarding.selectedField);
@@ -230,8 +263,8 @@ export function AiCoachView({
             {status === null
               ? 'Checking AI backend...'
               : status.configured
-                ? `Live AI Ready · ${status.model}`
-                : 'API Key Not Configured (Server-Side)'}
+                ? `Live AI Ready · ${status.activeProviderId === 'huawei_maas' ? 'Huawei MaaS' : 'Gemini'} (${status.model})`
+                : 'LLM Key Not Configured (MindSpore Ready)'}
           </span>
         </div>
       </div>
@@ -264,7 +297,7 @@ export function AiCoachView({
         })}
       </div>
 
-      {/* Honest Server-Side Credential Notice (if GEMINI_API_KEY is not configured) */}
+      {/* Honest Server-Side Credential Notice (if no LLM key is configured) */}
       {status && !status.configured && (
         <div
           className="rounded-2xl border p-4 sm:p-5 flex items-start gap-3 text-xs leading-relaxed"
@@ -273,18 +306,159 @@ export function AiCoachView({
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" style={{ color: 'var(--warning)' }} />
           <div className="space-y-1">
             <p className="font-bold" style={{ color: 'var(--warning)' }}>
-              Live Gemini API credentials are not configured on the server yet
+              Live LLM chat credentials are not configured on the server yet
             </p>
             <p>
               To protect credentials, WUKUZA never embeds API keys in the browser and never fakes
-              AI responses. Add <code className="font-mono font-semibold">GEMINI_API_KEY</code> in{' '}
-              <code className="font-mono font-semibold">.env</code> (see{' '}
-              <code className="font-mono">.env.example</code>) and restart the server to activate
-              live AI responses. All other WUKUZA features work normally offline.
+              chat replies. Set <code className="font-mono font-semibold">HUAWEI_MAAS_API_KEY</code>{' '}
+              (Huawei Cloud ModelArts Studio MaaS · DeepSeek-V3) or{' '}
+              <code className="font-mono font-semibold">GEMINI_API_KEY</code> in{' '}
+              <code className="font-mono">.env</code> and restart the server. Below, you can run
+              the live <strong>Huawei MindSpore Adaptive Diagnostic</strong> 100% offline.
             </p>
           </div>
         </div>
       )}
+
+      {/* Huawei MindSpore Adaptive Pathway Diagnostic (100% Live Offline Inference) */}
+      <section className="kz-card p-5 space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span
+              className="inline-grid h-10 w-10 shrink-0 place-items-center rounded-xl"
+              style={{ background: 'var(--primary-soft)', color: 'var(--accent)' }}
+            >
+              <Cpu className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display text-base font-semibold">
+                  Huawei MindSpore Adaptive Diagnostic
+                </h2>
+                <span
+                  className="rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold"
+                  style={{ background: 'var(--success-soft)', color: 'var(--success)' }}
+                >
+                  18→24→6 MLP · Live
+                </span>
+              </div>
+              <p className="text-xs" style={{ color: 'var(--muted)' }}>
+                Real deterministic neural forward pass scoring your readiness, country monetization
+                mix, production track, and collaborator matches.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={runMindSporeDiagnostic}
+            disabled={msLoading}
+            className="kz-btn kz-btn-sm self-start sm:self-auto"
+          >
+            {msLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Cpu className="h-3.5 w-3.5" />}
+            <span>{msReport ? 'Re-run Diagnostic' : 'Run MindSpore Diagnostic'}</span>
+          </button>
+        </div>
+
+        {msError && (
+          <p className="text-xs" style={{ color: 'var(--danger)' }}>
+            {msError}
+          </p>
+        )}
+
+        {msReport && (
+          <div className="space-y-4 border-t pt-4" style={{ borderColor: 'var(--line)' }}>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border p-3.5" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}>
+                <span className="kz-section-label">Readiness Score</span>
+                <p className="mt-1 font-display text-2xl font-bold tabular-nums" style={{ color: 'var(--accent)' }}>
+                  {msReport.readinessScore}/100
+                </p>
+                <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                  {msReport.readinessTier} · {msReport.modelMeta.inferenceLatencyMs}ms
+                </p>
+              </div>
+              <div className="rounded-xl border p-3.5" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}>
+                <span className="kz-section-label">Recommended Track</span>
+                <p className="mt-1 font-display text-xl font-semibold capitalize">
+                  {msReport.recommendedTrack === 'face' ? 'On-camera' : msReport.recommendedTrack}
+                </p>
+                <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                  Collab leverage: {Math.round(msReport.heads.collaborationLeverage * 100)}%
+                </p>
+              </div>
+              <div className="rounded-xl border p-3.5" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}>
+                <span className="kz-section-label">{country.name} Monetization Mix</span>
+                <p className="mt-1 font-display text-sm font-semibold tabular-nums">
+                  {msReport.monetizationMix.directPayoutWeightPct}% Direct ·{' '}
+                  {msReport.monetizationMix.indirectBusinessWeightPct}% Indirect
+                </p>
+                <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full" style={{ background: 'var(--surface-2)' }}>
+                  <div
+                    style={{
+                      width: `${msReport.monetizationMix.directPayoutWeightPct}%`,
+                      background: 'var(--accent)',
+                    }}
+                  />
+                  <div
+                    style={{
+                      width: `${msReport.monetizationMix.indirectBusinessWeightPct}%`,
+                      background: 'var(--success)',
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div className="space-y-2">
+                <span className="kz-section-label">Top Feature Attributions</span>
+                {msReport.featureAttributions.map((attr) => (
+                  <div
+                    key={attr.signal}
+                    className="rounded-xl border px-3 py-2 text-xs"
+                    style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
+                  >
+                    <p className="font-semibold">{attr.signal}</p>
+                    <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                      {attr.explanation}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-2">
+                <span className="kz-section-label">MindSpore-Matched Collaborators</span>
+                {msReport.collaboratorMatches.map((match) => (
+                  <div
+                    key={match.id}
+                    className="rounded-xl border px-3 py-2.5 flex items-start justify-between gap-2 text-xs"
+                    style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold truncate">
+                        {match.name}{' '}
+                        <span className="font-normal" style={{ color: 'var(--muted)' }}>
+                          · {match.roleLabel}
+                        </span>
+                      </p>
+                      <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                        {match.matchReasons.join(' · ')}
+                      </p>
+                    </div>
+                    <span
+                      className="shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold"
+                      style={{ background: 'var(--primary-soft)', color: 'var(--accent)' }}
+                    >
+                      {match.matchScorePct}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Active Non-PII Context Card */}

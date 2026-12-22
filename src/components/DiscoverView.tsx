@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, MapPin, RotateCcw, Search, X } from 'lucide-react';
 import { useKuzavane } from '../context/KuzavaneContext';
 import { KUZAVANE_FIELDS } from '../data/fieldsData';
+import { fetchMindSporeRecommendations } from '../lib/backendClient';
 import { filterCollaborators, type CollaboratorFilters } from '../lib/kuzavaneEngine';
 import type {
   CollaboratorProfile,
@@ -36,11 +37,53 @@ const INTERESTS: CompensationType[] = [
 ];
 
 export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
-  const { state, toggleConnectProfile } = useKuzavane();
+  const { state, learningProgress, totalXp, toggleConnectProfile } = useKuzavane();
   const [filters, setFilters] = useState<CollaboratorFilters>(DEFAULT_FILTERS);
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(
     initialProfileId ?? null
   );
+  const [matchScores, setMatchScores] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    let active = true;
+    fetchMindSporeRecommendations({
+      countryCode: state.onboarding.countryCode,
+      platform: state.activePlatform,
+      selectedField: state.onboarding.selectedField,
+      participationPathway: state.onboarding.participationPathway || 'create',
+      contentPreference: state.onboarding.contentPreference,
+      equipment: state.onboarding.equipment,
+      completedLessonsCount: learningProgress.completedLessons,
+      totalLessonsCount: learningProgress.totalLessons,
+      totalXp,
+      hasSavedNiche: Boolean(state.onboarding.selectedNiche),
+      manualOutcomesCount: state.manualOutcomeLogs.length,
+      collaborationsCount: state.collaborations.length,
+    }).then((res) => {
+      if (!active || !res.ok) return;
+      const scores: Record<string, number> = {};
+      for (const m of res.data.collaboratorMatches) {
+        scores[m.id] = m.matchScorePct;
+      }
+      setMatchScores(scores);
+    });
+    return () => {
+      active = false;
+    };
+  }, [
+    state.onboarding.countryCode,
+    state.activePlatform,
+    state.onboarding.selectedField,
+    state.onboarding.participationPathway,
+    state.onboarding.contentPreference,
+    state.onboarding.equipment,
+    state.onboarding.selectedNiche,
+    state.manualOutcomeLogs.length,
+    state.collaborations.length,
+    learningProgress.completedLessons,
+    learningProgress.totalLessons,
+    totalXp,
+  ]);
 
   useEffect(() => {
     if (initialProfileId) {
@@ -246,7 +289,17 @@ export function DiscoverView({ initialProfileId }: DiscoverViewProps) {
                   </span>
                 </div>
 
-                <h3 className="mt-3.5 font-display text-base font-semibold">{person.name}</h3>
+                <div className="mt-3.5 flex items-center justify-between gap-2">
+                  <h3 className="font-display text-base font-semibold truncate">{person.name}</h3>
+                  {matchScores[person.id] !== undefined && (
+                    <span
+                      className="shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold"
+                      style={{ background: 'var(--primary-soft)', color: 'var(--accent)' }}
+                    >
+                      MindSpore {matchScores[person.id]}%
+                    </span>
+                  )}
+                </div>
                 <p className="text-xs font-semibold" style={{ color: 'var(--primary)' }}>
                   {person.roleLabel} · {person.experienceLevel}
                 </p>

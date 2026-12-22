@@ -8,12 +8,18 @@ export interface AiStatusResponse {
   configured: boolean;
   provider: string;
   model: string;
+  activeProviderId?: 'huawei_maas' | 'gemini' | 'none';
+  huaweiMaasConfigured?: boolean;
+  geminiConfigured?: boolean;
+  supportedProviders?: string[];
 }
 
 export interface AiReplyResponse {
   ok: true;
   reply: string;
   model: string;
+  provider?: string;
+  providerId?: 'huawei_maas' | 'gemini';
   mode: AiRequestMode;
   disclaimer: string;
 }
@@ -56,11 +62,23 @@ export async function fetchAiStatus(): Promise<AiStatusResponse> {
   try {
     const res = await fetch('/api/ai/status');
     if (!res.ok) {
-      return { configured: false, provider: 'Google Gemini (@google/genai)', model: 'gemini-2.5-flash' };
+      return {
+        configured: false,
+        provider: 'Unconfigured (Huawei ModelArts MaaS / Google Gemini)',
+        model: 'DeepSeek-V3',
+        activeProviderId: 'none',
+        supportedProviders: ['Huawei Cloud ModelArts Studio (MaaS)', 'Google Gemini (@google/genai)'],
+      };
     }
     return (await res.json()) as AiStatusResponse;
   } catch {
-    return { configured: false, provider: 'Google Gemini (@google/genai)', model: 'gemini-2.5-flash' };
+    return {
+      configured: false,
+      provider: 'Unconfigured (Huawei ModelArts MaaS / Google Gemini)',
+      model: 'DeepSeek-V3',
+      activeProviderId: 'none',
+      supportedProviders: ['Huawei Cloud ModelArts Studio (MaaS)', 'Google Gemini (@google/genai)'],
+    };
   }
 }
 

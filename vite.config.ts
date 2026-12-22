@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
-import {generateKuzavaneAiReply, getAiConfigurationStatus} from './server/aiService';
+import {createWukuzaApiApp} from './server/app';
 
 export default defineConfig(() => {
   return {
@@ -11,44 +11,27 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       {
-        name: 'kuzavane-server-ai-middleware',
+        name: 'wukuza-huawei-backend-middleware',
         configureServer(server) {
-          server.middlewares.use('/api/ai/status', (req, res, next) => {
-            if (req.method !== 'GET') return next();
-            res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify(getAiConfigurationStatus()));
-          });
-          server.middlewares.use('/api/ai/chat', (req, res, next) => {
-            if (req.method !== 'POST') return next();
-            let raw = '';
-            req.on('data', (chunk) => {
-              raw += chunk;
-              if (raw.length > 65536) {
-                req.destroy();
-              }
-            });
-            req.on('end', async () => {
-              res.setHeader('Content-Type', 'application/json');
-              try {
-                const parsed = raw ? JSON.parse(raw) : {};
-                const result = await generateKuzavaneAiReply(parsed);
-                if (!result.ok) {
-                  res.statusCode = result.status;
-                  res.end(JSON.stringify({error: result.code, message: result.message}));
-                  return;
-                }
-                res.statusCode = 200;
-                res.end(JSON.stringify(result));
-              } catch {
-                res.statusCode = 400;
+          const wukuzaBackend = createWukuzaApiApp();
+          server.middlewares.use((req, res, next) => {
+            if (!req.url || !req.url.startsWith('/api')) {
+              return next();
+            }
+            wukuzaBackend.ready
+              .then(() => {
+                wukuzaBackend.app(req as never, res as never, next as never);
+              })
+              .catch((err) => {
+                res.statusCode = 500;
+                res.setHeader('Content-Type', 'application/json');
                 res.end(
                   JSON.stringify({
-                    error: 'INVALID_JSON',
-                    message: 'Request body must be valid JSON.',
+                    error: 'BACKEND_INIT_ERROR',
+                    message: err instanceof Error ? err.message : 'Backend failed to start.',
                   })
                 );
-              }
-            });
+              });
           });
         },
       },

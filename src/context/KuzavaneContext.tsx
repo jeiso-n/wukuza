@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   ActiveRolePerspective,
   CampaignResultEntry,
@@ -17,11 +17,29 @@ import {
   DEFAULT_GROWTH_WEIGHTS,
   normalizeWeights,
 } from '../lib/kuzavaneEngine';
+import {
+  applyCloudOpportunity,
+  AUTH_TOKEN_STORAGE_KEY,
+  fetchBackendHealth,
+  fetchCloudState,
+  fetchMeRequest,
+  loginRequest,
+  logoutRequest,
+  postCloudOpportunity,
+  postCloudOutcome,
+  registerRequest,
+  saveCloudState,
+  setStoredToken,
+  type BackendUser,
+  type SyncedStateDto,
+} from '../lib/backendClient';
 
 export const WUKUZA_STORAGE_KEY = 'wukuza_state_v1';
 export const KUZAVANE_STORAGE_KEY = WUKUZA_STORAGE_KEY;
 export const LEGACY_KUZAVANE_STORAGE_KEY = 'kuzavane_state_v1';
 export const LEGACY_CARBON_STORAGE_KEY = 'carbon_prototype_state_v2';
+
+export type CloudSyncStatus = 'local_only' | 'syncing' | 'synced' | 'offline';
 
 interface ToastMessage {
   id: string;
@@ -34,6 +52,19 @@ interface KuzavaneContextValue {
   learningProgress: ReturnType<typeof computeLearningPathProgress>;
   totalXp: number;
   toast: ToastMessage | null;
+  authUser: BackendUser | null;
+  syncStatus: CloudSyncStatus;
+  backendEngine: string | null;
+  lastSyncedAt: string | null;
+  signIn: (email: string, password: string) => Promise<{ ok: boolean; message?: string }>;
+  registerAccount: (params: {
+    email: string;
+    password: string;
+    displayName: string;
+  }) => Promise<{ ok: boolean; message?: string }>;
+  signInJudgeDemo: () => Promise<{ ok: boolean; message?: string }>;
+  signOut: () => Promise<void>;
+  syncProgressToCloud: () => Promise<void>;
   dismissToast: () => void;
   completeOnboarding: (profile: OnboardingProfile) => void;
   restartOnboarding: () => void;
@@ -146,9 +177,29 @@ function loadInitialState(): KuzavaneState {
   }
 }
 
+function buildSyncPayload(s: KuzavaneState): Partial<SyncedStateDto> {
+  return {
+    onboarding: s.onboarding,
+    activePlatform: s.activePlatform,
+    activePerspective: s.activePerspective,
+    completedLessonIds: s.completedLessonIds,
+    completedChecklistIds: s.completedChecklistIds,
+    completedActivityIds: s.completedActivityIds,
+    assignmentResponses: s.assignmentResponses,
+    connectedProfileIds: s.profiles.filter((p) => p.connected).map((p) => p.id),
+    growthWeights: s.growthWeights,
+    simulateInsufficientData: s.simulateInsufficientData,
+  };
+}
+
 export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<KuzavaneState>(loadInitialState);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [authUser, setAuthUser] = useState<BackendUser | null>(null);
+  const [syncStatus, setSyncStatus] = useState<CloudSyncStatus>('local_only');
+  const [backendEngine, setBackendEngine] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const skipNextAutoSyncRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -158,13 +209,178 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
     }
   }, [state]);
 
-  const showToast = (text: string) => {
+  const showToast = useCallback((text: string) => {
     const id = `${Date.now()}`;
     setToast({ id, text });
     window.setTimeout(() => {
       setToast((prev) => (prev?.id === id ? null : prev));
     }, 3400);
-  };
+  }, []);
+
+  const applyCloudState = useCallback(
+    (cloud: SyncedStateDto, cloudOutcomes?: ManualOutcomeLog[]) => {
+      skipNextAutoSyncRef.current = true;
+      setState((prev) => ({
+        ...prev,
+        onboarding: {
+          ...prev.onboarding,
+          ...cloud.onboarding,
+          equipment: {
+            ...prev.onboarding.equipment,
+            ...(cloud.onboarding.equipment ?? {}),
+          },
+        },
+        activePlatform: cloud.activePlatform ?? prev.activePlatform,
+        activePerspective: cloud.activePerspective ?? prev.activePerspective,
+        completedLessonIds: cloud.completedLessonIds ?? prev.completedLessonIds,
+        completedChecklistIds: cloud.completedChecklistIds ?? prev.completedChecklistIds,
+        completedActivityIds: cloud.completedActivityIds ?? prev.completedActivityIds,
+        assignmentResponses: cloud.assignmentResponses ?? prev.assignmentResponses,
+        growthWeights: cloud.growthWeights ?? prev.growthWeights,
+        simulateInsufficientData: cloud.simulateInsufficientData ?? prev.simulateInsufficientData,
+        profiles: prev.profiles.map((p) => ({
+          ...p,
+          connected: cloud.connectedProfileIds.includes(p.id),
+        })),
+        manualOutcomeLogs:
+          cloudOutcomes && cloudOutcomes.length > 0 ? cloudOutcomes : prev.manualOutcomeLogs,
+      }));
+      setLastSyncedAt(cloud.updatedAt ?? new Date().toISOString());
+    },
+    []
+  );
+
+  // Detect Huawei-aligned backend engine & restore persisted session if present
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const health = await fetchBackendHealth();
+      if (!active) return;
+      if (!health.ok) {
+        setSyncStatus('offline');
+        setBackendEngine(null);
+        return;
+      }
+      setBackendEngine(health.data.database.engine);
+
+      const hasToken =
+        typeof window !== 'undefined' && Boolean(window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY));
+      if (!hasToken) {
+        setSyncStatus('local_only');
+        return;
+      }
+
+      const me = await fetchMeRequest();
+      if (!active) return;
+      if (!me.ok) {
+        setStoredToken(null);
+        setAuthUser(null);
+        setSyncStatus('local_only');
+        return;
+      }
+
+      setAuthUser(me.data.user);
+      const cloudRes = await fetchCloudState();
+      if (!active) return;
+      if (cloudRes.ok) {
+        applyCloudState(cloudRes.data.state, cloudRes.data.manualOutcomeLogs);
+        setSyncStatus('synced');
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [applyCloudState]);
+
+  // Debounced background persistence to openGauss / SQLite mirror when signed in
+  useEffect(() => {
+    if (!authUser) return;
+    if (skipNextAutoSyncRef.current) {
+      skipNextAutoSyncRef.current = false;
+      return;
+    }
+    const timer = window.setTimeout(async () => {
+      setSyncStatus('syncing');
+      const res = await saveCloudState(buildSyncPayload(state));
+      if (res.ok) {
+        setSyncStatus('synced');
+        setLastSyncedAt(res.data.state.updatedAt ?? new Date().toISOString());
+      } else {
+        setSyncStatus(res.status === 0 ? 'offline' : 'local_only');
+      }
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [authUser, state]);
+
+  const syncProgressToCloud = useCallback(async () => {
+    if (!authUser) return;
+    setSyncStatus('syncing');
+    const res = await saveCloudState(buildSyncPayload(state));
+    if (res.ok) {
+      setSyncStatus('synced');
+      setLastSyncedAt(res.data.state.updatedAt ?? new Date().toISOString());
+      showToast('Synced progress to WUKUZA cloud database');
+    } else {
+      setSyncStatus(res.status === 0 ? 'offline' : 'local_only');
+      showToast(res.message);
+    }
+  }, [authUser, state, showToast]);
+
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      const res = await loginRequest(email, password);
+      if (!res.ok) {
+        return { ok: false, message: res.message };
+      }
+      setStoredToken(res.data.token);
+      setAuthUser(res.data.user);
+      const cloudRes = await fetchCloudState();
+      if (cloudRes.ok) {
+        applyCloudState(cloudRes.data.state, cloudRes.data.manualOutcomeLogs);
+      } else {
+        applyCloudState(res.data.state);
+      }
+      setSyncStatus('synced');
+      showToast(`Signed in as ${res.data.user.displayName}`);
+      return { ok: true };
+    },
+    [applyCloudState, showToast]
+  );
+
+  const registerAccount = useCallback(
+    async (params: { email: string; password: string; displayName: string }) => {
+      const res = await registerRequest(params);
+      if (!res.ok) {
+        return { ok: false, message: res.message };
+      }
+      setStoredToken(res.data.token);
+      setAuthUser(res.data.user);
+      setSyncStatus('syncing');
+      const pushed = await saveCloudState(buildSyncPayload(state));
+      if (pushed.ok) {
+        setLastSyncedAt(pushed.data.state.updatedAt);
+        setSyncStatus('synced');
+      } else {
+        setSyncStatus('local_only');
+      }
+      showToast(`Account created for ${res.data.user.displayName}`);
+      return { ok: true };
+    },
+    [state, showToast]
+  );
+
+  const signInJudgeDemo = useCallback(
+    () => signIn('judge@wukuza.africa', 'WukuzaHuawei2026!'),
+    [signIn]
+  );
+
+  const signOut = useCallback(async () => {
+    await logoutRequest();
+    setStoredToken(null);
+    setAuthUser(null);
+    setSyncStatus('local_only');
+    showToast('Signed out — local progress preserved');
+  }, [showToast]);
 
   const growthIndex = useMemo(
     () =>
@@ -201,6 +417,15 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
     learningProgress,
     totalXp,
     toast,
+    authUser,
+    syncStatus,
+    backendEngine,
+    lastSyncedAt,
+    signIn,
+    registerAccount,
+    signInJudgeDemo,
+    signOut,
+    syncProgressToCloud,
     dismissToast: () => setToast(null),
     completeOnboarding: (profile) => {
       const added = profile.addedPlatforms.includes(profile.primaryPlatform)
@@ -301,6 +526,9 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         manualOutcomeLogs: [created, ...prev.manualOutcomeLogs],
       }));
+      if (authUser) {
+        void postCloudOutcome(entry);
+      }
       showToast('Logged real-world business outcome');
     },
     setActivePerspective: (activePerspective) => {
@@ -330,8 +558,8 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
       const created: Opportunity = {
         ...opp,
         id: `opp-${Date.now()}`,
-        ownerId: 'prof-kato',
-        ownerName: state.onboarding.displayName || 'WUKUZA Member',
+        ownerId: authUser?.id ?? 'prof-kato',
+        ownerName: state.onboarding.displayName || authUser?.displayName || 'WUKUZA Member',
         ownerLocation: state.onboarding.countryCode,
         status: 'Open',
         createdAt: new Date().toISOString().slice(0, 10),
@@ -341,6 +569,9 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         opportunities: [created, ...prev.opportunities],
       }));
+      if (authUser) {
+        void postCloudOpportunity(opp);
+      }
       showToast(`Published brief: "${created.title}"`);
     },
     expressInterest: (opportunityId, application) => {
@@ -361,6 +592,9 @@ export function KuzavaneProvider({ children }: { children: React.ReactNode }) {
             : opp
         ),
       }));
+      if (authUser) {
+        void applyCloudOpportunity(opportunityId, application);
+      }
       showToast('Proposal submitted');
     },
     toggleDeliverable: (collaborationId, deliverableId) => {

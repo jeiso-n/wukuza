@@ -1,0 +1,49 @@
+services:
+  opengauss:
+    image: opengauss/opengauss:5.0.0
+    container_name: wukuza-opengauss
+    restart: unless-stopped
+    environment:
+      GS_PASSWORD: ${OPENGAUSS_PASSWORD:-WukuzaOpenGauss2026!}
+      GS_DB: wukuza
+      GS_USERNAME: wukuza_app
+    ports:
+      - "5432:5432"
+    volumes:
+      - opengauss_data:/var/lib/opengauss/data
+      - ./database/opengauss:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "gsql -d wukuza -U wukuza_app -c 'SELECT 1;' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+
+  wukuza-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wukuza-backend
+    restart: unless-stopped
+    depends_on:
+      opengauss:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      OPENGAUSS_URL: postgresql://wukuza_app:${OPENGAUSS_PASSWORD:-WukuzaOpenGauss2026!}@opengauss:5432/wukuza
+      OPENGAUSS_SSL: "false"
+      AI_PROVIDER: ${AI_PROVIDER:-auto}
+      HUAWEI_MAAS_API_KEY: ${HUAWEI_MAAS_API_KEY:-}
+      HUAWEI_MAAS_BASE_URL: ${HUAWEI_MAAS_BASE_URL:-https://api-ap-southeast-1.modelarts-maas.com/v1}
+      HUAWEI_MAAS_MODEL: ${HUAWEI_MAAS_MODEL:-DeepSeek-V3}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      HUAWEI_OBS_ENDPOINT: ${HUAWEI_OBS_ENDPOINT:-}
+      HUAWEI_OBS_BUCKET: ${HUAWEI_OBS_BUCKET:-wukuza-competition-artifacts}
+      HUAWEI_OBS_AK: ${HUAWEI_OBS_AK:-}
+      HUAWEI_OBS_SK: ${HUAWEI_OBS_SK:-}
+      JWT_SECRET: ${JWT_SECRET:-change-this-in-production-huawei-cce-secret}
+
+volumes:
+  opengauss_data:

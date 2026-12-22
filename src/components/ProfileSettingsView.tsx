@@ -1,12 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  CheckCircle2,
+  Cloud,
+  Database,
+  ExternalLink,
   Globe,
+  HardDrive,
+  Loader2,
+  LogOut,
+  RefreshCw,
   Save,
+  ShieldCheck,
   Wrench,
 } from 'lucide-react';
 import { useKuzavane } from '../context/KuzavaneContext';
 import { KUZAVANE_FIELDS, getFieldById } from '../data/fieldsData';
 import { COUNTRIES, getCountryByCode } from '../data/monetizationData';
+import {
+  createObsArtifact,
+  fetchHuaweiArchitecture,
+  fetchObsArtifacts,
+  runHuaweiVerification,
+  verifyObsArtifact,
+  type ArchitectureReport,
+  type ObsArtifactDto,
+  type VerifyReport,
+} from '../lib/backendClient';
 import type {
   ContentProductionPreference,
   EquipmentInventory,
@@ -42,8 +61,113 @@ export function ProfileSettingsView() {
     state,
     learningProgress,
     totalXp,
+    authUser,
+    syncStatus,
+    backendEngine,
+    lastSyncedAt,
+    signIn,
+    registerAccount,
+    signInJudgeDemo,
+    signOut,
+    syncProgressToCloud,
     updateOnboardingProfile,
   } = useKuzavane();
+
+  // Cloud auth & Huawei verification state
+  const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authName, setAuthName] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const [archReport, setArchReport] = useState<ArchitectureReport | null>(null);
+  const [verifyReport, setVerifyReport] = useState<VerifyReport | null>(null);
+  const [verifying, setVerifying] = useState(false);
+
+  const [obsArtifacts, setObsArtifacts] = useState<ObsArtifactDto[]>([]);
+  const [obsBusy, setObsBusy] = useState(false);
+  const [obsStatusMsg, setObsStatusMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchHuaweiArchitecture().then((res) => {
+      if (res.ok) setArchReport(res.data);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!authUser) {
+      setObsArtifacts([]);
+      return;
+    }
+    fetchObsArtifacts().then((res) => {
+      if (res.ok) setObsArtifacts(res.data.artifacts);
+    });
+  }, [authUser]);
+
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthBusy(true);
+    setAuthError(null);
+    const res =
+      authTab === 'login'
+        ? await signIn(authEmail, authPassword)
+        : await registerAccount({
+            email: authEmail,
+            password: authPassword,
+            displayName: authName,
+          });
+    setAuthBusy(false);
+    if (!res.ok) setAuthError(res.message ?? 'Authentication failed.');
+  };
+
+  const handleJudgeLogin = async () => {
+    setAuthBusy(true);
+    setAuthError(null);
+    const res = await signInJudgeDemo();
+    setAuthBusy(false);
+    if (!res.ok) setAuthError(res.message ?? 'Judge demo login failed.');
+  };
+
+  const handleRunVerify = async () => {
+    setVerifying(true);
+    const res = await runHuaweiVerification();
+    setVerifying(false);
+    if (res.ok) {
+      setVerifyReport(res.data);
+    }
+  };
+
+  const handleArchiveObs = async () => {
+    setObsBusy(true);
+    setObsStatusMsg(null);
+    const res = await createObsArtifact({
+      artifactType: 'progress_certificate',
+      title: `WUKUZA Progress Snapshot — ${state.activePlatform} (${totalXp} XP)`,
+    });
+    setObsBusy(false);
+    if (!res.ok) {
+      setObsStatusMsg(res.message);
+      return;
+    }
+    setObsArtifacts((prev) => [res.data.artifact, ...prev]);
+    setObsStatusMsg(
+      `Archived ${res.data.artifact.byteSize}B (${res.data.artifact.storageBackend}) · SHA-256 ${res.data.artifact.sha256Checksum.slice(0, 14)}...`
+    );
+  };
+
+  const handleVerifyObs = async (artifactId: string) => {
+    const res = await verifyObsArtifact(artifactId);
+    if (!res.ok) {
+      setObsStatusMsg(res.message);
+      return;
+    }
+    setObsStatusMsg(
+      res.data.verified
+        ? `SHA-256 VERIFIED: exact match (${res.data.computedSha256?.slice(0, 16)}...)`
+        : 'SHA-256 integrity mismatch detected.'
+    );
+  };
 
   const [displayName, setDisplayName] = useState(state.onboarding.displayName);
   const [countryCode, setCountryCode] = useState(state.onboarding.countryCode);
@@ -366,6 +490,312 @@ export function ProfileSettingsView() {
             </div>
           </section>
         </div>
+      </div>
+
+      {/* CLOUD ACCOUNT, HUAWEI openGauss SYNC & OBS ARTIFACT ARCHIVING */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section className="kz-card p-6 space-y-4 lg:col-span-6">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Cloud className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+              <h2 className="font-display text-base font-semibold">
+                Cloud Account &amp; openGauss Sync
+              </h2>
+            </div>
+            <span
+              className="rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold"
+              style={{
+                background:
+                  syncStatus === 'synced'
+                    ? 'var(--success-soft)'
+                    : syncStatus === 'offline'
+                      ? 'var(--danger-soft)'
+                      : 'var(--primary-soft)',
+                color:
+                  syncStatus === 'synced'
+                    ? 'var(--success)'
+                    : syncStatus === 'offline'
+                      ? 'var(--danger)'
+                      : 'var(--accent)',
+              }}
+            >
+              {syncStatus.replace('_', ' ')}
+            </span>
+          </div>
+
+          <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
+            Active engine:{' '}
+            <code className="font-mono font-semibold" style={{ color: 'var(--ink)' }}>
+              {backendEngine ?? 'checking...'}
+            </code>
+            . Syncs onboarding, roadmap XP, practical assignments, manual outcomes, and Growth Index
+            weights (SUM = 100 enforced).
+          </p>
+
+          {authUser ? (
+            <div className="space-y-4">
+              <div
+                className="rounded-xl border p-4 flex flex-col gap-2 text-xs"
+                style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold">{authUser.displayName}</span>
+                  <span className="font-mono text-[10px]" style={{ color: 'var(--success)' }}>
+                    Authenticated
+                  </span>
+                </div>
+                <span style={{ color: 'var(--muted)' }}>{authUser.email}</span>
+                {lastSyncedAt && (
+                  <span className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                    Last synced: {new Date(lastSyncedAt).toLocaleString()}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={syncProgressToCloud} className="kz-btn kz-btn-sm">
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>Sync Now</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleArchiveObs}
+                  disabled={obsBusy}
+                  className="kz-btn kz-btn-ghost kz-btn-sm"
+                >
+                  {obsBusy ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <HardDrive className="h-3.5 w-3.5" />
+                  )}
+                  <span>Archive OBS Snapshot</span>
+                </button>
+                <button type="button" onClick={signOut} className="kz-btn kz-btn-ghost kz-btn-sm">
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>Sign out</span>
+                </button>
+              </div>
+
+              {obsStatusMsg && (
+                <p
+                  className="rounded-lg border px-3 py-2 font-mono text-[11px]"
+                  style={{ borderColor: 'var(--line)', background: 'var(--bg)', color: 'var(--success)' }}
+                >
+                  {obsStatusMsg}
+                </p>
+              )}
+
+              {obsArtifacts.length > 0 && (
+                <div className="space-y-2 border-t pt-3" style={{ borderColor: 'var(--line)' }}>
+                  <span className="kz-section-label">Huawei OBS Verified Snapshots</span>
+                  {obsArtifacts.slice(0, 3).map((art) => (
+                    <div
+                      key={art.id}
+                      className="rounded-xl border p-3 flex items-center justify-between gap-2 text-xs"
+                      style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
+                    >
+                      <div className="min-w-0">
+                        <p className="font-semibold truncate">{art.title}</p>
+                        <p className="font-mono text-[10px] truncate" style={{ color: 'var(--muted)' }}>
+                          {art.storageBackend} · {art.byteSize}B · {art.sha256Checksum.slice(0, 14)}...
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleVerifyObs(art.id)}
+                        className="shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-semibold cursor-pointer"
+                        style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}
+                      >
+                        Verify SHA-256
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                {(['login', 'register'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setAuthTab(tab)}
+                    className="rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer"
+                    style={{
+                      borderColor: authTab === tab ? 'var(--accent)' : 'var(--line)',
+                      background: authTab === tab ? 'var(--primary-soft)' : 'var(--bg)',
+                      color: authTab === tab ? 'var(--accent)' : 'var(--muted)',
+                    }}
+                  >
+                    {tab === 'login' ? 'Sign In' : 'Create Account'}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={handleJudgeLogin}
+                  disabled={authBusy}
+                  className="ml-auto rounded-full border px-3 py-1 text-[11px] font-semibold cursor-pointer"
+                  style={{ borderColor: 'var(--success)', color: 'var(--success)' }}
+                >
+                  Judge Demo Sign-In
+                </button>
+              </div>
+
+              <form onSubmit={handleAuthSubmit} className="space-y-2.5">
+                {authTab === 'register' && (
+                  <input
+                    type="text"
+                    value={authName}
+                    onChange={(e) => setAuthName(e.target.value)}
+                    placeholder="Display name"
+                    required
+                    className="w-full h-10 rounded-xl border px-3 text-xs"
+                    style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
+                  />
+                )}
+                <input
+                  type="email"
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  placeholder="Email address"
+                  required
+                  className="w-full h-10 rounded-xl border px-3 text-xs"
+                  style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
+                />
+                <input
+                  type="password"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  placeholder="Password (min 8 chars)"
+                  required
+                  className="w-full h-10 rounded-xl border px-3 text-xs"
+                  style={{ background: 'var(--bg)', borderColor: 'var(--line)', color: 'var(--ink)' }}
+                />
+                {authError && (
+                  <p className="text-xs" style={{ color: 'var(--danger)' }}>
+                    {authError}
+                  </p>
+                )}
+                <button type="submit" disabled={authBusy} className="kz-btn kz-btn-sm">
+                  {authBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>{authTab === 'login' ? 'Sign in & Sync' : 'Create Account & Sync'}</span>
+                </button>
+              </form>
+            </div>
+          )}
+        </section>
+
+        {/* HUAWEI ICT COMPETITION ARCHITECTURE & LIVE SELF-VERIFICATION */}
+        <section className="kz-card p-6 space-y-4 lg:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Database className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+              <h2 className="font-display text-base font-semibold">
+                Huawei Backend &amp; Verification Console
+              </h2>
+            </div>
+            <a
+              href="/api/openapi.json"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold hover:underline"
+              style={{ color: 'var(--accent)' }}
+            >
+              <span>OpenAPI 3.1 (APIG)</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+
+          {archReport && (
+            <div className="space-y-2">
+              {archReport.components.map((comp) => (
+                <div
+                  key={comp.id}
+                  className="rounded-xl border px-3 py-2.5 text-xs space-y-0.5"
+                  style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold">{comp.name}</span>
+                    <span
+                      className="rounded-full px-2 py-0.5 font-mono text-[9.5px] font-semibold"
+                      style={{
+                        background:
+                          comp.status === 'live_connected'
+                            ? 'var(--success-soft)'
+                            : comp.status === 'awaiting_credentials'
+                              ? 'var(--warning-soft)'
+                              : 'var(--primary-soft)',
+                        color:
+                          comp.status === 'live_connected'
+                            ? 'var(--success)'
+                            : comp.status === 'awaiting_credentials'
+                              ? 'var(--warning)'
+                              : 'var(--accent)',
+                      }}
+                    >
+                      {comp.status.replace('_', ' ')}
+                    </span>
+                  </div>
+                  <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                    {comp.summary}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={handleRunVerify}
+              disabled={verifying}
+              className="kz-btn kz-btn-sm"
+            >
+              {verifying ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <ShieldCheck className="h-3.5 w-3.5" />
+              )}
+              <span>Run Live Backend Self-Verification</span>
+            </button>
+            {verifyReport && (
+              <span
+                className="font-mono text-[11px] font-semibold"
+                style={{ color: verifyReport.allPassed ? 'var(--success)' : 'var(--danger)' }}
+              >
+                {verifyReport.allPassed ? 'ALL 5/5 PASSED' : 'VERIFICATION FAILED'} ·{' '}
+                {verifyReport.totalDurationMs}ms
+              </span>
+            )}
+          </div>
+
+          {verifyReport && (
+            <div className="space-y-1.5 border-t pt-3" style={{ borderColor: 'var(--line)' }}>
+              {verifyReport.checks.map((chk) => (
+                <div
+                  key={chk.id}
+                  className="rounded-lg border px-3 py-2 flex items-start justify-between gap-2 text-[11px]"
+                  style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}
+                >
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex items-center gap-1.5 font-semibold">
+                      <CheckCircle2
+                        className="h-3.5 w-3.5 shrink-0"
+                        style={{ color: chk.passed ? 'var(--success)' : 'var(--danger)' }}
+                      />
+                      <span>{chk.name}</span>
+                    </div>
+                    <p style={{ color: 'var(--muted)' }}>{chk.detail}</p>
+                  </div>
+                  <span className="shrink-0 font-mono text-[10px]" style={{ color: 'var(--muted)' }}>
+                    {chk.durationMs}ms
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );
