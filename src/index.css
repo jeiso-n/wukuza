@@ -397,6 +397,76 @@
 }
 }
 
+
+.kz-input {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0 14px;
+  font-size: 14px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.kz-input::placeholder {
+  color: var(--muted);
+}
+
+.kz-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+textarea.kz-input {
+  min-height: 88px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  resize: vertical;
+}
+
+.kz-skeleton {
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2));
+  background-size: 200% 100%;
+  animation: kz-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes kz-skeleton-pulse {
+  0% { background-position: 0% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.kz-drawer {
+  transition: transform 220ms ease;
+}
+
+.kz-skip-link {
+  position: fixed;
+  top: -48px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 600;
+  transition: top 160ms ease;
+}
+
+.kz-skip-link:focus-visible {
+  top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kz-skeleton {
+    animation: none;
+  }
+}
+
 /* Temporary class applied while the theme changes for a smooth cross-fade. */
 .theme-transitioning *,
 .theme-transitioning *::before,
