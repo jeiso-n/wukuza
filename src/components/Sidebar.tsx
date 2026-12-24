@@ -7,11 +7,13 @@ import {
   Sparkles,
   User,
   Users,
-  X,
 } from 'lucide-react';
 import { useKuzavane } from '../context/KuzavaneContext';
 import type { NavSection } from '../types/kuzavane';
 import { WukuzaLogo } from './WukuzaLogo';
+import { MobileDrawer } from './MobileDrawer';
+import { Progress } from '../ui';
+import { ThemeToggle } from './ThemeToggle';
 
 interface SidebarProps {
   activeSection: NavSection;
@@ -64,19 +66,11 @@ export function Sidebar({
             onSelectSection('home');
             onCloseMobile();
           }}
-          className="cursor-pointer focus:outline-none"
+          className="cursor-pointer"
         >
           <WukuzaLogo size={32} showWordmark />
         </button>
 
-        <button
-          type="button"
-          onClick={onCloseMobile}
-          aria-label="Close menu"
-          className="kz-icon-btn lg:hidden"
-        >
-          <X className="h-4 w-4" />
-        </button>
       </div>
 
       {/* Primary Navigation */}
@@ -141,21 +135,17 @@ export function Sidebar({
         <strong className="mt-2 block text-xs font-semibold truncate">
           {state.activePlatform} · Stage {learningProgress.currentLevel.levelNumber}
         </strong>
-        <div
-          className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full"
-          style={{ background: 'var(--surface-2)' }}
-        >
-          <div
-            className="h-full rounded-full transition-all"
-            style={{ width: `${Math.max(6, learningProgress.completionPct)}%`, background: 'var(--lime)' }}
-          />
-        </div>
+        <Progress value={learningProgress.completionPct} label="Course completion" className="mt-2.5" />
         <small className="mt-2 block text-[10px] font-mono tabular-nums" style={{ color: 'var(--muted)' }}>
           {learningProgress.completedLessons}/{learningProgress.totalLessons} lessons · {totalXp} XP
         </small>
       </div>
 
       {/* Bottom Profile Switcher */}
+      <div className="mt-4 flex items-center gap-2">
+        <ThemeToggle className="shrink-0" />
+        <span className="flex-1" />
+      </div>
       <button
         type="button"
         onClick={() => {
@@ -190,17 +180,10 @@ export function Sidebar({
         <div className="fixed inset-y-0 left-0 z-20 w-[252px]">{sidebarBody}</div>
       </aside>
 
-      {/* Mobile Slide-Over Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
-            aria-hidden="true"
-            onClick={onCloseMobile}
-          />
-          <div className="relative z-10 h-full w-[276px] max-w-[84vw]">{sidebarBody}</div>
-        </div>
-      )}
+      {/* Mobile slide-over drawer */}
+      <MobileDrawer open={mobileOpen} onClose={onCloseMobile} label="Navigation">
+        {sidebarBody}
+      </MobileDrawer>
     </>
   );
 }

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Briefcase, FolderKanban, Network, ShieldCheck, Users } from 'lucide-react';
+import { Briefcase, ShieldCheck } from 'lucide-react';
 import { useKuzavane } from '../context/KuzavaneContext';
 import { getFieldById } from '../data/fieldsData';
 import type { ConnectionsSubTab, NavSection } from '../types/kuzavane';
 import { Avatar } from './Avatar';
 import { DiscoverView } from './DiscoverView';
+import { Tabs } from '../ui';
 import { EcosystemNetwork } from './EcosystemNetwork';
 import { OpportunitiesView } from './OpportunitiesView';
 import { WorkspaceView } from './WorkspaceView';
@@ -115,45 +116,17 @@ export function FindExpertsView({ onNavigate, initialEntityId }: FindExpertsView
 
       {/* DIY-First Reassurance + Segmented Tabs */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div role="tablist" aria-label="Connections sections" className="flex flex-wrap items-center gap-2">
-          {(
-            [
-              { id: 'experts', label: `People & Experts (${state.profiles.length})`, icon: Users },
-              {
-                id: 'opportunities',
-                label: `Opportunities (${state.opportunities.length})`,
-                icon: Briefcase,
-              },
-              {
-                id: 'workspace',
-                label: `Active Workspace (${state.collaborations.length})`,
-                icon: FolderKanban,
-              },
-              { id: 'network', label: 'Ecosystem Network', icon: Network },
-            ] as const
-          ).map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => setActiveTab(tab.id)}
-                className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all cursor-pointer"
-                style={{
-                  borderColor: active ? 'var(--ink)' : 'var(--line)',
-                  background: active ? 'var(--ink)' : 'var(--surface)',
-                  color: active ? 'var(--bg)' : 'var(--muted)',
-                }}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <Tabs
+          ariaLabel="Connections sections"
+          tabs={[
+            { id: 'experts', label: `People & Experts (${state.profiles.length})` },
+            { id: 'opportunities', label: `Opportunities (${state.opportunities.length})` },
+            { id: 'workspace', label: `Active Workspace (${state.collaborations.length})` },
+            { id: 'network', label: 'Ecosystem Network' },
+          ]}
+          value={activeTab}
+          onChange={(id) => setActiveTab(id as ConnectionsSubTab)}
+        />
 
         <div className="inline-flex items-center gap-1.5 text-xs" style={{ color: 'var(--muted)' }}>
           <ShieldCheck className="h-4 w-4 shrink-0" style={{ color: 'var(--success)' }} />

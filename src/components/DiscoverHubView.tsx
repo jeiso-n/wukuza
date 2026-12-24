@@ -4,6 +4,7 @@ import type { DiscoverSubTab, NavSection } from '../types/kuzavane';
 import { MyPlatformsView } from './MyPlatformsView';
 import { NicheDiscoveryView } from './NicheDiscoveryView';
 import { SuccessStoriesView } from './SuccessStoriesView';
+import { Tabs } from '../ui';
 
 interface DiscoverHubViewProps {
   initialTab?: DiscoverSubTab;
@@ -30,29 +31,12 @@ export function DiscoverHubView({
 
   return (
     <div className="space-y-6">
-      {/* Figma Filter Pills Hub Bar */}
-      <div className="flex flex-wrap items-center gap-2">
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all cursor-pointer"
-              style={{
-                borderColor: active ? 'var(--ink)' : 'var(--line)',
-                background: active ? 'var(--ink)' : 'var(--surface)',
-                color: active ? 'var(--bg)' : 'var(--muted)',
-              }}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      <Tabs
+        ariaLabel="Discover sections"
+        tabs={TABS.map((tab) => ({ id: tab.id, label: tab.label }))}
+        value={activeTab}
+        onChange={(id) => setActiveTab(id as DiscoverSubTab)}
+      />
 
       {activeTab === 'platforms' && <MyPlatformsView onNavigate={onNavigate} />}
       {activeTab === 'niche' && (

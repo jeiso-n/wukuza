@@ -12,6 +12,7 @@ import { DiscoverHubView } from './components/DiscoverHubView';
 import { FindExpertsView } from './components/FindExpertsView';
 import { WukuzaLogo } from './components/WukuzaLogo';
 import { ThemeToggle } from './components/ThemeToggle';
+import { Badge, Button } from './ui';
 import { LearnView } from './components/LearnView';
 import { MyGrowthView } from './components/MyGrowthView';
 import { OnboardingFlow } from './components/OnboardingFlow';
@@ -183,6 +184,9 @@ function KuzavaneShell() {
       className="flex min-h-screen"
       style={{ background: 'var(--bg)', color: 'var(--ink)' }}
     >
+      <a href="#main-content" className="kz-skip-link">
+        Skip to content
+      </a>
       <Sidebar
         activeSection={activeSection}
         onSelectSection={(section) => handleNavigate(section)}
@@ -218,16 +222,9 @@ function KuzavaneShell() {
                 <h1 className="truncate font-display text-[17px] font-bold tracking-tight sm:text-[19px]">
                   {pageMeta.title}
                 </h1>
-                <span
-                  className="hidden sm:inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
-                  style={{
-                    borderColor: 'var(--line)',
-                    background: 'var(--surface)',
-                    color: 'var(--muted)',
-                  }}
-                >
+                <Badge className="hidden sm:inline-flex">
                   {country.name} · {state.activePlatform}
-                </span>
+                </Badge>
               </div>
               <p
                 className="hidden truncate text-[12px] md:block"
@@ -241,25 +238,16 @@ function KuzavaneShell() {
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
             {activeSection !== 'ai_coach' && (
-              <button
-                type="button"
-                onClick={() => handleOpenAiCoach()}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer"
-                style={{
-                  borderColor: 'var(--line)',
-                  background: 'var(--surface)',
-                  color: 'var(--ink)',
-                }}
-              >
-                <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+              <Button variant="ghost" size="sm" onClick={() => handleOpenAiCoach()} className="hidden sm:inline-flex">
+                <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--primary)' }} />
                 Ask Viany
-              </button>
+              </Button>
             )}
           </div>
         </header>
 
         {/* Main Workspace Canvas */}
-        <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-6 pb-24 sm:px-7 sm:py-8 lg:pb-12">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-6 pb-24 outline-none sm:px-7 sm:py-8 lg:pb-12">
           {activeSection === 'home' && (
             <MyGrowthView
               onNavigate={handleNavigate}
